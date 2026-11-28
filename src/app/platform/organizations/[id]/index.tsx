@@ -7,6 +7,7 @@ import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
 import {
+  errorText,
   inputField,
   mutedText,
   panel,
@@ -14,6 +15,8 @@ import {
   tagChipText,
 } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
+import { failed, firstError } from "@/lib/actionResult";
+import type { ApiResult } from "@/lib/api";
 import {
   getPlatformOrganization,
   hideOrganization,
@@ -44,12 +47,18 @@ function Content({ id }: { id: string }) {
   const organization = useLoad(() => getPlatformOrganization(id), [id]);
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string>();
   const org = organization.data;
-  async function run(action: () => Promise<unknown>) {
+  async function run(action: () => Promise<ApiResult<unknown>>) {
     setPending(true);
+    setError(undefined);
     try {
-      await action();
-      await organization.reload();
+      const result = await action();
+      if (result.ok) {
+        await organization.reload();
+      } else {
+        setError(firstError(failed(result)) ?? "Thao tác không thành công.");
+      }
     } finally {
       setPending(false);
     }
@@ -124,6 +133,11 @@ function Content({ id }: { id: string }) {
           multiline
           className={inputField}
         />
+        {error ? (
+          <Text accessibilityRole="alert" className={errorText}>
+            {error}
+          </Text>
+        ) : null}
         <Button
           icon="check"
           disabled={pending}

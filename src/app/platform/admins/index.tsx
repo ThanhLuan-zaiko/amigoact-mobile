@@ -6,6 +6,7 @@ import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
 import {
+  errorText,
   inputField,
   mutedText,
   panel,
@@ -13,6 +14,8 @@ import {
   tagChipText,
 } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
+import { failed, firstError } from "@/lib/actionResult";
+import type { ApiResult } from "@/lib/api";
 import {
   grantPlatformAdmin,
   listPlatformAdmins,
@@ -23,11 +26,17 @@ function Content() {
   const admins = useLoad(() => listPlatformAdmins(), []);
   const [email, setEmail] = useState("");
   const [pending, setPending] = useState(false);
-  async function run(action: () => Promise<unknown>) {
+  const [error, setError] = useState<string>();
+  async function run(action: () => Promise<ApiResult<unknown>>) {
     setPending(true);
+    setError(undefined);
     try {
-      await action();
-      await admins.reload();
+      const result = await action();
+      if (result.ok) {
+        await admins.reload();
+      } else {
+        setError(firstError(failed(result)) ?? "Thao tác không thành công.");
+      }
     } finally {
       setPending(false);
     }
@@ -62,6 +71,11 @@ function Content() {
           Cấp quyền
         </Button>
       </View>
+      {error ? (
+        <Text accessibilityRole="alert" className={errorText}>
+          {error}
+        </Text>
+      ) : null}
       {admins.loading ? (
         <Loading />
       ) : !admins.data || admins.data.length === 0 ? (
