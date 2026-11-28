@@ -23,6 +23,13 @@ const BACKEND_TYPES = [
   "appeal_rejected",
   "certificate_issued",
   "certificate_revoked",
+  "organization_verified",
+  "organization_verification_rejected",
+  "organization_verification_revoked",
+  "organization_suspended",
+  "organization_reinstated",
+  "organization_hidden",
+  "organization_unhidden",
 ];
 
 const DEFAULT_TEXT = "Bạn có thông báo mới";

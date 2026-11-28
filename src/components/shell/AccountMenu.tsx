@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useLoad } from "@/hooks/useLoad";
 import { getMyOrganizations } from "@/lib/organizationApi";
+import { getPlatformAccess } from "@/lib/platformAdminApi";
 import { useAuth } from "../AuthProvider";
 import { IconButton } from "../common/Button";
 import Icon from "../common/Icon";
@@ -63,6 +64,7 @@ function MenuBody({
   onSignOut: () => void;
 }) {
   const pathname = usePathname();
+  const platform = useLoad(() => getPlatformAccess(), []);
   const joined = useLoad(
     async () =>
       (await getMyOrganizations()).filter((org) => org.status === "active"),
@@ -82,6 +84,14 @@ function MenuBody({
           />
         );
       })}
+      {platform.data && platform.data.permissions.length > 0 ? (
+        <MenuRow
+          icon="shield"
+          label="Quản trị nền tảng"
+          active={pathname.startsWith("/platform")}
+          onPress={() => onGo("/platform")}
+        />
+      ) : null}
       <Text className={`mt-6 ${sectionHeading}`}>Tổ chức đã tham gia</Text>
       {joined.data === undefined ? null : joined.data.length === 0 ? (
         <Text className={`px-3 pt-1 ${mutedText}`}>

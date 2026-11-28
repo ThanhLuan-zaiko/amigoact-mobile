@@ -1,0 +1,116 @@
+import { useState } from "react";
+import { Text, TextInput, View } from "react-native";
+import Button from "@/components/common/Button";
+import EmptyState, { Loading } from "@/components/common/States";
+import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
+import RequireUser from "@/components/RequireUser";
+import Page, { PageTitle } from "@/components/shell/Page";
+import {
+  inputField,
+  mutedText,
+  panel,
+  tagChip,
+  tagChipText,
+} from "@/components/ui";
+import { useLoad } from "@/hooks/useLoad";
+import {
+  grantPlatformAdmin,
+  listPlatformAdmins,
+  revokePlatformAdmin,
+} from "@/lib/platformAdminApi";
+
+function Content() {
+  const admins = useLoad(() => listPlatformAdmins(), []);
+  const [email, setEmail] = useState("");
+  const [pending, setPending] = useState(false);
+  async function run(action: () => Promise<unknown>) {
+    setPending(true);
+    try {
+      await action();
+      await admins.reload();
+    } finally {
+      setPending(false);
+    }
+  }
+  return (
+    <Page refreshing={admins.refreshing} onRefresh={() => admins.reload(true)}>
+      <PageTitle icon="shield">Quản trị viên</PageTitle>
+      <View className={`${panel} gap-3 p-4`}>
+        <Text className="font-body-semibold text-slate-900 dark:text-slate-100">
+          Cấp quyền kiểm duyệt viên
+        </Text>
+        <TextInput
+          value={email}
+          onChangeText={setEmail}
+          placeholder="Email tài khoản"
+          autoCapitalize="none"
+          keyboardType="email-address"
+          className={inputField}
+        />
+        <Button
+          icon="plus"
+          disabled={pending || !email.includes("@")}
+          onPress={() =>
+            run(() =>
+              grantPlatformAdmin(
+                email.trim().toLowerCase(),
+                "platform_moderator",
+              ),
+            )
+          }
+        >
+          Cấp quyền
+        </Button>
+      </View>
+      {admins.loading ? (
+        <Loading />
+      ) : !admins.data || admins.data.length === 0 ? (
+        <EmptyState
+          title="Chưa có quản trị viên"
+          description="Hãy cấp quyền cho một tài khoản."
+        />
+      ) : (
+        admins.data.map((admin) => (
+          <View key={admin.user_id} className={`${panel} gap-2 p-4`}>
+            <View className="flex-row flex-wrap items-center gap-2">
+              <Text className="font-body-semibold text-slate-900 dark:text-slate-100">
+                {admin.full_name}
+              </Text>
+              <View className={tagChip}>
+                <Text className={tagChipText}>
+                  {admin.roles.includes("platform_admin")
+                    ? "Quản trị viên"
+                    : "Kiểm duyệt viên"}
+                </Text>
+              </View>
+              {admin.bootstrap ? (
+                <View className={tagChip}>
+                  <Text className={tagChipText}>Biến môi trường</Text>
+                </View>
+              ) : null}
+            </View>
+            <Text className={mutedText}>{admin.email}</Text>
+            {!admin.bootstrap ? (
+              <Button
+                variant="neutral"
+                icon="x"
+                disabled={pending}
+                onPress={() => run(() => revokePlatformAdmin(admin.user_id))}
+              >
+                Thu hồi
+              </Button>
+            ) : null}
+          </View>
+        ))
+      )}
+    </Page>
+  );
+}
+
+export default function PlatformAdminsScreen() {
+  return (
+    <RequireUser>
+      {() => <RequirePlatformAdmin>{() => <Content />}</RequirePlatformAdmin>}
+    </RequireUser>
+  );
+}

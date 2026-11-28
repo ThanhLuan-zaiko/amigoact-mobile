@@ -157,6 +157,48 @@ export function describeNotification(item: NotificationItem): NotificationView {
         detail: field(data, "reason") || null,
         href: "/certificates",
       };
+    case "organization_verified":
+      return {
+        text: `${org} đã được xác minh pháp lý`,
+        detail: note,
+        href: orgPath(data),
+      };
+    case "organization_verification_rejected":
+      return {
+        text: `Xác minh pháp lý của ${org} bị từ chối`,
+        detail: note,
+        href: orgPath(data),
+      };
+    case "organization_verification_revoked":
+      return {
+        text: `Xác minh pháp lý của ${org} đã bị thu hồi`,
+        detail: note,
+        href: orgPath(data),
+      };
+    case "organization_suspended":
+      return {
+        text: `${org} đã bị đình chỉ hoạt động`,
+        detail: field(data, "reason") || null,
+        href: orgPath(data),
+      };
+    case "organization_reinstated":
+      return {
+        text: `${org} đã được khôi phục hoạt động`,
+        detail: note,
+        href: orgPath(data),
+      };
+    case "organization_hidden":
+      return {
+        text: `${org} đã bị ẩn khỏi danh mục công khai`,
+        detail: field(data, "reason") || null,
+        href: orgPath(data),
+      };
+    case "organization_unhidden":
+      return {
+        text: `${org} đã được hiện lại trong danh mục`,
+        detail: note,
+        href: orgPath(data),
+      };
     default:
       return { text: "Bạn có thông báo mới", detail: null, href: null };
   }

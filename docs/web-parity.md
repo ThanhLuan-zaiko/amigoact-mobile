@@ -115,4 +115,15 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | `/org/[slug]/posts/[postId]` | `src/app/org/[slug]/posts/[postId]/index.tsx`, `PostSidePanel` | xong: tab Hoạt động, Bình luận, Bài viết khác dưới bài (`?tab=`). Bình luận kiểu mạng xã hội như web (ảnh đại diện, tim, trả lời một cấp, thời gian tương đối theo múi giờ của máy); ô nhập nằm cuối danh sách thay vì dính đáy, vì màn hình là một ScrollView và bàn phím đẩy ô lên. Hàng ngắn của tổ chức nằm trên vùng cuộn (`Page` `top`), tương đương sticky trên web |
 | `/org/[slug]/posts/[postId]/edit` | `src/app/org/[slug]/posts/[postId]/edit.tsx` | xong |
 
+
+### Quản trị nền tảng
+
+| Web | Di động | Trạng thái |
+| ---- | ---- | ---- |
+| `/platform` | `src/app/platform/index.tsx` | xong |
+| `/platform/organizations` | `src/app/platform/organizations/index.tsx` | xong |
+| `/platform/organizations/[id]` | `src/app/platform/organizations/[id]/index.tsx` | xong: lý do/ghi chú nhập trong một ô dùng chung thay vì hộp thoại riêng từng hành động |
+| `/platform/admins` | `src/app/platform/admins/index.tsx` | xong: di động cấp vai trò kiểm duyệt viên; cấp quản trị viên đầy đủ thực hiện trên web |
+| `/platform/audit-logs` | `src/app/platform/audit-logs/index.tsx` | xong |
+
 Trang lỗi của web (`not-found.tsx`) có bản `src/app/+not-found.tsx`; trang không tìm thấy tổ chức và hoạt động nằm trong `OrgScreen` và `ActivityScreen`.

@@ -16,6 +16,13 @@ export const NOTIFICATION_TYPE_LABELS = {
   appeal_rejected: "Khiếu nại điểm danh bị từ chối",
   certificate_issued: "Chứng nhận được cấp",
   certificate_revoked: "Chứng nhận bị thu hồi",
+  organization_verified: "Tổ chức được xác minh",
+  organization_verification_rejected: "Xác minh tổ chức bị từ chối",
+  organization_verification_revoked: "Xác minh tổ chức bị thu hồi",
+  organization_suspended: "Tổ chức bị đình chỉ",
+  organization_reinstated: "Tổ chức được khôi phục",
+  organization_hidden: "Tổ chức bị ẩn",
+  organization_unhidden: "Tổ chức được hiện lại",
 } as const;
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPE_LABELS;

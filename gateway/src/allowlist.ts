@@ -20,6 +20,7 @@ const FAMILIES = new Set([
   "messages",
   "notifications",
   "organizations",
+  "platform",
   "posts",
   "realtime",
   "registrations",
