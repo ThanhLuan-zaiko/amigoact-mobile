@@ -11,6 +11,10 @@ export const colors = {
     border: "#e2e8f0", // slate-200
     surface: "#ffffff",
     error: "#b91c1c", // red-700
+    indigo: "#4338ca", // indigo-700
+    violet: "#6d28d9", // violet-700
+    rose: "#be123c", // rose-700
+    orange: "#c2410c", // orange-700
     success: "#15803d", // green-700
     warning: "#b45309", // amber-700
     info: "#0369a1", // sky-700
@@ -25,6 +29,10 @@ export const colors = {
     border: "#1e293b", // slate-800
     surface: "#020617", // slate-950
     error: "#f87171", // red-400
+    indigo: "#818cf8", // indigo-400
+    violet: "#a78bfa", // violet-400
+    rose: "#fb7185", // rose-400
+    orange: "#fb923c", // orange-400
     success: "#4ade80", // green-400
     warning: "#fbbf24", // amber-400
     info: "#38bdf8", // sky-400

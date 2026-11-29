@@ -5,6 +5,7 @@ import EmptyState, { Loading } from "@/components/common/States";
 import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
+import PlatformTabs from "@/components/shell/PlatformTabs";
 import {
   errorText,
   inputField,
@@ -22,7 +23,25 @@ import {
   revokePlatformAdmin,
 } from "@/lib/platformAdminApi";
 
-function Content() {
+function Content({ permissions }: { permissions: string[] }) {
+  if (!permissions.includes("platform.admins.read")) {
+    return (
+      <Page>
+        <PageTitle icon="shield" tileTone="violet">
+          Quản trị viên
+        </PageTitle>
+        <PlatformTabs permissions={permissions} />
+        <EmptyState
+          title="Không có quyền quản trị"
+          description="Tài khoản của bạn không thể xem hoặc quản lý quản trị viên nền tảng."
+        />
+      </Page>
+    );
+  }
+  return <AdminContent permissions={permissions} />;
+}
+
+function AdminContent({ permissions }: { permissions: string[] }) {
   const admins = useLoad(() => listPlatformAdmins(), []);
   const [email, setEmail] = useState("");
   const [pending, setPending] = useState(false);
@@ -43,7 +62,10 @@ function Content() {
   }
   return (
     <Page refreshing={admins.refreshing} onRefresh={() => admins.reload(true)}>
-      <PageTitle icon="shield">Quản trị viên</PageTitle>
+      <PageTitle icon="shield" tileTone="violet">
+        Quản trị viên
+      </PageTitle>
+      <PlatformTabs permissions={permissions} />
       <View className={`${panel} gap-3 p-4`}>
         <Text className="font-body-semibold text-slate-900 dark:text-slate-100">
           Cấp quyền kiểm duyệt viên
@@ -124,7 +146,11 @@ function Content() {
 export default function PlatformAdminsScreen() {
   return (
     <RequireUser>
-      {() => <RequirePlatformAdmin>{() => <Content />}</RequirePlatformAdmin>}
+      {() => (
+        <RequirePlatformAdmin>
+          {(access) => <Content permissions={access.permissions} />}
+        </RequirePlatformAdmin>
+      )}
     </RequireUser>
   );
 }

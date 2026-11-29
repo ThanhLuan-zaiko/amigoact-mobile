@@ -19,6 +19,8 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | Gọi backend | Server Action trên máy chủ Next.js | qua cổng chuyển tiếp mỏng (`gateway/`), xem `docs/architecture.md` |
 | Địa chỉ tổ chức | chủ sở hữu xem `/organizations/<slug>`, người khác `/org/<slug>` | một địa chỉ `/org/<slug>` cho mọi người; liên kết `/organizations/<slug>/...` được chuyển hướng. Điện thoại không có thanh địa chỉ nên không cần hai dạng |
 | Thanh bên (SideNav) và tổ chức đã tham gia | cột trái từ `md` | trên điện thoại web cũng ẩn cột này. App đưa nội dung của nó vào menu tài khoản (nút hình người trên header) để vẫn tới được Giờ, Chứng nhận, Tổ chức của tôi |
+| Điều hướng quản trị nền tảng | rail riêng trong cột trái từ `md`; thanh phân đoạn dưới tiêu đề ở chiều rộng điện thoại | `PlatformTabs` ở đầu mỗi màn hình `/platform`, vì app không có cột trái; các mục lọc theo quyền từ `/platform/access` như web |
+| Màu theo miền chức năng | teal cho trang chủ/hoạt động, indigo cho tổ chức, green cho giờ, amber cho chứng nhận, sky cho tin nhắn, violet cho quản trị, rose cho tương tác ấm; avatar chữ cái màu pastel theo tên (`avatarToneFor`); nền trang slate-50, thẻ trắng | cùng một hệ màu (`src/lib/domainPalette.ts` giống web), màu icon đọc từ `src/lib/theme.ts` vì React Native không dùng class cho thuộc tính màu của icon |
 | Cột phải trang chủ (RightRail) | hiện từ `lg` | hiện khi màn hình rộng từ 1024 điểm (máy tính bảng ngang), giống web; điện thoại không hiện |
 | Bố cục nhiều cột từ `xl` | hai, ba cột | một cột theo thứ tự của web trên điện thoại; `md:` chỉ căn giữa nội dung |
 | Menu thả xuống, hộp thoại | `details`, `dialog` | `Sheet` trượt từ dưới lên và `Modal`, phân tách bằng viền, không bóng |

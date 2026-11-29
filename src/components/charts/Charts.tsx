@@ -72,7 +72,7 @@ export function ColumnChart({
   description,
 }: {
   points: ColumnPoint[];
-  names: { awarded: string; adjusted: string };
+  names: { awarded: string; adjusted?: string };
   description: string;
 }) {
   const palette = usePalette();
@@ -95,12 +95,14 @@ export function ColumnChart({
             {names.awarded}
           </Text>
         </View>
-        <View className="flex-row items-center gap-2">
-          <View className="h-2.5 w-2.5 rounded-full bg-slate-400 dark:bg-slate-500" />
-          <Text className="font-body text-sm text-slate-600 dark:text-slate-300">
-            {names.adjusted}
-          </Text>
-        </View>
+        {names.adjusted ? (
+          <View className="flex-row items-center gap-2">
+            <View className="h-2.5 w-2.5 rounded-full bg-slate-400 dark:bg-slate-500" />
+            <Text className="font-body text-sm text-slate-600 dark:text-slate-300">
+              {names.adjusted}
+            </Text>
+          </View>
+        ) : null}
       </View>
       <View
         onLayout={onLayout}
@@ -178,7 +180,10 @@ export function ColumnChart({
           <Text className="font-body-semibold text-slate-900 dark:text-slate-100">
             {shown.title}
           </Text>
-          {` · ${names.awarded} ${hoursText(shown.awarded)} · ${names.adjusted} ${hoursText(shown.adjusted, { signed: true })}`}
+          {` · ${names.awarded} ${hoursText(shown.awarded)}`}
+          {names.adjusted
+            ? ` · ${names.adjusted} ${hoursText(shown.adjusted, { signed: true })}`
+            : ""}
         </Text>
       ) : null}
     </View>

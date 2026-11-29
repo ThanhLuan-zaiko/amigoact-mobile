@@ -17,7 +17,9 @@ function OrganizationsContent() {
   const owned = (mine.data ?? []).filter(({ role }) => role === "owner");
   return (
     <Page refreshing={mine.refreshing} onRefresh={() => mine.reload(true)}>
-      <PageTitle>Tổ chức của tôi</PageTitle>
+      <PageTitle icon="users" tileTone="indigo">
+        Tổ chức của tôi
+      </PageTitle>
       <View className="flex-row flex-wrap items-center gap-2">
         <IconButton
           icon="file-text"

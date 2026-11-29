@@ -11,9 +11,12 @@ export type BarRow = { key: string; label: string; hours: number };
 export function BarListChart({
   rows,
   description,
+  formatValue = hoursText,
 }: {
   rows: BarRow[];
   description: string;
+  // How a value reads beside its bar. Hours by default; counts elsewhere.
+  formatValue?: (value: number) => string;
 }) {
   const { width, onLayout } = useWidth();
   const max = Math.max(...rows.map((row) => row.hours), 0);
@@ -21,7 +24,7 @@ export function BarListChart({
     <View
       onLayout={onLayout}
       accessible
-      accessibilityLabel={`${description}: ${rows.map((row) => `${row.label} ${hoursText(row.hours)}`).join(", ")}`}
+      accessibilityLabel={`${description}: ${rows.map((row) => `${row.label} ${formatValue(row.hours)}`).join(", ")}`}
       className="gap-3"
     >
       {rows.map((row) => (
@@ -34,7 +37,7 @@ export function BarListChart({
               {row.label}
             </Text>
             <Text className="font-body-semibold text-[13px] text-slate-900 dark:text-slate-100">
-              {hoursText(row.hours)}
+              {formatValue(row.hours)}
             </Text>
           </View>
           <MeterTrack

@@ -6,6 +6,7 @@ import EmptyState, { Loading } from "@/components/common/States";
 import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
+import PlatformTabs from "@/components/shell/PlatformTabs";
 import {
   errorText,
   inputField,
@@ -43,7 +44,7 @@ function Row({
   );
 }
 
-function Content({ id }: { id: string }) {
+function Content({ id, permissions }: { id: string; permissions: string[] }) {
   const organization = useLoad(() => getPlatformOrganization(id), [id]);
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
@@ -66,12 +67,14 @@ function Content({ id }: { id: string }) {
   if (organization.loading)
     return (
       <Page>
+        <PlatformTabs permissions={permissions} />
         <Loading />
       </Page>
     );
   if (!org)
     return (
       <Page>
+        <PlatformTabs permissions={permissions} />
         <EmptyState
           title="Không tìm thấy tổ chức"
           description="Tổ chức này không tồn tại."
@@ -83,7 +86,10 @@ function Content({ id }: { id: string }) {
       refreshing={organization.refreshing}
       onRefresh={() => organization.reload(true)}
     >
-      <PageTitle icon="shield">{org.name}</PageTitle>
+      <PageTitle icon="shield" tileTone="violet">
+        {org.name}
+      </PageTitle>
+      <PlatformTabs permissions={permissions} />
       <Text className={mutedText}>
         /{org.slug} · {org.owner_name} · {org.owner_email}
       </Text>
@@ -216,7 +222,9 @@ export default function PlatformOrganizationScreen() {
     <RequireUser>
       {() => (
         <RequirePlatformAdmin>
-          {() => <Content id={String(id)} />}
+          {(access) => (
+            <Content id={String(id)} permissions={access.permissions} />
+          )}
         </RequirePlatformAdmin>
       )}
     </RequireUser>

@@ -2,7 +2,9 @@ import { router, usePathname } from "expo-router";
 import { Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
+import { DOMAIN_ACTIVE_BOX } from "@/lib/domainPalette";
 import Icon from "../common/Icon";
+import { DOMAIN_ICON_TONE } from "../common/IconTile";
 import { isActivePath, MOBILE_ITEMS } from "./navigation";
 
 const Safe = withUniwind(SafeAreaView);
@@ -20,7 +22,7 @@ export default function BottomNav() {
         accessibilityLabel="Điều hướng nhanh"
         className="h-14 flex-row items-center justify-around"
       >
-        {MOBILE_ITEMS.map(({ label, href, icon }) => {
+        {MOBILE_ITEMS.map(({ label, href, icon, tone }) => {
           const active = isActivePath(pathname, href);
           return (
             <Pressable
@@ -32,12 +34,14 @@ export default function BottomNav() {
               accessibilityLabel={label}
               accessibilityState={{ selected: active }}
               className={`h-11 w-12 items-center justify-center rounded-md border ${
-                active
-                  ? "border-teal-700 dark:border-teal-400"
-                  : "border-transparent"
+                active ? DOMAIN_ACTIVE_BOX[tone] : "border-transparent"
               }`}
             >
-              <Icon name={icon} size={20} tone={active ? "accent" : "subtle"} />
+              <Icon
+                name={icon}
+                size={20}
+                tone={active ? DOMAIN_ICON_TONE[tone] : "subtle"}
+              />
             </Pressable>
           );
         })}

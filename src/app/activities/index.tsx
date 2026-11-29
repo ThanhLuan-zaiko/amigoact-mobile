@@ -123,6 +123,8 @@ function MyActivities() {
       onRefresh={() => registrations.reload(true)}
     >
       <PageTitle
+        icon="calendar"
+        tileTone="teal"
         action={
           <View className="flex-row items-center gap-2">
             <IconButton

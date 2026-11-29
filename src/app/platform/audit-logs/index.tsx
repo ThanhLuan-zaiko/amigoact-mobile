@@ -3,16 +3,20 @@ import EmptyState, { Loading } from "@/components/common/States";
 import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
+import PlatformTabs from "@/components/shell/PlatformTabs";
 import { mutedText, panel, tagChip, tagChipText } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDateTime } from "@/lib/activities";
 import { listAuditLogs } from "@/lib/platformAdminApi";
 
-function Content() {
+function Content({ permissions }: { permissions: string[] }) {
   const logs = useLoad(() => listAuditLogs("limit=50"), []);
   return (
     <Page refreshing={logs.refreshing} onRefresh={() => logs.reload(true)}>
-      <PageTitle icon="file-text">Nhật ký kiểm soát</PageTitle>
+      <PageTitle icon="file-text" tileTone="violet">
+        Nhật ký kiểm soát
+      </PageTitle>
+      <PlatformTabs permissions={permissions} />
       {logs.loading ? (
         <Loading />
       ) : !logs.data || logs.data.items.length === 0 ? (
@@ -49,7 +53,11 @@ function Content() {
 export default function AuditLogsScreen() {
   return (
     <RequireUser>
-      {() => <RequirePlatformAdmin>{() => <Content />}</RequirePlatformAdmin>}
+      {() => (
+        <RequirePlatformAdmin>
+          {(access) => <Content permissions={access.permissions} />}
+        </RequirePlatformAdmin>
+      )}
     </RequireUser>
   );
 }

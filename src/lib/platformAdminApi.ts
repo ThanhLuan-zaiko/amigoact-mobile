@@ -8,6 +8,7 @@ export type PlatformAccess = {
 };
 
 export type PlatformStats = {
+  organizations_total: number;
   organizations_active: number;
   organizations_suspended: number;
   organizations_deleted: number;

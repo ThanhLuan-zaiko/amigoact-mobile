@@ -2,11 +2,21 @@ import { router, usePathname } from "expo-router";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useLoad } from "@/hooks/useLoad";
+import {
+  AVATAR_BOX,
+  AVATAR_TEXT,
+  avatarToneFor,
+  DOMAIN_ACTIVE_BOX,
+  DOMAIN_TEXT,
+  type DomainTone,
+} from "@/lib/domainPalette";
 import { getMyOrganizations } from "@/lib/organizationApi";
+import { initials } from "@/lib/organizations";
 import { getPlatformAccess } from "@/lib/platformAdminApi";
 import { useAuth } from "../AuthProvider";
 import { IconButton } from "../common/Button";
 import Icon from "../common/Icon";
+import { DOMAIN_ICON_TONE } from "../common/IconTile";
 import Sheet from "../common/Sheet";
 import { mutedText } from "../ui";
 import { isActivePath, SIDE_ITEMS } from "./navigation";
@@ -72,13 +82,14 @@ function MenuBody({
   );
   return (
     <View className="gap-1">
-      {SIDE_ITEMS.map(({ label, href, icon }) => {
+      {SIDE_ITEMS.map(({ label, href, icon, tone }) => {
         const active = isActivePath(pathname, href);
         return (
           <MenuRow
             key={href}
             icon={icon}
             label={label}
+            tone={tone}
             active={active}
             onPress={() => onGo(href)}
           />
@@ -88,6 +99,7 @@ function MenuBody({
         <MenuRow
           icon="shield"
           label="Quản trị nền tảng"
+          tone="violet"
           active={pathname.startsWith("/platform")}
           onPress={() => onGo("/platform")}
         />
@@ -103,11 +115,20 @@ function MenuBody({
             key={org.id}
             onPress={() => onGo(`/org/${encodeURIComponent(org.slug)}`)}
             accessibilityRole="link"
-            className="min-h-11 justify-center rounded-md px-3 py-2 active:bg-slate-50 dark:active:bg-slate-900"
+            className="min-h-11 flex-row items-center gap-2.5 rounded-md px-3 py-2 active:bg-slate-50 dark:active:bg-slate-900"
           >
+            <View
+              className={`h-6 w-6 items-center justify-center rounded-full border ${AVATAR_BOX[avatarToneFor(org.name)]}`}
+            >
+              <Text
+                className={`font-body-semibold text-[10px] ${AVATAR_TEXT[avatarToneFor(org.name)]}`}
+              >
+                {initials(org.name)}
+              </Text>
+            </View>
             <Text
               numberOfLines={1}
-              className="font-body text-sm text-slate-700 dark:text-slate-300"
+              className="flex-1 font-body text-sm text-slate-700 dark:text-slate-300"
             >
               {org.name}
             </Text>
@@ -124,11 +145,13 @@ function MenuBody({
 function MenuRow({
   icon,
   label,
+  tone = "teal",
   active = false,
   onPress,
 }: {
   icon: Parameters<typeof Icon>[0]["name"];
   label: string;
+  tone?: DomainTone;
   active?: boolean;
   onPress: () => void;
 }) {
@@ -138,14 +161,14 @@ function MenuRow({
       accessibilityRole="link"
       accessibilityState={{ selected: active }}
       className={`min-h-11 flex-row items-center gap-3 rounded-md border px-3 py-2.5 ${
-        active ? "border-teal-700 dark:border-teal-400" : "border-transparent"
+        active ? DOMAIN_ACTIVE_BOX[tone] : "border-transparent"
       }`}
     >
-      <Icon name={icon} tone={active ? "accent" : "text"} />
+      <Icon name={icon} tone={DOMAIN_ICON_TONE[tone]} />
       <Text
         className={`text-[15px] ${
           active
-            ? "font-body-semibold text-teal-700 dark:text-teal-400"
+            ? `font-body-semibold ${DOMAIN_TEXT[tone]}`
             : "font-body text-slate-700 dark:text-slate-300"
         }`}
       >

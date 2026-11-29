@@ -10,7 +10,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import type { DomainTone } from "@/lib/domainPalette";
 import Icon, { type IconName } from "../common/Icon";
+import IconTile from "../common/IconTile";
 import { screen } from "../ui";
 import AppHeader from "./AppHeader";
 import BottomNav from "./BottomNav";
@@ -77,10 +79,13 @@ export default function Page({
 // A page title with an optional icon, the web "text-2xl font-extrabold" h1.
 export function PageTitle({
   icon,
+  tileTone,
   children,
   action,
 }: {
   icon?: IconName;
+  // A domain tone turns the plain icon into the web pastel IconTile.
+  tileTone?: DomainTone;
   children: ReactNode;
   // A button at the end of the title row.
   action?: ReactNode;
@@ -88,7 +93,11 @@ export function PageTitle({
   return (
     <View className="flex-row items-center justify-between gap-3">
       <View className="min-w-0 flex-1 flex-row items-center gap-2">
-        {icon ? <Icon name={icon} size={22} /> : null}
+        {icon && tileTone ? (
+          <IconTile icon={icon} tone={tileTone} size="sm" />
+        ) : icon ? (
+          <Icon name={icon} size={22} />
+        ) : null}
         <Text
           accessibilityRole="header"
           className="shrink font-body-semibold text-2xl text-slate-900 dark:text-slate-100"

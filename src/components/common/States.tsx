@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { useThemeColors } from "@/hooks/useThemeColors";
+import type { DomainTone } from "@/lib/domainPalette";
 import { errorText, mutedText, smallMuted } from "../ui";
 import Icon, { type IconName } from "./Icon";
+import IconTile from "./IconTile";
 
 // The web "Đang tải…" line, with a spinner.
 export function Loading({ label = "Đang tải…" }: { label?: string }) {
@@ -37,16 +39,16 @@ export default function EmptyState({
   title,
   description,
   icon = "inbox",
+  tone = "teal",
 }: {
   title: string;
   description: string;
   icon?: IconName;
+  tone?: DomainTone;
 }) {
   return (
-    <View className="items-center gap-3 rounded-md border border-dashed border-slate-300 px-6 py-10 dark:border-slate-700">
-      <View className="h-12 w-12 items-center justify-center rounded-md border border-slate-200 dark:border-slate-800">
-        <Icon name={icon} size={20} tone="muted" />
-      </View>
+    <View className="items-center gap-3 rounded-lg border border-dashed border-slate-300 bg-white px-6 py-10 dark:border-slate-700 dark:bg-slate-900/50">
+      <IconTile icon={icon} tone={tone} size="lg" />
       <Text className="text-center font-body-semibold text-base text-slate-900 dark:text-slate-100">
         {title}
       </Text>

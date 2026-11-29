@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { appPath } from "@/lib/appPath";
+import { AVATAR_BOX, AVATAR_TEXT, avatarToneFor } from "@/lib/domainPalette";
 import { placedMediaIds } from "@/lib/postMedia";
 import { postPath } from "@/lib/posts";
 import { orgTagHref } from "@/lib/tagLinks";
@@ -55,8 +56,12 @@ export default function PostCard({
       className={`${panel} gap-3 p-4 ${post.pinned ? "border-teal-700 dark:border-teal-400" : ""}`}
     >
       <View className="flex-row items-center gap-3">
-        <View className="h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-800">
-          <Text className="font-body-semibold text-xs text-slate-700 dark:text-slate-300">
+        <View
+          className={`h-9 w-9 items-center justify-center rounded-full border ${AVATAR_BOX[avatarToneFor(post.organizationName)]}`}
+        >
+          <Text
+            className={`font-body-semibold text-xs ${AVATAR_TEXT[avatarToneFor(post.organizationName)]}`}
+          >
             {post.organizationInitials}
           </Text>
         </View>
@@ -103,14 +108,14 @@ export default function PostCard({
         <View
           className={`rounded-sm border px-2 py-0.5 ${
             isAnnouncement
-              ? "border-slate-300 dark:border-slate-600"
+              ? "border-indigo-200 bg-indigo-50 dark:border-indigo-900/70 dark:bg-indigo-950/40"
               : "border-slate-200 dark:border-slate-800"
           }`}
         >
           <Text
             className={`font-body-semibold text-xs ${
               isAnnouncement
-                ? "text-slate-900 dark:text-slate-100"
+                ? "text-indigo-700 dark:text-indigo-400"
                 : "text-slate-600 dark:text-slate-300"
             }`}
           >

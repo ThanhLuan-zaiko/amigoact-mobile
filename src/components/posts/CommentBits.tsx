@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { setCommentLike } from "@/lib/commentApi";
+import { AVATAR_BOX, AVATAR_TEXT, avatarToneFor } from "@/lib/domainPalette";
 import { initials } from "@/lib/organizations";
 import { compactCount, relativeTime } from "@/lib/relativeTime";
 import Icon, { ExtraIcon } from "../common/Icon";
@@ -28,10 +29,10 @@ export function CommentAvatar({
   }
   return (
     <View
-      className={`${size} items-center justify-center rounded-full border border-slate-200 dark:border-slate-800`}
+      className={`${size} items-center justify-center rounded-full border ${AVATAR_BOX[avatarToneFor(name)]}`}
     >
       <Text
-        className={`font-body-semibold text-slate-600 dark:text-slate-300 ${small ? "text-[10px]" : "text-xs"}`}
+        className={`font-body-semibold ${AVATAR_TEXT[avatarToneFor(name)]} ${small ? "text-[10px]" : "text-xs"}`}
       >
         {initials(name)}
       </Text>
@@ -104,13 +105,13 @@ export function CommentLike({
       className="min-h-11 w-11 items-center justify-start gap-0.5 pt-1"
     >
       {state.liked ? (
-        <ExtraIcon name="heart" size={18} tone="accent" />
+        <ExtraIcon name="heart" size={18} tone="rose" />
       ) : (
         <Icon name="heart" size={18} tone="subtle" />
       )}
       {state.count > 0 ? (
         <Text
-          className={`text-xs ${state.liked ? "text-teal-700 dark:text-teal-400" : "text-slate-500 dark:text-slate-400"}`}
+          className={`text-xs ${state.liked ? "text-rose-600 dark:text-rose-400" : "text-slate-500 dark:text-slate-400"}`}
         >
           {compactCount(state.count)}
         </Text>

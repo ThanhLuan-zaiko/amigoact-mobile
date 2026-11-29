@@ -6,6 +6,7 @@ import EmptyState, { Loading } from "@/components/common/States";
 import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
+import PlatformTabs from "@/components/shell/PlatformTabs";
 import {
   inputField,
   mutedText,
@@ -16,7 +17,7 @@ import {
 import { useLoad } from "@/hooks/useLoad";
 import { listPlatformOrganizations } from "@/lib/platformAdminApi";
 
-function Content() {
+function Content({ permissions }: { permissions: string[] }) {
   const [search, setSearch] = useState("");
   const [submitted, setSubmitted] = useState("");
   const query = `q=${encodeURIComponent(submitted)}&limit=50`;
@@ -29,7 +30,10 @@ function Content() {
       refreshing={organizations.refreshing}
       onRefresh={() => organizations.reload(true)}
     >
-      <PageTitle icon="users">Tổ chức</PageTitle>
+      <PageTitle icon="users" tileTone="violet">
+        Tổ chức
+      </PageTitle>
+      <PlatformTabs permissions={permissions} />
       <View className="flex-row gap-2">
         <TextInput
           value={search}
@@ -93,7 +97,11 @@ function Content() {
 export default function PlatformOrganizationsScreen() {
   return (
     <RequireUser>
-      {() => <RequirePlatformAdmin>{() => <Content />}</RequirePlatformAdmin>}
+      {() => (
+        <RequirePlatformAdmin>
+          {(access) => <Content permissions={access.permissions} />}
+        </RequirePlatformAdmin>
+      )}
     </RequireUser>
   );
 }
