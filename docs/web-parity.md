@@ -31,10 +31,10 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | Video | hls.js hoặc HLS của trình duyệt, MP4 dự phòng | `expo-video` phát HLS và MP4 trực tiếp |
 | Biểu đồ giờ | canvas | `react-native-svg`, cùng hình học `chartGeometry.ts`; chạm vào cột để xem số |
 | Mã QR điểm danh | máy chủ vẽ SVG | app vẽ bằng `qrcode` và `react-native-svg`, cùng địa chỉ `/checkin?token=` (`EXPO_PUBLIC_APP_URL`) |
-| Điểm danh | camera điện thoại mở trang web | thêm máy quét QR trong app (`expo-camera`), vẫn cần một lần bấm "Điểm danh" như web; nhập mã tay giữ nguyên |
+| Điểm danh | camera điện thoại mở trang web | thêm máy quét QR trong app (`expo-camera`), vẫn cần một lần bấm "Điểm danh" như web; nhập mã tay giữ nguyên. Cả hai đều có nút mã QR nổi ở chính giữa thanh điều hướng dưới: web dẫn tới trang `/checkin` nhập mã, app mở màn `/checkin` có sẵn máy quét |
 | In chứng nhận | `window.print()` và tải PDF | mở PDF trong trình xem của máy (in, chia sẻ từ đó); không có nút In riêng |
 | Tải tệp chat | thẻ `a download` | mở tệp trong trình duyệt của máy |
-| Phân trang bài viết (con trỏ) | "Xem bài cũ hơn" mở trang mới | "Xem bài cũ hơn" nối bài cũ vào cuối danh sách |
+| Phân trang bài viết (con trỏ) ở trang chủ | cuộn gần cuối tự nối bài cũ (`InfiniteFeed`); khi tắt JavaScript, "Xem bài cũ hơn" vẫn mở trang mới bằng địa chỉ `?before=` | cuộn gần cuối tự nối bài cũ (`Page` `onNearBottom`); nút "Xem bài cũ hơn" vẫn hiện để bấm tay |
 | Kéo để làm mới | tải lại trang | kéo xuống ở mỗi màn hình |
 | Giao diện sáng/tối | nút trên header, lưu `localStorage` | nút trên header, lưu trong `expo-secure-store`; chưa chọn thì theo hệ thống |
 | Thông báo đẩy | không có | chưa có (Expo Notifications khi cần) |

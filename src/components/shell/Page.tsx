@@ -30,12 +30,16 @@ export default function Page({
   refreshing = false,
   onRefresh,
   top,
+  onNearBottom,
 }: {
   children: ReactNode;
   scroll?: boolean;
   refreshing?: boolean;
   onRefresh?: () => void;
   top?: ReactNode;
+  // Called when the scroll position comes close to the end of the content,
+  // the phone form of the web infinite scroll sentinel.
+  onNearBottom?: () => void;
 }) {
   const theme = useThemeColors();
   return (
@@ -54,6 +58,21 @@ export default function Page({
           <ScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerClassName="gap-4 p-4 pb-8 md:mx-auto md:w-full md:max-w-3xl"
+            onScroll={
+              onNearBottom
+                ? (event) => {
+                    const { contentOffset, contentSize, layoutMeasurement } =
+                      event.nativeEvent;
+                    if (
+                      contentOffset.y + layoutMeasurement.height >=
+                      contentSize.height - 800
+                    ) {
+                      onNearBottom();
+                    }
+                  }
+                : undefined
+            }
+            scrollEventThrottle={onNearBottom ? 200 : undefined}
             refreshControl={
               onRefresh ? (
                 <RefreshControl

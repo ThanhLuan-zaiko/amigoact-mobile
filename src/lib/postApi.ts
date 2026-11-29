@@ -100,11 +100,12 @@ export async function getFeed(
   return toPage(await read<PostPageApi>(`${path}?${query}`));
 }
 
+// The rail shows at most eight, like the web, so the rail stays short.
 export async function getPopularTags(): Promise<string[]> {
   const result = await read<{ items: { name: string }[] }>(
     "/feed/popular-tags",
   );
-  return result ? result.items.map((tag) => tag.name) : [];
+  return result ? result.items.slice(0, 8).map((tag) => tag.name) : [];
 }
 
 // The viewer's drafts in every organization they are an active member of.

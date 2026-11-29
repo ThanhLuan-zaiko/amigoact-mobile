@@ -94,7 +94,11 @@ export default function HomeScreen() {
   }
 
   return (
-    <Page refreshing={feed.refreshing} onRefresh={() => feed.reload(true)}>
+    <Page
+      refreshing={feed.refreshing}
+      onRefresh={() => feed.reload(true)}
+      onNearBottom={view === "all" ? feed.loadMore : undefined}
+    >
       {view === "activities" ? null : <Composer />}
       <Segments
         items={TABS}

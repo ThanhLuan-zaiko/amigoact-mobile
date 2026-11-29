@@ -4,10 +4,9 @@ import { hoursText } from "@/lib/attendance";
 import {
   type MyHourStats,
   type OrgHourStats,
-  percentText,
   roundHours,
 } from "@/lib/hoursStats";
-import { MeterBar } from "../charts/BarCharts";
+import { GaugeChart } from "../charts/GaugeChart";
 import Icon from "../common/Icon";
 import { IconStat } from "../common/States";
 import { mutedText, panel, strongText, tagChip, tagChipText } from "../ui";
@@ -27,18 +26,36 @@ function AttendanceRate({
   return (
     <Block>
       <Heading icon="check-circle">Tỉ lệ có mặt</Heading>
-      <View className="flex-row items-baseline justify-between gap-2">
-        <Text className="font-body-semibold text-2xl text-slate-900 dark:text-slate-100">
-          {percentText(attendance.rate)}
-        </Text>
-        <Text className={mutedText}>
-          {attendance.attended}/{finished} lượt
-        </Text>
-      </View>
       {attendance.rate === null ? (
         <Text className={mutedText}>Chưa có hoạt động nào kết thúc.</Text>
       ) : (
-        <MeterBar value={attendance.rate} />
+        <GaugeChart
+          value={attendance.attended}
+          total={finished}
+          centerLabel="lượt có mặt"
+          tone="green"
+          description="Tỉ lệ có mặt trên tổng lượt hoạt động đã kết thúc"
+          details={[
+            {
+              key: "attended",
+              label: "Có mặt",
+              value: attendance.attended,
+              tone: "green",
+            },
+            {
+              key: "absent",
+              label: "Vắng",
+              value: attendance.absent,
+              tone: "rose",
+            },
+            {
+              key: "finished",
+              label: "Tổng lượt",
+              value: finished,
+              tone: "slate",
+            },
+          ]}
+        />
       )}
     </Block>
   );

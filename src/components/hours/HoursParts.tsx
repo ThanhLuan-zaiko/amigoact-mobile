@@ -85,6 +85,7 @@ export function TrendSection({
         points={points}
         names={{ awarded: "Được ghi", adjusted: "Điều chỉnh" }}
         description={`Giờ tình nguyện theo ${unit}`}
+        tone="green"
       />
     </View>
   );
@@ -108,7 +109,12 @@ export function BreakdownSection({
       {rounded.length === 0 ? (
         <Text className={mutedText}>Chưa có giờ trong khoảng này.</Text>
       ) : (
-        <BarListChart rows={rounded} description={description} />
+        <BarListChart
+          rows={rounded}
+          description={description}
+          tone="green"
+          showPercent
+        />
       )}
     </View>
   );

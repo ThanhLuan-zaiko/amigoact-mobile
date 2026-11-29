@@ -1,33 +1,17 @@
 import { router } from "expo-router";
 import { Text, View } from "react-native";
-import { BarListChart } from "@/components/charts/BarCharts";
+import { DonutChart } from "@/components/charts/DonutChart";
+import { VerticalBarChart } from "@/components/charts/VerticalBarChart";
 import Button from "@/components/common/Button";
 import EmptyState, { Loading } from "@/components/common/States";
 import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
+import PlatformStatTile from "@/components/shell/PlatformStatTile";
 import PlatformTabs from "@/components/shell/PlatformTabs";
 import { panel } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { getPlatformStats } from "@/lib/platformAdminApi";
-
-// Platform counts are whole numbers, with the Vietnamese thousands separator.
-function countText(value: number): string {
-  return Math.round(value).toLocaleString("vi-VN");
-}
-
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <View className={`${panel} p-4`}>
-      <Text className="text-sm text-slate-500 dark:text-slate-400">
-        {label}
-      </Text>
-      <Text className="font-body-semibold text-2xl text-slate-900 dark:text-slate-100">
-        {value}
-      </Text>
-    </View>
-  );
-}
 
 function Content({ permissions }: { permissions: string[] }) {
   const stats = useLoad(() => getPlatformStats(), []);
@@ -62,61 +46,86 @@ function Content({ permissions }: { permissions: string[] }) {
       </PageTitle>
       <PlatformTabs permissions={permissions} />
       <View className="gap-3">
-        <Stat label="Tổ chức hoạt động" value={data.organizations_active} />
-        <Stat label="Bị đình chỉ" value={data.organizations_suspended} />
-        <Stat label="Chờ xác minh" value={data.verification_pending} />
-        <Stat label="Đã xác minh" value={data.organizations_verified} />
-        <Stat label="Bị ẩn" value={data.organizations_hidden} />
-        <Stat label="Người dùng" value={data.users_total} />
+        <PlatformStatTile
+          label="Tổ chức hoạt động"
+          value={data.organizations_active}
+        />
+        <PlatformStatTile
+          label="Bị đình chỉ"
+          value={data.organizations_suspended}
+        />
+        <PlatformStatTile
+          label="Chờ xác minh"
+          value={data.verification_pending}
+        />
+        <PlatformStatTile
+          label="Đã xác minh"
+          value={data.organizations_verified}
+        />
+        <PlatformStatTile label="Bị ẩn" value={data.organizations_hidden} />
+        <PlatformStatTile label="Người dùng" value={data.users_total} />
       </View>
       <View className={`${panel} gap-4 p-4`}>
         <Text className="font-body-semibold text-base text-slate-900 dark:text-slate-100">
-          Tình trạng tổ chức
+          Trạng thái tổ chức
         </Text>
-        <BarListChart
-          rows={[
+        <DonutChart
+          items={[
             {
               key: "active",
               label: "Đang hoạt động",
-              hours: data.organizations_active,
+              value: data.organizations_active,
+              tone: "indigo",
             },
             {
               key: "suspended",
               label: "Bị đình chỉ",
-              hours: data.organizations_suspended,
+              value: data.organizations_suspended,
+              tone: "amber",
             },
-            { key: "hidden", label: "Bị ẩn", hours: data.organizations_hidden },
             {
               key: "deleted",
               label: "Đã xóa",
-              hours: data.organizations_deleted,
+              value: data.organizations_deleted,
+              tone: "rose",
             },
           ]}
-          description="Số tổ chức theo tình trạng"
-          formatValue={countText}
+          totalLabel="Tổ chức"
+          description="Số tổ chức theo trạng thái"
         />
       </View>
       <View className={`${panel} gap-4 p-4`}>
         <Text className="font-body-semibold text-base text-slate-900 dark:text-slate-100">
           Quy mô nền tảng
         </Text>
-        <BarListChart
-          rows={[
-            { key: "users", label: "Người dùng", hours: data.users_total },
+        <VerticalBarChart
+          items={[
+            {
+              key: "users",
+              label: "Người dùng",
+              value: data.users_total,
+              tone: "teal",
+            },
             {
               key: "organizations",
               label: "Tổ chức",
-              hours: data.organizations_total,
+              value: data.organizations_total,
+              tone: "indigo",
             },
             {
               key: "activities",
               label: "Hoạt động",
-              hours: data.activities_total,
+              value: data.activities_total,
+              tone: "green",
             },
-            { key: "posts", label: "Bài viết", hours: data.posts_total },
+            {
+              key: "posts",
+              label: "Bài viết",
+              value: data.posts_total,
+              tone: "sky",
+            },
           ]}
           description="Quy mô nền tảng theo số lượng"
-          formatValue={countText}
         />
       </View>
       <Button

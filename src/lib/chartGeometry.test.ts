@@ -2,13 +2,21 @@ import { describe, expect, test } from "bun:test";
 import {
   barLength,
   columnLayout,
+  donutSlices,
+  gaugeAngles,
   indexAt,
   labelStride,
+  linePoints,
+  nearestIndex,
   niceScale,
   niceStep,
   plotBox,
+  rowAt,
   SEGMENT_GAP,
+  segmentAt,
+  sliceAt,
   stackExtent,
+  stackedSegments,
 } from "./chartGeometry";
 
 const PLOT = plotBox(240, 120, { top: 10, right: 0, bottom: 10, left: 40 });
@@ -34,6 +42,13 @@ describe("scales", () => {
   test("an empty chart still has an axis", () => {
     const scale = niceScale(0, 0);
     expect(scale.max).toBeGreaterThan(scale.min);
+  });
+
+  test("integer scales never emit fractional ticks for small counts", () => {
+    expect(niceScale(0, 0, 4, true).ticks).toEqual([0, 1]);
+    expect(niceScale(0, 1, 4, true).ticks).toEqual([0, 1]);
+    expect(niceScale(0, 2, 4, true).ticks).toEqual([0, 1, 2]);
+    expect(niceScale(0, 5, 4, true).ticks).toEqual([0, 2, 4, 6]);
   });
 
   test("the extent includes adjustments on both sides", () => {
@@ -99,8 +114,82 @@ describe("interaction helpers", () => {
 
   test("small bars stay visible and empty ones vanish", () => {
     expect(barLength(5, 10, 200)).toBe(100);
-    expect(barLength(0.001, 10, 200)).toBe(2);
+    expect(barLength(0.001, 10, 200)).toBe(4);
     expect(barLength(0, 10, 200)).toBe(0);
     expect(barLength(-1, 10, 200)).toBe(0);
+  });
+
+  test("pointer y maps to a bar row", () => {
+    expect(rowAt(-1, 3, 44)).toBeNull();
+    expect(rowAt(0, 3, 44)).toBe(0);
+    expect(rowAt(88, 3, 44)).toBe(2);
+    expect(rowAt(132, 3, 44)).toBeNull();
+  });
+});
+
+describe("donutSlices", () => {
+  test("splits values proportionally around the circle", () => {
+    const slices = donutSlices([3, 1], 0);
+    expect(slices[0].percent).toBe(75);
+    expect(slices[1].percent).toBe(25);
+    expect(slices[0].endAngle - slices[0].startAngle).toBeCloseTo(
+      Math.PI * 1.5,
+    );
+    expect(slices[1].endAngle - slices[1].startAngle).toBeCloseTo(
+      Math.PI * 0.5,
+    );
+  });
+
+  test("keeps a single positive slice closed with no gap", () => {
+    const slices = donutSlices([0, 5, 0], 0.04);
+    expect(slices[1].endAngle - slices[1].startAngle).toBeCloseTo(Math.PI * 2);
+    expect(slices[0].endAngle).toBe(slices[0].startAngle);
+  });
+
+  test("handles an all-zero series without NaN", () => {
+    const slices = donutSlices([0, 0]);
+    expect(slices.every((s) => s.percent === 0 && s.fraction === 0)).toBe(true);
+  });
+
+  test("hit-tests ring points and ignores hole and outer area", () => {
+    const slices = donutSlices([1, 1], 0);
+    expect(sliceAt(0, 0, 30, 60, slices)).toBeNull();
+    expect(sliceAt(70, 0, 30, 60, slices)).toBeNull();
+    expect(sliceAt(45, 0, 30, 60, slices)).toBe(0);
+    expect(sliceAt(-45, 0, 30, 60, slices)).toBe(1);
+  });
+});
+
+describe("stackedSegments, linePoints and gaugeAngles", () => {
+  test("splits width across positive segments with gaps", () => {
+    const segments = stackedSegments([3, 0, 1], 203, 3);
+    expect(segments[0].width).toBeCloseTo(150);
+    expect(segments[1].width).toBe(0);
+    expect(segments[2].width).toBeCloseTo(50);
+    expect(segments[2].x).toBeCloseTo(153);
+    expect(segmentAt(10, segments)).toBe(0);
+    expect(segmentAt(160, segments)).toBe(2);
+    expect(segmentAt(151.5, segments)).toBeNull();
+  });
+
+  test("maps line points evenly and snaps pointer to nearest point", () => {
+    const scale = niceScale(0, 10, 4, true);
+    const pts = linePoints([0, 5, 10], scale, PLOT);
+    expect(pts[0].x).toBeCloseTo(40);
+    expect(pts[1].x).toBeCloseTo(140);
+    expect(pts[2].x).toBeCloseTo(240);
+    expect(nearestIndex(135, 3, PLOT)).toBe(1);
+    expect(nearestIndex(235, 3, PLOT)).toBe(2);
+    expect(nearestIndex(10, 3, PLOT)).toBeNull();
+  });
+
+  test("clamps gauge angles to the upper semicircle", () => {
+    expect(gaugeAngles(0.5)).toEqual({
+      start: Math.PI,
+      end: Math.PI * 1.5,
+      fullEnd: Math.PI * 2,
+    });
+    expect(gaugeAngles(2).end).toBe(Math.PI * 2);
+    expect(gaugeAngles(-1).end).toBe(Math.PI);
   });
 });

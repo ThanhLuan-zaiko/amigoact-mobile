@@ -88,6 +88,18 @@ export function listAuditLogs(query = "") {
   return read<Page<AuditLog>>(`/platform/audit-logs?${query}`);
 }
 
+export type AuditLogSummary = {
+  days: number;
+  total: number;
+  actors: number;
+  by_action: { action: string; count: number }[];
+  by_day: { day: string; count: number }[];
+};
+
+export function getAuditLogSummary(days = 30) {
+  return read<AuditLogSummary>(`/platform/audit-logs/summary?days=${days}`);
+}
+
 async function moderate(path: string, body: unknown) {
   const result = await send(path, "POST", body);
   if (result.ok) invalidate();

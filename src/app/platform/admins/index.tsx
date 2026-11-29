@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { Text, TextInput, View } from "react-native";
+import { DonutChart } from "@/components/charts/DonutChart";
+import { StackedBarChart } from "@/components/charts/StackedBarChart";
 import Button from "@/components/common/Button";
 import EmptyState, { Loading } from "@/components/common/States";
 import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
+import PlatformStatTile from "@/components/shell/PlatformStatTile";
 import PlatformTabs from "@/components/shell/PlatformTabs";
 import {
   errorText,
@@ -66,6 +69,84 @@ function AdminContent({ permissions }: { permissions: string[] }) {
         Quản trị viên
       </PageTitle>
       <PlatformTabs permissions={permissions} />
+      {admins.data ? (
+        <View className="gap-3">
+          <PlatformStatTile label="Tổng quản trị" value={admins.data.length} />
+          <PlatformStatTile
+            label="Quản trị viên"
+            value={
+              admins.data.filter((admin) =>
+                admin.roles.includes("platform_admin"),
+              ).length
+            }
+          />
+          <PlatformStatTile
+            label="Kiểm duyệt viên"
+            value={
+              admins.data.filter((admin) =>
+                admin.roles.includes("platform_moderator"),
+              ).length
+            }
+          />
+          <View className={`${panel} gap-4 p-4`}>
+            <Text className="font-body-semibold text-base text-slate-900 dark:text-slate-100">
+              Vai trò quản trị
+            </Text>
+            <DonutChart
+              items={[
+                {
+                  key: "admins",
+                  label: "Quản trị viên",
+                  value: admins.data.filter((admin) =>
+                    admin.roles.includes("platform_admin"),
+                  ).length,
+                  tone: "indigo",
+                },
+                {
+                  key: "moderators",
+                  label: "Kiểm duyệt viên",
+                  value: admins.data.filter((admin) =>
+                    admin.roles.includes("platform_moderator"),
+                  ).length,
+                  tone: "teal",
+                },
+              ]}
+              totalLabel="Vai trò"
+              description="Phân bổ vai trò quản trị nền tảng"
+            />
+          </View>
+          <View className={`${panel} gap-4 p-4`}>
+            <Text className="font-body-semibold text-base text-slate-900 dark:text-slate-100">
+              Nguồn cấp quyền
+            </Text>
+            <StackedBarChart
+              groups={[
+                {
+                  key: "source",
+                  title: "Phân loại tài khoản",
+                  items: [
+                    {
+                      key: "assigned",
+                      label: "Cấp trực tiếp",
+                      value: admins.data.filter((admin) => !admin.bootstrap)
+                        .length,
+                      tone: "sky",
+                    },
+                    {
+                      key: "bootstrap",
+                      label: "Từ biến môi trường",
+                      value: admins.data.filter((admin) => admin.bootstrap)
+                        .length,
+                      tone: "violet",
+                    },
+                  ],
+                },
+              ]}
+              description="Phân bổ quản trị viên theo nguồn cấp quyền"
+            />
+          </View>
+        </View>
+      ) : null}
       <View className={`${panel} gap-3 p-4`}>
         <Text className="font-body-semibold text-slate-900 dark:text-slate-100">
           Cấp quyền kiểm duyệt viên

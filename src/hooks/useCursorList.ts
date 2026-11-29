@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLoad } from "./useLoad";
 
 type CursorPage<T> = { items: T[]; next: string | null };
@@ -22,8 +22,13 @@ export function useCursorList<T>(
   const items = first.data ? [...first.data.items, ...extra.items] : [];
   const next = extra.items.length > 0 ? extra.next : (first.data?.next ?? null);
 
+  // Scroll events can fire several times before a re-render, so the busy
+  // guard is a ref: it turns true synchronously, unlike the loadingMore state.
+  const busy = useRef(false);
+
   async function loadMore() {
-    if (!next || loadingMore) return;
+    if (!next || busy.current) return;
+    busy.current = true;
     setLoadingMore(true);
     try {
       const page = await load(next);
@@ -35,6 +40,7 @@ export function useCursorList<T>(
         });
       }
     } finally {
+      busy.current = false;
       setLoadingMore(false);
     }
   }

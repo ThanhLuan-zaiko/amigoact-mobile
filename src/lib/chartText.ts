@@ -1,0 +1,64 @@
+// Text formatting and tones shared by the charts.
+
+import { hoursText } from "./attendance";
+
+export type ChartUnit = "hours" | "count";
+
+export type ChartTone =
+  | "teal"
+  | "indigo"
+  | "green"
+  | "amber"
+  | "sky"
+  | "violet"
+  | "rose"
+  | "slate";
+
+// Counts are whole numbers, with the Vietnamese thousands separator.
+export function countText(value: number): string {
+  return Math.round(value).toLocaleString("vi-VN");
+}
+
+// The value formatter of one unit. The same unit always returns the same
+// function object, so it can sit in the dependencies of a memoized callback.
+export function valueTextFor(unit: ChartUnit): (value: number) => string {
+  return unit === "count" ? countText : hoursText;
+}
+
+// Share of a total as a compact percentage label.
+export function percentText(value: number, total: number): string {
+  if (!(total > 0) || !(value > 0)) return "0%";
+  const pct = (value / total) * 100;
+  if (pct < 1) return "<1%";
+  return `${Math.round(pct)}%`;
+}
+
+const AUDIT_ACTION_LABELS: Record<string, string> = {
+  "platform.organization.verification": "Xác minh pháp lý",
+  "platform.organization.suspend": "Đình chỉ tổ chức",
+  "platform.organization.unsuspend": "Khôi phục tổ chức",
+  "platform.organization.hide": "Ẩn tổ chức",
+  "platform.organization.unhide": "Hiện lại tổ chức",
+  "platform.admin.grant": "Cấp quyền quản trị",
+  "platform.admin.revoke": "Thu hồi quyền",
+};
+
+// Human-readable Vietnamese label for a platform audit action code.
+export function auditActionLabel(action: string): string {
+  return AUDIT_ACTION_LABELS[action] ?? action.replace(/^platform\./, "");
+}
+
+const AUDIT_ACTION_TONES: Record<string, ChartTone> = {
+  "platform.organization.verification": "green",
+  "platform.organization.suspend": "amber",
+  "platform.organization.unsuspend": "teal",
+  "platform.organization.hide": "violet",
+  "platform.organization.unhide": "sky",
+  "platform.admin.grant": "indigo",
+  "platform.admin.revoke": "rose",
+};
+
+// Semantic color for a platform audit action bar.
+export function auditActionTone(action: string): ChartTone {
+  return AUDIT_ACTION_TONES[action] ?? "violet";
+}

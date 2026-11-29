@@ -1,6 +1,8 @@
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { RegistrationBadge } from "@/components/activities/ActivityParts";
+import { BarListChart } from "@/components/charts/BarCharts";
+import { DonutChart } from "@/components/charts/DonutChart";
 import ActionButton from "@/components/common/ActionButton";
 import Button, { IconButton } from "@/components/common/Button";
 import Icon, { ExtraIcon } from "@/components/common/Icon";
@@ -21,6 +23,10 @@ import { cancelRegistration } from "@/lib/activityActions";
 import { getMyRegistrations } from "@/lib/activityApi";
 import { APPEAL_STATUS_LABELS } from "@/lib/attendance";
 import { createAppeal } from "@/lib/attendanceApi";
+import {
+  registrationStatusSlices,
+  registrationsByOrg,
+} from "@/lib/summaryCharts";
 
 function Badge({
   icon,
@@ -158,14 +164,37 @@ function MyActivities() {
           </Button>
         </View>
       ) : (
-        <View className={`${panel} px-4`}>
-          {list.map((registration, index) => (
-            <RegistrationRow
-              key={registration.id}
-              registration={registration}
-              first={index === 0}
+        <View className="gap-4">
+          <View className={`${panel} gap-4 p-4`}>
+            <Text className="font-body-semibold text-base text-slate-900 dark:text-slate-100">
+              Trạng thái đăng ký
+            </Text>
+            <DonutChart
+              items={registrationStatusSlices(list)}
+              totalLabel="Lượt đăng ký"
+              description="Số lượt đăng ký hoạt động theo trạng thái"
             />
-          ))}
+          </View>
+          <View className={`${panel} gap-4 p-4`}>
+            <Text className="font-body-semibold text-base text-slate-900 dark:text-slate-100">
+              Tham gia theo tổ chức
+            </Text>
+            <BarListChart
+              rows={registrationsByOrg(list)}
+              description="Số hoạt động bạn đăng ký theo tổ chức"
+              unit="count"
+              showPercent
+            />
+          </View>
+          <View className={`${panel} px-4`}>
+            {list.map((registration, index) => (
+              <RegistrationRow
+                key={registration.id}
+                registration={registration}
+                first={index === 0}
+              />
+            ))}
+          </View>
         </View>
       )}
     </Page>
