@@ -4,6 +4,7 @@ import { firstError } from "@/lib/actionResult";
 import { deleteComment, editComment, restoreComment } from "@/lib/commentApi";
 import type { CommentApi } from "@/lib/posts";
 import ConfirmDialog from "../common/ConfirmDialog";
+import ProfilePreviewButton from "../profiles/ProfilePreviewButton";
 import { errorText, mutedText } from "../ui";
 import { CommentAvatar, CommentLike, CommentTime } from "./CommentBits";
 import CommentForm from "./CommentForm";
@@ -60,20 +61,27 @@ export default function CommentRow({
     }
   }
 
+  // As on the web: anyone may open the quick profile from the avatar or the
+  // name, because profiles are public like the comments themselves.
+  const label = `Xem hồ sơ của ${comment.author_name}`;
   return (
     <View className="flex-row gap-3">
-      <CommentAvatar
-        name={comment.author_name}
-        url={comment.author_avatar_url}
-        small={small}
-      />
+      <ProfilePreviewButton userId={comment.author_id} label={label}>
+        <CommentAvatar
+          name={comment.author_name}
+          url={comment.author_avatar_url}
+          small={small}
+        />
+      </ProfilePreviewButton>
       <View className="min-w-0 flex-1 gap-1">
-        <Text
-          numberOfLines={1}
-          className="font-body-semibold text-sm text-slate-500 dark:text-slate-400"
-        >
-          {comment.author_name}
-        </Text>
+        <ProfilePreviewButton userId={comment.author_id} label={label}>
+          <Text
+            numberOfLines={1}
+            className="font-body-semibold text-sm text-slate-500 dark:text-slate-400"
+          >
+            {comment.author_name}
+          </Text>
+        </ProfilePreviewButton>
         {comment.deleted ? (
           <Text className={`italic ${mutedText}`}>Bình luận đã bị xóa.</Text>
         ) : editing ? (

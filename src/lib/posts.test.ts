@@ -188,7 +188,11 @@ describe("toPost", () => {
         ],
         pinned: false,
         comment_count: 0,
-        org: { slug: "club", name: "Câu lạc bộ" },
+        org: {
+          slug: "club",
+          name: "Câu lạc bộ",
+          logo_url: "/media/logo1/file",
+        },
         created_at: "2026-01-01T00:00:00Z",
         published_at: null,
       },
@@ -218,5 +222,6 @@ describe("toPost", () => {
     ]);
     expect(post.publishedAt).toBe("d:2026-01-01T00:00:00Z");
     expect(post.organizationInitials).toBe("CL");
+    expect(post.organizationLogoUrl).toBe("/media/logo1/file");
   });
 });

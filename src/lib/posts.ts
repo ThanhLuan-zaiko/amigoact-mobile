@@ -198,7 +198,7 @@ export type PostApi = {
   pinned: boolean;
   hidden?: boolean;
   comment_count: number;
-  org: { slug: string; name: string };
+  org: { slug: string; name: string; logo_url?: string | null };
   // The activity the post is about, if any.
   activity?: ActivitySummary | null;
   viewer?: PostViewerApi;
@@ -213,6 +213,8 @@ export type CommentApi = {
   id: string;
   body: string;
   author_name: string;
+  // The quick profile and the profile page of the author live at /users/<author_id>.
+  author_id: string;
   deleted: boolean;
   can_edit: boolean;
   can_delete: boolean;
@@ -264,6 +266,7 @@ export function toPost(post: PostApi, formatDate: (value: string) => string) {
     edited: Boolean(post.edited_at),
     organizationName: post.org.name,
     organizationInitials: initials(post.org.name),
+    organizationLogoUrl: post.org.logo_url ?? null,
     kind: post.kind,
     visibility: post.visibility,
     publishedAt: formatDate(post.published_at ?? post.created_at),

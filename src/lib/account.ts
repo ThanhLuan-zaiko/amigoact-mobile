@@ -14,6 +14,11 @@ export type User = {
   date_of_birth: string | null;
   gender: "male" | "female" | "other" | "unspecified" | null;
   address: string | null;
+  bio: string | null;
+  interests: string[];
+  // "public" shows the volunteer profile to members; "private" only name and avatar.
+  profile_visibility: "public" | "private";
+  email_visible: boolean;
   email_verified_at: string | null;
   last_login_at: string | null;
   created_at: string;

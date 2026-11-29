@@ -4,12 +4,13 @@ import type { User } from "@/lib/account";
 import { type ProfileValues, updateProfile } from "@/lib/accountApi";
 import type { ActionResult } from "@/lib/actionResult";
 import { checkFields } from "@/lib/formCheck";
+import { BIO_MAX, interestsText } from "@/lib/profiles";
 import { useAuth } from "../AuthProvider";
 import Button from "../common/Button";
 import SelectMenu from "../common/SelectMenu";
 import { FormMessage, RequiredLegend } from "../FormParts";
 import DateField from "../forms/DateField";
-import { InputField } from "../forms/Fields";
+import { InputField, TextAreaField } from "../forms/Fields";
 import { panel } from "../ui";
 
 const GENDERS = [
@@ -29,6 +30,10 @@ export default function ProfileForm({ user }: { user: User }) {
     date_of_birth: user.date_of_birth ?? "",
     gender: user.gender ?? "",
     address: user.address ?? "",
+    bio: user.bio ?? "",
+    interests: interestsText(user.interests),
+    profile_visibility: user.profile_visibility,
+    email_visible: user.email_visible ? "true" : "false",
     company_name: user.company_name ?? "",
     tax_code: user.tax_code ?? "",
     legal_rep_name: user.legal_rep_name ?? "",
@@ -106,6 +111,37 @@ export default function ProfileForm({ user }: { user: User }) {
         options={GENDERS}
       />
       {field("address", "Địa chỉ", { maxLength: 500 })}
+      <View className="gap-4 border-t border-slate-200 pt-4 dark:border-slate-800">
+        <TextAreaField
+          label="Giới thiệu bản thân"
+          value={values.bio}
+          onChangeText={set("bio")}
+          error={errors?.bio}
+          maxLength={BIO_MAX}
+          hint="Vài dòng về bạn và việc tình nguyện bạn yêu thích. Hiện trên hồ sơ công khai."
+        />
+        {field("interests", "Sở thích & kỹ năng", {
+          hint: "Cách nhau bởi dấu phẩy, ví dụ: sơ cứu, dạy trẻ em, chụp ảnh.",
+        })}
+        <SelectMenu
+          label="Ai xem được hồ sơ của bạn"
+          value={values.profile_visibility}
+          onChange={set("profile_visibility")}
+          options={[
+            { value: "public", label: "Thành viên nền tảng" },
+            { value: "private", label: "Chỉ mình tôi" },
+          ]}
+        />
+        <SelectMenu
+          label="Hiện email trên hồ sơ"
+          value={values.email_visible}
+          onChange={set("email_visible")}
+          options={[
+            { value: "false", label: "Không hiện" },
+            { value: "true", label: "Hiện cho thành viên nền tảng" },
+          ]}
+        />
+      </View>
       {business ? (
         <View className="gap-4 border-t border-slate-200 pt-4 dark:border-slate-800">
           {field("company_name", "Tên đơn vị", { required: true })}

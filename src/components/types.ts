@@ -25,6 +25,8 @@ export type Post = {
   edited: boolean;
   organizationName: string;
   organizationInitials: string;
+  // Logo of the organization, if it set one; the card falls back to the initials.
+  organizationLogoUrl?: string | null;
   kind: PostKind;
   visibility: PostVisibility;
   publishedAt: string;

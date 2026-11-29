@@ -7,6 +7,7 @@ import { placedMediaIds } from "@/lib/postMedia";
 import { postPath } from "@/lib/posts";
 import { orgTagHref } from "@/lib/tagLinks";
 import Icon from "../common/Icon";
+import Picture from "../common/Picture";
 import type { Post } from "../types";
 import { mutedText, panel, tagChip, tagChipText } from "../ui";
 import PostActions from "./PostActions";
@@ -56,15 +57,23 @@ export default function PostCard({
       className={`${panel} gap-3 p-4 ${post.pinned ? "border-teal-700 dark:border-teal-400" : ""}`}
     >
       <View className="flex-row items-center gap-3">
-        <View
-          className={`h-9 w-9 items-center justify-center rounded-full border ${AVATAR_BOX[avatarToneFor(post.organizationName)]}`}
-        >
-          <Text
-            className={`font-body-semibold text-xs ${AVATAR_TEXT[avatarToneFor(post.organizationName)]}`}
+        {post.organizationLogoUrl ? (
+          <Picture
+            src={post.organizationLogoUrl}
+            width={320}
+            className="h-9 w-9 rounded-full border border-slate-200 dark:border-slate-800"
+          />
+        ) : (
+          <View
+            className={`h-9 w-9 items-center justify-center rounded-full border ${AVATAR_BOX[avatarToneFor(post.organizationName)]}`}
           >
-            {post.organizationInitials}
-          </Text>
-        </View>
+            <Text
+              className={`font-body-semibold text-xs ${AVATAR_TEXT[avatarToneFor(post.organizationName)]}`}
+            >
+              {post.organizationInitials}
+            </Text>
+          </View>
+        )}
         <View className="min-w-0 flex-1">
           <Pressable
             onPress={() => router.push(`/org/${post.slug}` as never)}

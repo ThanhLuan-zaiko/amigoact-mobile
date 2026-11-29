@@ -25,6 +25,7 @@ const FAMILIES = new Set([
   "realtime",
   "registrations",
   "rooms",
+  "users",
 ]);
 
 export const METHODS = new Set([

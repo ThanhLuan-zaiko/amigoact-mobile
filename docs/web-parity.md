@@ -2,7 +2,7 @@
 
 Web (`../amigoact-fe`) là nguồn của sự thật. Bảng này liệt kê từng màn hình của web và màn hình tương ứng bên di động. Cập nhật bảng khi web thêm hoặc đổi màn hình, và chuyển thay đổi đó sang app trong cùng đợt.
 
-Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, trạng thái rỗng và chữ hiển thị; `chưa` là chưa làm. Hiện **cả 49 màn hình của web đều đã có bản di động**. "Đã chạy" nghĩa là đã qua typecheck, lint, test và build bundle (`expo export`); chưa thử từng màn hình trên máy thật với backend thật.
+Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, trạng thái rỗng và chữ hiển thị; `chưa` là chưa làm. Hiện **cả 50 màn hình của web đều đã có bản di động**. "Đã chạy" nghĩa là đã qua typecheck, lint, test và build bundle (`expo export`); chưa thử từng màn hình trên máy thật với backend thật.
 
 ## Cách chuyển
 
@@ -116,6 +116,7 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | `/org/[slug]/posts/trash` | `src/app/org/[slug]/posts/trash.tsx` | xong |
 | `/org/[slug]/posts/[postId]` | `src/app/org/[slug]/posts/[postId]/index.tsx`, `PostSidePanel` | xong: tab Hoạt động, Bình luận, Bài viết khác dưới bài (`?tab=`). Bình luận kiểu mạng xã hội như web (ảnh đại diện, tim, trả lời một cấp, thời gian tương đối theo múi giờ của máy); ô nhập nằm cuối danh sách thay vì dính đáy, vì màn hình là một ScrollView và bàn phím đẩy ô lên. Hàng ngắn của tổ chức nằm trên vùng cuộn (`Page` `top`), tương đương sticky trên web |
 | `/org/[slug]/posts/[postId]/edit` | `src/app/org/[slug]/posts/[postId]/edit.tsx` | xong |
+| `/users/[id]` | `src/app/users/[id].tsx` | xong: hồ sơ công khai theo `docs/profiles.md`; xem nhanh bằng `Modal` (không phải popup của trình duyệt) từ avatar/tên trong bình luận; mở cho cả khách như web, email chỉ thành viên đăng nhập mới thấy |
 
 
 ### Quản trị nền tảng

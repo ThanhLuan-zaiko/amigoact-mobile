@@ -3,6 +3,7 @@ import { type ActionResult, changed, failed } from "./actionResult";
 import { api } from "./client";
 import { failureState } from "./forms";
 import { read, send } from "./http";
+import { parseInterests } from "./profiles";
 import { FIELD_MESSAGES } from "./validation";
 
 // Ported from amigoact-fe src/app/_actions/account.ts and the account reads in
@@ -18,6 +19,10 @@ export type ProfileValues = {
   date_of_birth: string;
   gender: string;
   address: string;
+  bio: string;
+  interests: string;
+  profile_visibility: string;
+  email_visible: string;
   company_name: string;
   tax_code: string;
   legal_rep_name: string;
@@ -47,6 +52,10 @@ export async function updateProfile(
     date_of_birth: orNull(values.date_of_birth),
     gender: orNull(values.gender),
     address: orNull(values.address),
+    bio: orNull(values.bio),
+    interests: parseInterests(values.interests),
+    profile_visibility: values.profile_visibility,
+    email_visible: values.email_visible === "true",
     ...business,
   });
   if (!result.ok) return failed(result);

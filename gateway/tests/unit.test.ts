@@ -61,6 +61,7 @@ describe("allowlist", () => {
       "/activities/1/registrations",
       "/media/1/file",
       "/realtime/tickets",
+      "/users/018f0a4e-0000-7000-8000-000000000001",
     ]) {
       expect(isAllowedPath(path)).toBe(true);
     }
