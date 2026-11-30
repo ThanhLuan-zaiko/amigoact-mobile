@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
-  ownedMemberBars,
+  memberBars,
+  orgTypeSlices,
   ownedOrgGroups,
   registrationStatusSlices,
   registrationsByOrg,
@@ -54,7 +55,7 @@ describe("registrationsByOrg", () => {
 
 describe("owned organization charts", () => {
   test("sorts organizations by member count descending", () => {
-    const bars = ownedMemberBars([
+    const bars = memberBars([
       { id: "1", name: "Small", member_count: 4 },
       { id: "2", name: "Large", member_count: 25 },
     ]);
@@ -77,5 +78,20 @@ describe("owned organization charts", () => {
       ["open", 1],
       ["invite", 1],
     ]);
+  });
+});
+
+describe("orgTypeSlices", () => {
+  test("counts present types only, in the fixed type order", () => {
+    const slices = orgTypeSlices([
+      { org_type: "club" },
+      { org_type: "organization" },
+      { org_type: "club" },
+    ]);
+    expect(slices.map((s) => [s.key, s.label, s.value])).toEqual([
+      ["organization", "Tổ chức", 1],
+      ["club", "Câu lạc bộ", 2],
+    ]);
+    expect(slices.map((s) => s.tone)).toEqual(["indigo", "teal"]);
   });
 });

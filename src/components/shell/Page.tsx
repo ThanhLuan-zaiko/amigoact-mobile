@@ -15,6 +15,7 @@ import Icon, { type IconName } from "../common/Icon";
 import IconTile from "../common/IconTile";
 import { screen } from "../ui";
 import AppHeader from "./AppHeader";
+import BackLink from "./BackLink";
 import BottomNav from "./BottomNav";
 
 const Safe = withUniwind(SafeAreaView);
@@ -23,13 +24,16 @@ const Safe = withUniwind(SafeAreaView);
 // with 16 points of padding, and the quick navigation at the bottom.
 // `scroll={false}` hands scrolling to the child, for screens built on a
 // FlatList. `onRefresh` adds pull-to-refresh. `top` stays above the
-// scrolling content, the native form of a web sticky row.
+// scrolling content, the native form of a web sticky row. `autoHideTop`
+// starts in the scrolling content, hides while reading down, and returns when
+// the reader scrolls back up.
 export default function Page({
   children,
   scroll = true,
   refreshing = false,
   onRefresh,
   top,
+  autoHideTop,
   onNearBottom,
 }: {
   children: ReactNode;
@@ -37,6 +41,7 @@ export default function Page({
   refreshing?: boolean;
   onRefresh?: () => void;
   top?: ReactNode;
+  autoHideTop?: ReactNode;
   // Called when the scroll position comes close to the end of the content,
   // the phone form of the web infinite scroll sentinel.
   onNearBottom?: () => void;
@@ -58,6 +63,8 @@ export default function Page({
           <ScrollView
             keyboardShouldPersistTaps="handled"
             contentContainerClassName="gap-4 p-4 pb-8 md:mx-auto md:w-full md:max-w-3xl"
+            stickyHeaderIndices={autoHideTop ? [0] : undefined}
+            stickyHeaderHiddenOnScroll={Boolean(autoHideTop)}
             onScroll={
               onNearBottom
                 ? (event) => {
@@ -84,6 +91,13 @@ export default function Page({
               ) : undefined
             }
           >
+            {autoHideTop ? (
+              <View collapsable={false}>
+                <View className="gap-4 bg-slate-50 dark:bg-slate-950">
+                  {autoHideTop}
+                </View>
+              </View>
+            ) : null}
             {children}
           </ScrollView>
         ) : (
@@ -101,6 +115,7 @@ export function PageTitle({
   tileTone,
   children,
   action,
+  backHref,
 }: {
   icon?: IconName;
   // A domain tone turns the plain icon into the web pastel IconTile.
@@ -108,10 +123,13 @@ export function PageTitle({
   children: ReactNode;
   // A button at the end of the title row.
   action?: ReactNode;
+  // The fallback address of the back arrow, the web PageHeader backHref.
+  backHref?: string;
 }) {
   return (
     <View className="flex-row items-center justify-between gap-3">
       <View className="min-w-0 flex-1 flex-row items-center gap-2">
+        {backHref ? <BackLink href={backHref} /> : null}
         {icon && tileTone ? (
           <IconTile icon={icon} tone={tileTone} size="sm" />
         ) : icon ? (

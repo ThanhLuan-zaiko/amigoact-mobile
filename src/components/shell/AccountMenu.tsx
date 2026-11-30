@@ -3,26 +3,17 @@ import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useLoad } from "@/hooks/useLoad";
 import {
-  AVATAR_BOX,
-  AVATAR_TEXT,
-  avatarToneFor,
   DOMAIN_ACTIVE_BOX,
   DOMAIN_TEXT,
   type DomainTone,
 } from "@/lib/domainPalette";
-import { getMyOrganizations } from "@/lib/organizationApi";
-import { initials } from "@/lib/organizations";
 import { getPlatformAccess } from "@/lib/platformAdminApi";
 import { useAuth } from "../AuthProvider";
 import { IconButton } from "../common/Button";
 import Icon from "../common/Icon";
 import { DOMAIN_ICON_TONE } from "../common/IconTile";
 import Sheet from "../common/Sheet";
-import { mutedText } from "../ui";
 import { isActivePath, SIDE_ITEMS } from "./navigation";
-
-const sectionHeading =
-  "px-3 pb-2 font-body-semibold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400";
 
 // The web AccountMenu (name, "Tài khoản", "Đăng xuất"). A phone has no side
 // column, so the menu also carries the web SideNav and the joined
@@ -75,11 +66,6 @@ function MenuBody({
 }) {
   const pathname = usePathname();
   const platform = useLoad(() => getPlatformAccess(), []);
-  const joined = useLoad(
-    async () =>
-      (await getMyOrganizations()).filter((org) => org.status === "active"),
-    [],
-  );
   return (
     <View className="gap-1">
       {SIDE_ITEMS.map(({ label, href, icon, tone }) => {
@@ -104,37 +90,6 @@ function MenuBody({
           onPress={() => onGo("/platform")}
         />
       ) : null}
-      <Text className={`mt-6 ${sectionHeading}`}>Tổ chức đã tham gia</Text>
-      {joined.data === undefined ? null : joined.data.length === 0 ? (
-        <Text className={`px-3 pt-1 ${mutedText}`}>
-          Chưa tham gia tổ chức nào.
-        </Text>
-      ) : (
-        joined.data.map((org) => (
-          <Pressable
-            key={org.id}
-            onPress={() => onGo(`/org/${encodeURIComponent(org.slug)}`)}
-            accessibilityRole="link"
-            className="min-h-11 flex-row items-center gap-2.5 rounded-md px-3 py-2 active:bg-slate-50 dark:active:bg-slate-900"
-          >
-            <View
-              className={`h-6 w-6 items-center justify-center rounded-full border ${AVATAR_BOX[avatarToneFor(org.name)]}`}
-            >
-              <Text
-                className={`font-body-semibold text-[10px] ${AVATAR_TEXT[avatarToneFor(org.name)]}`}
-              >
-                {initials(org.name)}
-              </Text>
-            </View>
-            <Text
-              numberOfLines={1}
-              className="flex-1 font-body text-sm text-slate-700 dark:text-slate-300"
-            >
-              {org.name}
-            </Text>
-          </Pressable>
-        ))
-      )}
       <View className="mt-4 border-t border-slate-200 pt-2 dark:border-slate-800">
         <MenuRow icon="log-out" label="Đăng xuất" onPress={onSignOut} />
       </View>

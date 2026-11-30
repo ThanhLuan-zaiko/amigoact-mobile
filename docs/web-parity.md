@@ -18,7 +18,7 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | Lưu phiên | cookie httpOnly | `expo-secure-store` |
 | Gọi backend | Server Action trên máy chủ Next.js | qua cổng chuyển tiếp mỏng (`gateway/`), xem `docs/architecture.md` |
 | Địa chỉ tổ chức | chủ sở hữu xem `/organizations/<slug>`, người khác `/org/<slug>` | một địa chỉ `/org/<slug>` cho mọi người; liên kết `/organizations/<slug>/...` được chuyển hướng. Điện thoại không có thanh địa chỉ nên không cần hai dạng |
-| Thanh bên (SideNav) và tổ chức đã tham gia | cột trái từ `md` | trên điện thoại web cũng ẩn cột này. App đưa nội dung của nó vào menu tài khoản (nút hình người trên header) để vẫn tới được Giờ, Chứng nhận, Tổ chức của tôi |
+| Thanh bên (SideNav) | cột trái từ `md` | trên điện thoại web cũng ẩn cột này. App đưa nội dung của nó vào menu tài khoản (nút hình người trên header) để vẫn tới được Giờ, Chứng nhận, Tổ chức của tôi. Danh sách tổ chức đã tham gia không nằm trong thanh bên/menu nữa mà có trang riêng `/organizations/joined` trên cả hai nền tảng |
 | Điều hướng quản trị nền tảng | rail riêng trong cột trái từ `md`; thanh phân đoạn dưới tiêu đề ở chiều rộng điện thoại | `PlatformTabs` ở đầu mỗi màn hình `/platform`, vì app không có cột trái; các mục lọc theo quyền từ `/platform/access` như web |
 | Màu theo miền chức năng | teal cho trang chủ/hoạt động, indigo cho tổ chức, green cho giờ, amber cho chứng nhận, sky cho tin nhắn, violet cho quản trị, rose cho tương tác ấm; avatar chữ cái màu pastel theo tên (`avatarToneFor`); nền trang slate-50, thẻ trắng | cùng một hệ màu (`src/lib/domainPalette.ts` giống web), màu icon đọc từ `src/lib/theme.ts` vì React Native không dùng class cho thuộc tính màu của icon |
 | Cột phải trang chủ (RightRail) | hiện từ `lg` | hiện khi màn hình rộng từ 1024 điểm (máy tính bảng ngang), giống web; điện thoại không hiện |
@@ -30,14 +30,16 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | Tiến độ tải lên trong chat | phần trăm qua XHR | vòng xoay, vì `fetch` của React Native không báo tiến độ |
 | Video | hls.js hoặc HLS của trình duyệt, MP4 dự phòng | `expo-video` phát HLS và MP4 trực tiếp |
 | Biểu đồ giờ | canvas | `react-native-svg`, cùng hình học `chartGeometry.ts`; chạm vào cột để xem số |
-| Mã QR điểm danh | máy chủ vẽ SVG | app vẽ bằng `qrcode` và `react-native-svg`, cùng địa chỉ `/checkin?token=` (`EXPO_PUBLIC_APP_URL`) |
+| Mã QR điểm danh | máy chủ vẽ SVG | app vẽ bằng `qrcode` và `react-native-svg`, cùng địa chỉ `/checkin?token=` (`EXPO_PUBLIC_APP_URL`). Màn trình chiếu mã (chạm vào mã trên thẻ phiên, như web) thêm hai việc chỉ điện thoại làm được: giữ màn hình không khóa (`expo-keep-awake`) và tăng độ sáng tối đa rồi trả lại như cũ khi đóng (`expo-brightness`) |
 | Điểm danh | camera điện thoại mở trang web | thêm máy quét QR trong app (`expo-camera`), vẫn cần một lần bấm "Điểm danh" như web; nhập mã tay giữ nguyên. Cả hai đều có nút mã QR nổi ở chính giữa thanh điều hướng dưới: web dẫn tới trang `/checkin` nhập mã, app mở màn `/checkin` có sẵn máy quét |
 | In chứng nhận | `window.print()` và tải PDF | mở PDF trong trình xem của máy (in, chia sẻ từ đó); không có nút In riêng |
 | Tải tệp chat | thẻ `a download` | mở tệp trong trình duyệt của máy |
 | Phân trang bài viết (con trỏ) ở trang chủ | cuộn gần cuối tự nối bài cũ (`InfiniteFeed`); khi tắt JavaScript, "Xem bài cũ hơn" vẫn mở trang mới bằng địa chỉ `?before=` | cuộn gần cuối tự nối bài cũ (`Page` `onNearBottom`); nút "Xem bài cũ hơn" vẫn hiện để bấm tay |
+| Ẩn/hiện khung tạo bài và tab trang chủ | trượt bằng sticky và transform của trình duyệt (`FeedScrollReveal`) | dùng cơ chế native `stickyHeaderHiddenOnScroll` qua `Page`, vì React Native không có `position: sticky` và transition của trình duyệt |
 | Kéo để làm mới | tải lại trang | kéo xuống ở mỗi màn hình |
 | Giao diện sáng/tối | nút trên header, lưu `localStorage` | nút trên header, lưu trong `expo-secure-store`; chưa chọn thì theo hệ thống |
 | Thông báo đẩy | không có | chưa có (Expo Notifications khi cần) |
+| Toast thông báo mới | không có (web đã có rung chuông và badge trên tab trình duyệt) | có: `NotificationToast` nghe topic `ME` như chuông, hiện thẻ nổi giữa đáy màn hình 4,5 giây khi có thông báo mới đến lúc đang dùng app, chạm vào mở đích của thông báo. App không có badge tab trình duyệt nên cần tín hiệu riêng. Không hiệu ứng mờ dần vì CI cấm `style=` prop |
 | Icon | `react-icons` (`fi`, cộng `BsQrCode`, `TbPin`, `TbPinnedOff`) | `Feather` của `@expo/vector-icons`; riêng QR và ghim dùng `MaterialCommunityIcons` (`qrcode`, `pin`, `pin-off`) |
 | Hình dạng ảnh theo kích thước gốc | `width`/`height` của `img` | lớp `aspect-[...]` gần nhất trong `src/lib/aspectClasses.ts`, vì không được dùng `style` |
 
@@ -60,12 +62,12 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 
 | Web | Di động | Trạng thái |
 | ---- | ---- | ---- |
-| `/` (Tất cả chỉ có bài, hoạt động nằm trong bài; Tổ chức, thẻ, Tổ chức của tôi; `?tab=activities` là danh sách hoạt động) | `src/app/index.tsx`, `ActivityDirectory` | xong. Web chỉ có một ô tìm trên header ("Tìm hoạt động, thành phố"); ở độ rộng điện thoại web hiện ô đó trong danh sách hoạt động, nên app cũng hiện `SearchField` ở đó như tab "Tổ chức". |
+| `/` (Tất cả chỉ có bài, hoạt động nằm trong bài; Tổ chức, thẻ, Tổ chức của tôi; `?tab=activities` là danh sách hoạt động) | `src/app/index.tsx`, `ActivityDirectory` | xong. Web chỉ có một ô tìm trên header ("Tìm hoạt động, thành phố"); ở độ rộng điện thoại web hiện ô đó trong danh sách hoạt động, nên app cũng hiện `SearchField` ở đó như tab "Tổ chức". Khung tạo bài và tab ẩn khi cuộn xuống, hiện lại khi cuộn lên như web; app đặt chúng làm đầu mục `autoHideTop` của `Page` và dùng cơ chế native `stickyHeaderHiddenOnScroll` vì React Native không có `position: sticky` của trình duyệt. |
 | `/explore` (chuyển hướng sang `/?tab=activities`) | `src/app/explore.tsx` | xong, chuyển hướng như web, giữ `q`, `page` cho link `amigoact://explore` cũ; `city` đứng một mình được đọc như từ khóa tìm |
 | `/compose` | `src/app/compose.tsx` | xong (chuyển hướng như web) |
 | `/drafts` | `src/app/drafts.tsx` | xong |
 | `/trash` | `src/app/trash.tsx` | xong |
-| `/notifications` (và chuông trên header) | `src/app/notifications.tsx`, `NotificationBell` | xong, realtime |
+| `/notifications` (và chuông trên header) | `src/app/notifications.tsx`, `NotificationBell` | xong, realtime; mở bảng tự đánh dấu tất cả đã đọc như web |
 | `/messages` | `src/app/messages.tsx` | xong: phòng chung, kênh, nhắn riêng, trả lời, cảm xúc, sửa, xóa, ghim, ảnh và video, đang nhập, realtime và hỏi lại mỗi 10 giây khi mất kết nối |
 
 ### Hoạt động và điểm danh
@@ -76,7 +78,7 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | `/activities/[id]` | `src/app/activities/[id]/index.tsx` | xong |
 | `/activities/[id]/edit` | `src/app/activities/[id]/edit.tsx` | xong, gồm ca |
 | `/activities/[id]/registrations` | `src/app/activities/[id]/registrations.tsx` | xong |
-| `/activities/[id]/attendance` | `src/app/activities/[id]/attendance/index.tsx` | xong |
+| `/activities/[id]/attendance` | `src/app/activities/[id]/attendance/index.tsx` | xong, chạm vào mã QR để trình chiếu toàn màn hình như web |
 | `/activities/[id]/attendance/[sessionId]` | `src/app/activities/[id]/attendance/[sessionId].tsx` | xong |
 | `/activities/[id]/hours` | `src/app/activities/[id]/hours.tsx` | xong |
 | `/activities/[id]/appeals` | `src/app/activities/[id]/appeals.tsx` | xong |
@@ -97,6 +99,7 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | ---- | ---- | ---- |
 | `/organizations` | `src/app/organizations/index.tsx` | xong |
 | `/organizations/new` | `src/app/organizations/new.tsx` | xong |
+| `/organizations/joined` | `src/app/organizations/joined.tsx` | xong, biểu đồ thành viên và loại hình như web |
 | `/org/[slug]` | `src/app/org/[slug]/index.tsx` | xong |
 | `/org/[slug]/activities` | `src/app/org/[slug]/activities/index.tsx` | xong |
 | `/org/[slug]/activities/new` | `src/app/org/[slug]/activities/new.tsx` | xong |

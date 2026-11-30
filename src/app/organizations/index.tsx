@@ -11,7 +11,7 @@ import { mutedText, panel } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { getMyOrganizations } from "@/lib/organizationApi";
 import { MAX_OWNED_ORGANIZATIONS } from "@/lib/organizations";
-import { ownedMemberBars, ownedOrgGroups } from "@/lib/summaryCharts";
+import { memberBars, ownedOrgGroups } from "@/lib/summaryCharts";
 
 // Only organizations the viewer owns. Finding other organizations is the
 // home screen's job (the "Tổ chức" tab).
@@ -20,7 +20,7 @@ function OrganizationsContent() {
   const owned = (mine.data ?? []).filter(({ role }) => role === "owner");
   return (
     <Page refreshing={mine.refreshing} onRefresh={() => mine.reload(true)}>
-      <PageTitle icon="users" tileTone="indigo">
+      <PageTitle icon="users" tileTone="indigo" backHref="/">
         Tổ chức của tôi
       </PageTitle>
       <View className="flex-row flex-wrap items-center gap-2">
@@ -28,6 +28,11 @@ function OrganizationsContent() {
           icon="file-text"
           label="Bản nháp"
           onPress={() => router.push("/drafts")}
+        />
+        <IconButton
+          icon="user-check"
+          label="Tổ chức đã tham gia"
+          onPress={() => router.push("/organizations/joined")}
         />
         <IconButton
           icon="compass"
@@ -57,7 +62,7 @@ function OrganizationsContent() {
               Thành viên theo tổ chức
             </Text>
             <VerticalBarChart
-              items={ownedMemberBars(owned)}
+              items={memberBars(owned)}
               description="Số thành viên ở từng tổ chức bạn sở hữu"
             />
           </View>

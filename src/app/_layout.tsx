@@ -10,6 +10,7 @@ import { setStatusBarStyle } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { useUniwind } from "uniwind";
 import { AuthProvider, useAuth } from "@/components/AuthProvider";
+import NotificationToast from "@/components/notifications/NotificationToast";
 import RealtimeProvider from "@/components/realtime/RealtimeProvider";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import { restoreTheme } from "@/lib/themePreference";
@@ -57,6 +58,7 @@ export default function RootLayout() {
     <AuthProvider>
       <RealtimeProvider>
         <Routes />
+        <NotificationToast />
       </RealtimeProvider>
     </AuthProvider>
   );

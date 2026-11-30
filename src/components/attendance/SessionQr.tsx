@@ -8,7 +8,13 @@ const SIZE = 192;
 // The attendance QR, drawn on the phone from the same address the web draws
 // on its server. A QR is data, not an icon, so react-native-svg draws it.
 // Dark modules on white, so every camera reads it in both themes.
-export default function SessionQr({ url }: { url: string }) {
+export default function SessionQr({
+  url,
+  size = SIZE,
+}: {
+  url: string;
+  size?: number;
+}) {
   const { path, count } = useMemo(() => {
     const code = QRCode.create(url, { errorCorrectionLevel: "M" });
     const size = code.modules.size;
@@ -27,7 +33,7 @@ export default function SessionQr({ url }: { url: string }) {
       accessibilityLabel="Mã QR điểm danh"
       className="overflow-hidden rounded-md border border-slate-200 bg-white dark:border-slate-800"
     >
-      <Svg width={SIZE} height={SIZE} viewBox={`0 0 ${count} ${count}`}>
+      <Svg width={size} height={size} viewBox={`0 0 ${count} ${count}`}>
         <Rect width={count} height={count} fill="#ffffff" />
         <Path d={path} fill="#0f172a" />
       </Svg>

@@ -11,7 +11,7 @@ export default function NewOrganizationScreen() {
       {(user) => (
         <Page>
           <View className="gap-1">
-            <PageTitle>Tạo tổ chức</PageTitle>
+            <PageTitle backHref="/organizations">Tạo tổ chức</PageTitle>
             <Text className={mutedText}>
               Bạn sẽ là chủ sở hữu của tổ chức này và có thể thêm người quản trị
               sau.

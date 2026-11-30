@@ -98,15 +98,19 @@ export default function HomeScreen() {
       refreshing={feed.refreshing}
       onRefresh={() => feed.reload(true)}
       onNearBottom={view === "all" ? feed.loadMore : undefined}
+      autoHideTop={
+        <>
+          {view === "activities" ? null : <Composer />}
+          <Segments
+            items={TABS}
+            current={tab}
+            onChange={setTab}
+            label="Bảng tin"
+            fill
+          />
+        </>
+      }
     >
-      {view === "activities" ? null : <Composer />}
-      <Segments
-        items={TABS}
-        current={tab}
-        onChange={setTab}
-        label="Bảng tin"
-        fill
-      />
       {view === "activities" ? (
         <ActivityDirectory
           // An old /explore link may carry a city alone. The one search box

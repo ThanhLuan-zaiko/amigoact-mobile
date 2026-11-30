@@ -24,6 +24,7 @@ test("the owned list and the create form are not organization pages", () => {
   expect(parseOrgRoute("/organizations")).toBeNull();
   expect(parseOrgRoute("/organizations/")).toBeNull();
   expect(parseOrgRoute("/organizations/new")).toBeNull();
+  expect(parseOrgRoute("/organizations/joined")).toBeNull();
   expect(parseOrgRoute("/organizationsx/xanh")).toBeNull();
   expect(parseOrgRoute("/")).toBeNull();
 });
@@ -52,6 +53,9 @@ test("an owner address is served by the /org pages", () => {
 test("a non-owner on the public address and other pages pass", () => {
   expect(orgDecision("/org/xanh", false)).toEqual({ kind: "none" });
   expect(orgDecision("/organizations/new", true)).toEqual({ kind: "none" });
+  expect(orgDecision("/organizations/joined", true)).toEqual({
+    kind: "none",
+  });
   expect(orgDecision("/explore", true)).toEqual({ kind: "none" });
 });
 

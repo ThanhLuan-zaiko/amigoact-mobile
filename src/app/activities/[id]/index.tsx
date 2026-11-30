@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { RegisterControls } from "@/components/activities/ActivityParts";
 import { ActivityNotFound } from "@/components/activities/ActivityScreen";
+import AttendanceShortcut from "@/components/activities/AttendanceShortcut";
 import ManageActions from "@/components/activities/ManageActions";
 import CertificatePanel from "@/components/certificates/CertificatePanel";
 import Icon from "@/components/common/Icon";
@@ -88,6 +89,9 @@ function ActivityContent({ activity }: { activity: ActivityDetail }) {
           </Text>
         ) : null}
       </View>
+      {activity.viewer.can_manage ? (
+        <AttendanceShortcut activityId={activity.id} />
+      ) : null}
       <View className={`${panel} gap-4 p-4`}>
         <View className="flex-row items-center gap-2">
           <Icon name="user-plus" />

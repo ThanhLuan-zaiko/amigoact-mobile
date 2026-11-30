@@ -47,7 +47,7 @@ Khi viết code gọi API, dùng các hàm trong `src/lib/*Api.ts` và địa ch
 | Thư mục, tệp | Vai trò | Tương ứng trên web |
 | ---- | ---- | ---- |
 | `src/app/` | Màn hình, cùng đường dẫn với `../amigoact-fe/src/app/(app)/` | các `page.tsx` |
-| `src/components/shell/` | `Page` (header, nội dung, thanh điều hướng dưới), `AppHeader`, `BottomNav`, `AccountMenu`, `BackLink` | layout `(app)`, `AppHeader`, `MobileNav`, `SideNav` |
+| `src/components/shell/` | `Page` (header, nội dung, thanh điều hướng dưới; `top` giữ hàng cố định, `autoHideTop` ẩn khi cuộn xuống và hiện khi cuộn lên), `AppHeader`, `BottomNav`, `AccountMenu`, `BackLink` | layout `(app)`, `AppHeader`, `MobileNav`, `SideNav` |
 | `src/components/common/` | Nút, icon, ảnh, `Sheet`, `ConfirmDialog`, `SelectMenu`, phân trang, trạng thái rỗng và lỗi | các thành phần dùng chung trong `_components/` |
 | `src/components/<chủ đề>/` | Thành phần của từng phần: `posts`, `organizations`, `activities`, `attendance`, `hours`, `certificates`, `chat`, `roles`, `account`, `notifications` | `_components/<chủ đề>/` |
 | `src/lib/http.ts` | `read` (gửi token nếu có), `send` (cần token), `uploadMedia`, `mediaSource` (ảnh qua cổng kèm token) | `backendFetch`, `authedFetch`, route `/media` |

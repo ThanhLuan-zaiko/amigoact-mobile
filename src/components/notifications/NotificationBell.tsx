@@ -37,12 +37,23 @@ export default function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const mounted = useRef(true);
+  // Unread items seen in the open panel are marked read when it closes, so
+  // the read_all echo cannot wipe their highlight while they are being read.
+  const pendingMark = useRef(false);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (markRead = false) => {
     setLoading(true);
     const page = await loadNotificationList();
     if (!mounted.current) return;
-    if (page) setState({ items: page.items, unread: page.unread_count });
+    if (page) {
+      setState({ items: page.items, unread: page.unread_count });
+      // Opening the panel is the act of reading (ported from the web): the
+      // badge clears while the fetched rows keep their unread highlight.
+      if (markRead && page.unread_count > 0) {
+        pendingMark.current = true;
+        setState((current) => ({ ...current, unread: 0 }));
+      }
+    }
     setLoading(false);
   }, []);
 
@@ -57,6 +68,13 @@ export default function NotificationBell() {
       mounted.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!open && pendingMark.current) {
+      pendingMark.current = false;
+      markAllNotificationsRead().catch(() => {});
+    }
+  }, [open]);
 
   useTopics([ME], ({ data }) => {
     const frame = readNotificationFrame(data);
@@ -79,7 +97,7 @@ export default function NotificationBell() {
 
   function toggle() {
     setOpen(true);
-    refresh();
+    refresh(true);
   }
 
   function choose(item: NotificationItem) {

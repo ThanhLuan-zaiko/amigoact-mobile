@@ -3,7 +3,7 @@
 // - everyone else sees /org/<slug>/....
 // The pages exist once, under /org/[slug]. proxy.ts redirects a viewer to the
 // address that fits them and rewrites /organizations/<slug>/... to /org/... .
-// /organizations itself and /organizations/new are not organization pages.
+// /organizations itself, /organizations/new and /organizations/joined are not organization pages.
 
 export const OWNER_PREFIX = "/organizations";
 export const PUBLIC_PREFIX = "/org";
@@ -24,7 +24,7 @@ export function parseOrgRoute(pathname: string): OrgRoute | null {
     return null;
   }
   const ownerAddress = match[1] === "organizations";
-  if (ownerAddress && match[2] === "new") {
+  if (ownerAddress && (match[2] === "new" || match[2] === "joined")) {
     return null;
   }
   return { ownerAddress, slug: match[2], rest: match[3] ?? "" };

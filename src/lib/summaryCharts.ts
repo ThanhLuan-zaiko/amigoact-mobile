@@ -2,7 +2,7 @@
 
 import type { MyRegistration } from "./activities";
 import type { ChartTone } from "./chartText";
-import type { MyOrganization } from "./organizations";
+import { type MyOrganization, ORG_TYPE_LABELS } from "./organizations";
 
 export type ChartSlice = {
   key: string;
@@ -103,8 +103,9 @@ export function registrationsByOrg(
     }));
 }
 
-// Member count vertical bars for /organizations VerticalBarChart.
-export function ownedMemberBars(
+// Member count vertical bars for the VerticalBarChart of /organizations and
+// /organizations/joined.
+export function memberBars(
   organizations: Pick<MyOrganization, "id" | "name" | "member_count">[],
 ): ChartSlice[] {
   return [...organizations]
@@ -114,6 +115,32 @@ export function ownedMemberBars(
       label: org.name,
       value: org.member_count,
       tone: ORG_BAR_TONES[index % ORG_BAR_TONES.length],
+    }));
+}
+
+const TYPE_TONES: Record<string, ChartTone> = {
+  organization: "indigo",
+  club: "teal",
+  group: "green",
+  business: "amber",
+};
+
+// Organization-type ring for /organizations/joined DonutChart. Only types the
+// viewer actually joined appear, in the fixed type order.
+export function orgTypeSlices(
+  organizations: Pick<MyOrganization, "org_type">[],
+): ChartSlice[] {
+  const counts = new Map<string, number>();
+  for (const org of organizations) {
+    counts.set(org.org_type, (counts.get(org.org_type) ?? 0) + 1);
+  }
+  return Object.keys(ORG_TYPE_LABELS)
+    .filter((type) => counts.has(type))
+    .map((type) => ({
+      key: type,
+      label: ORG_TYPE_LABELS[type as keyof typeof ORG_TYPE_LABELS],
+      value: counts.get(type) ?? 0,
+      tone: TYPE_TONES[type] ?? "slate",
     }));
 }
 

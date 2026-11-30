@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Text, View } from "react-native";
 import ActivityScreen from "@/components/activities/ActivityScreen";
-import SessionQr from "@/components/attendance/SessionQr";
+import QrPresentButton from "@/components/attendance/QrPresentButton";
 import ActionButton from "@/components/common/ActionButton";
 import Button, { IconButton } from "@/components/common/Button";
 import SelectMenu from "@/components/common/SelectMenu";
@@ -80,7 +80,14 @@ function SessionCard({
   return (
     <View className={`${panel} flex-row flex-wrap items-start gap-4 p-4`}>
       {session.is_open && session.qr_token ? (
-        <SessionQr url={sessionQrUrl(APP_URL, session.qr_token)} />
+        <QrPresentButton
+          url={sessionQrUrl(APP_URL, session.qr_token)}
+          manualCode={session.manual_code}
+          title={session.shift_title}
+          closesAt={
+            session.closes_at ? formatDateTimeZoned(session.closes_at) : null
+          }
+        />
       ) : null}
       <View className="min-w-0 flex-1 basis-48 gap-2">
         {session.shift_title ? (
