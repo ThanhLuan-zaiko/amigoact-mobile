@@ -1,16 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import type { ChatAttachment, ChatMessage, ChatRoom } from "./chat";
 import {
+  advanceReadCursor,
   albumTiles,
   attachmentKind,
   fileSize,
   filterRooms,
+  firstUnreadId,
   foldText,
   inboxAfterFrame,
   lastMessageOf,
   listTime,
   previewLine,
   totalUnread,
+  unreadAfterCursor,
   withUnread,
 } from "./messenger";
 
@@ -197,6 +200,29 @@ describe("inboxAfterFrame", () => {
   });
 });
 
+describe("firstUnreadId", () => {
+  const items = [
+    message(1),
+    message(2, { author_id: ME }),
+    message(3),
+    message(4),
+    message(5, { author_id: ME }),
+    message(6),
+  ];
+
+  test("walks back counting only other people's messages", () => {
+    expect(firstUnreadId(items, 1, ME)).toBe(id(6));
+    expect(firstUnreadId(items, 3, ME)).toBe(id(3));
+    expect(firstUnreadId(items, 4, ME)).toBe(id(1));
+  });
+
+  test("null when the count is zero or the page does not reach far enough", () => {
+    expect(firstUnreadId(items, 0, ME)).toBeNull();
+    expect(firstUnreadId(items, 5, ME)).toBeNull();
+    expect(firstUnreadId([], 2, ME)).toBeNull();
+  });
+});
+
 describe("small helpers", () => {
   test("unread counts", () => {
     const rooms = [room(1, { unread: 3 }), room(2, { unread: 4 })];
@@ -218,5 +244,58 @@ describe("small helpers", () => {
   test("fileSize", () => {
     expect(fileSize(2048)).toBe("2 KB");
     expect(fileSize(5 * 1024 * 1024)).toBe("5,0 MB");
+  });
+});
+
+describe("advanceReadCursor", () => {
+  // Messages 1..8 by other people, walking forward over the seen set.
+  const items = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => message(n));
+
+  test("free mode answers the newest seen message", () => {
+    const seen = new Set([id(2), id(5)]);
+    expect(advanceReadCursor(items, seen, null)).toBe(id(5));
+  });
+
+  test("free mode answers null when nothing was seen", () => {
+    expect(advanceReadCursor(items, new Set(), null)).toBeNull();
+  });
+
+  test("chain mode walks contiguously from the first unread message", () => {
+    const seen = new Set([id(3), id(4), id(5), id(7)]);
+    // The chain starts at 3 and stops before 6, which was never seen; 7 stays unread.
+    expect(advanceReadCursor(items, seen, id(3))).toBe(id(5));
+  });
+
+  test("chain mode cannot start before the boundary itself is seen", () => {
+    const seen = new Set([id(4), id(5)]);
+    expect(advanceReadCursor(items, seen, id(3))).toBeNull();
+  });
+
+  test("chain mode cannot start when the boundary is not loaded", () => {
+    const seen = new Set([id(3), id(4)]);
+    expect(advanceReadCursor(items, seen, id(99))).toBeNull();
+  });
+
+  test("chain mode reaches the end when everything was seen", () => {
+    const seen = new Set(items.map((item) => item.id));
+    expect(advanceReadCursor(items, seen, id(3))).toBe(id(8));
+  });
+});
+
+describe("unreadAfterCursor", () => {
+  test("counts only messages by other people after the cursor", () => {
+    const items = [
+      message(1),
+      message(2, { author_id: ME }),
+      message(3),
+      message(4),
+    ];
+    expect(unreadAfterCursor(items, id(1), ME)).toBe(2);
+    expect(unreadAfterCursor(items, id(3), ME)).toBe(1);
+    expect(unreadAfterCursor(items, id(4), ME)).toBe(0);
+  });
+
+  test("answers null when the cursor is not loaded", () => {
+    expect(unreadAfterCursor([message(1)], id(9), ME)).toBeNull();
   });
 });

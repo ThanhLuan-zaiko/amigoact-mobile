@@ -68,7 +68,7 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | `/drafts` | `src/app/drafts.tsx` | xong |
 | `/trash` | `src/app/trash.tsx` | xong |
 | `/notifications` (và chuông trên header) | `src/app/notifications.tsx`, `NotificationBell` | xong, realtime; mở bảng tự đánh dấu tất cả đã đọc như web |
-| `/messages` | `src/app/messages.tsx` | xong: phòng chung, kênh, nhắn riêng, trả lời, cảm xúc, sửa, xóa, ghim, ảnh và video, đang nhập, realtime và hỏi lại mỗi 10 giây khi mất kết nối |
+| `/messages` | `src/app/messages.tsx` | xong: phòng chung, kênh, nhắn riêng, trả lời, cảm xúc, sửa, xóa, ghim, ảnh và video, đang nhập, realtime và hỏi lại mỗi 10 giây khi mất kết nối, nhãn "Tin nhắn chưa đọc" và nút cuộn tới nó và đánh dấu đã đọc theo khung nhìn (`useUnreadDivider`, `useReadMarking`); trên di động nút cuộn đặt nhãn giữa màn hình (`scrollToIndex` của FlatList) thay vì sát đỉnh như web, và việc xem tin theo dõi qua `onViewableItemsChanged` thay vì IntersectionObserver vì danh sách ngược |
 
 ### Hoạt động và điểm danh
 

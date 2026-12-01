@@ -22,7 +22,12 @@ import {
   patchCache,
   withNewestPage,
 } from "@/lib/chatEvents";
-import { inboxAfterFrame, lastMessageOf, withUnread } from "@/lib/messenger";
+import {
+  inboxAfterFrame,
+  lastMessageOf,
+  unreadAfterCursor,
+  withUnread,
+} from "@/lib/messenger";
 import { useInterval } from "./useInterval";
 import { messageActions } from "./useMessageActions";
 import { useTyping } from "./useTyping";
@@ -52,11 +57,23 @@ export function useMessenger(options: MessengerOptions) {
   const markedRef = useRef<Record<string, string>>({});
   const openedRef = useRef(false);
   const typist = useTyping(viewerId);
+  // The unread count of the open room as it was when the room opened, before the read
+  // position clears it. The unread divider and its jump button are drawn from this.
+  const [unreadOpen, setUnreadOpen] = useState<{
+    roomId: string;
+    count: number;
+  } | null>(() => {
+    const { initialRoomId } = options;
+    if (!initialRoomId) {
+      return null;
+    }
+    const found = options.rooms.find((item) => item.room_id === initialRoomId);
+    return { roomId: initialRoomId, count: found?.unread ?? 0 };
+  });
 
   const room = rooms.find((item) => item.room_id === selectedId) ?? null;
   const roomId = room?.room_id ?? null;
   const cache = roomId ? caches[roomId] : undefined;
-  const newestId = cache?.items.at(-1)?.id;
 
   function patchRoom(
     id: string,
@@ -79,17 +96,36 @@ export function useMessenger(options: MessengerOptions) {
     });
   }
 
-  function selectRoom(id: string | null) {
+  function selectRoom(id: string | null, source?: ChatRoom[]) {
+    const list = source ?? rooms;
     setSelectedId(id);
     setNotice(null);
     setLoadError(null);
+    setUnreadOpen(
+      id
+        ? {
+            roomId: id,
+            count: list.find((item) => item.room_id === id)?.unread ?? 0,
+          }
+        : null,
+    );
     router.setParams({ room: id ?? undefined });
+  }
+
+  // The count of the open room is derived from what entered its viewport, which is fresher
+  // than the server position, so a refresh keeps it instead of the server value.
+  function preserveOpenUnread(next: ChatRoom[]): ChatRoom[] {
+    if (!roomId) {
+      return next;
+    }
+    const local = rooms.find((item) => item.room_id === roomId)?.unread;
+    return local === undefined ? next : withUnread(next, roomId, local);
   }
 
   async function refreshInbox() {
     const result = await attempt(() => loadInbox());
     if (result.ok) {
-      setRooms(roomId ? withUnread(result.data, roomId, 0) : result.data);
+      setRooms(preserveOpenUnread(result.data));
     }
   }
 
@@ -115,18 +151,38 @@ export function useMessenger(options: MessengerOptions) {
     }
   }, [roomId, loaded]);
 
-  // The open conversation is read up to its newest message, and its count clears.
-  useEffect(() => {
-    if (
-      !roomId ||
-      !needsReadMark(markedRef.current[roomId] ?? null, newestId)
-    ) {
+  // A message entered the viewport of the open conversation. The read position moves
+  // forward only, so a late or repeated report is harmless. The server call is throttled:
+  // a fast scroll reports many positions in a row, and only the last one goes out.
+  const readTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const readPendingRef = useRef<{ roomId: string; id: string } | null>(null);
+
+  function markVisible(id: string) {
+    if (!roomId || !needsReadMark(markedRef.current[roomId] ?? null, id)) {
       return;
     }
-    markedRef.current[roomId] = newestId;
-    setRooms((previous) => withUnread(previous, roomId, 0));
-    attempt(() => markRoomRead(roomId, newestId));
-  }, [roomId, newestId]);
+    markedRef.current[roomId] = id;
+    const remaining = unreadAfterCursor(
+      caches[roomId]?.items ?? [],
+      id,
+      viewerId,
+    );
+    if (remaining !== null) {
+      setRooms((previous) => withUnread(previous, roomId, remaining));
+    }
+    readPendingRef.current = { roomId, id };
+    if (readTimerRef.current) {
+      return;
+    }
+    readTimerRef.current = setTimeout(() => {
+      readTimerRef.current = null;
+      const pending = readPendingRef.current;
+      readPendingRef.current = null;
+      if (pending) {
+        attempt(() => markRoomRead(pending.roomId, pending.id));
+      }
+    }, 800);
+  }
 
   // rooms.changed reloads the list at once; this catches what a dropped socket missed.
   useInterval(refreshInbox, INBOX_REFRESH_MS);
@@ -175,7 +231,7 @@ export function useMessenger(options: MessengerOptions) {
       return;
     }
     const { rooms: next, page } = result.data;
-    setRooms(roomId ? withUnread(next, roomId, 0) : next);
+    setRooms(preserveOpenUnread(next));
     if (roomId && page) {
       setCaches((previous) => withNewestPage(previous, roomId, page));
     }
@@ -190,7 +246,7 @@ export function useMessenger(options: MessengerOptions) {
     if (inbox.ok) {
       setRooms(inbox.data);
     }
-    selectRoom(result.data.room_id);
+    selectRoom(result.data.room_id, inbox.ok ? inbox.data : undefined);
     return { ok: true, data: null };
   }
 
@@ -202,12 +258,15 @@ export function useMessenger(options: MessengerOptions) {
     typed: () => roomId && typist.typed(roomId),
     room,
     cache,
+    unreadCount:
+      unreadOpen && unreadOpen.roomId === roomId ? unreadOpen.count : 0,
     notice,
     loadError,
     selectRoom,
     retry: () => roomId && refreshRoom(roomId),
     handleFrame,
     handleOpen,
+    markVisible,
     refreshInbox,
     poll,
     openDm,

@@ -162,7 +162,9 @@ export default function Conversation({
           room={room}
           cache={cache}
           viewerId={viewerId}
+          unreadCount={chat.unreadCount}
           onLoadOlder={chat.loadOlder}
+          onAdvanceRead={chat.markVisible}
           onReply={setReplyTo}
           onEdit={(message, body) => run(chat.edit(message, body))}
           onDelete={(message) => chat.remove(message)}
