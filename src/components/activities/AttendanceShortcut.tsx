@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { Text, View } from "react-native";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDateTimeZoned } from "@/lib/activities";
+import { activityHref } from "@/lib/activityRoutes";
 import { getSessions } from "@/lib/attendanceApi";
 import Button from "../common/Button";
 import { ExtraIcon } from "../common/Icon";
@@ -13,8 +14,10 @@ import { IconStat } from "../common/States";
 // management icons.
 export default function AttendanceShortcut({
   activityId,
+  organizationSlug,
 }: {
   activityId: string;
+  organizationSlug: string;
 }) {
   const sessions = useLoad(() => getSessions(activityId), [activityId]);
   const open = (sessions.data ?? []).filter((session) => session.is_open);
@@ -51,7 +54,13 @@ export default function AttendanceShortcut({
         <Button
           extra="qrcode"
           onPress={() =>
-            router.push(`/activities/${activityId}/attendance` as never)
+            router.push(
+              activityHref(
+                organizationSlug,
+                activityId,
+                "/attendance",
+              ) as never,
+            )
           }
         >
           Mở mã QR

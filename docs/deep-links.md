@@ -13,7 +13,7 @@ Scheme riêng của app là `amigoact` (khai báo trong `app.json`). Ba liên k�
 | `amigoact://checkin?token=<token>` | `src/app/checkin.tsx` (cần đăng nhập) | `POST /attendance/check-in` |
 
 - Mọi màn hình mở được khi chưa đăng nhập, giống web. Màn hình cần tài khoản tự chuyển sang `/login?next=<đường dẫn>` (`RequireUser`), đăng nhập xong quay lại, kể cả token điểm danh.
-- Địa chỉ chủ sở hữu của web `/organizations/<slug>/...` được chuyển sang `/org/<slug>/...` (`src/app/organizations/[slug]/`), vì app chỉ có một địa chỉ cho mỗi tổ chức. Địa chỉ không có trong app mở màn hình "Không tìm thấy trang" (`+not-found.tsx`).
+- Địa chỉ chủ sở hữu của web `/organizations/<slug>/...` được chuyển sang `/org/<slug>/...` (`src/app/organizations/[slug]/`), vì app chỉ có một địa chỉ cho mỗi tổ chức. Địa chỉ hoạt động cũ `/activities/<id>` và `/activities/<id>/...` vẫn mở được: `src/app/activities/[id]/` tải hoạt động rồi chuyển sang `/org/<slug>/activities/<id>/...`; không đọc được thì hiện lỗi tải hoặc không tìm thấy như màn hoạt động. Địa chỉ không có trong app mở màn hình "Không tìm thấy trang" (`+not-found.tsx`).
 - Token chỉ đọc bằng `tokenFromParam` (`src/lib/deepLink.ts`): thiếu, rỗng hoặc dài quá 512 ký tự thì hiện "Liên kết không hợp lệ hoặc đã hết hạn". Backend mới là nơi quyết định token có đúng không. Màn hình cần một lần bấm để dùng token, nên mở liên kết không tự thay đổi dữ liệu.
 - Token không được hiển thị, ghi log hay gửi đi đâu ngoài endpoint trong bảng.
 - Máy quét QR trong app (`QrScanner`) chỉ nhận địa chỉ `/checkin?token=` (web hoặc scheme), xem `tokenFromScan` trong `src/lib/checkInLink.ts`. Mã QR app hiện ra dùng `EXPO_PUBLIC_APP_URL` (địa chỉ web) nếu có, để camera thường mở được; không có thì dùng `amigoact://checkin`.

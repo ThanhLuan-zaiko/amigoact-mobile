@@ -9,6 +9,7 @@ import {
 } from "@/lib/domainPalette";
 import { getPlatformAccess } from "@/lib/platformAdminApi";
 import { useAuth } from "../AuthProvider";
+import ChatUnreadBadge from "../chat/ChatUnreadBadge";
 import { IconButton } from "../common/Button";
 import Icon from "../common/Icon";
 import { DOMAIN_ICON_TONE } from "../common/IconTile";
@@ -68,7 +69,7 @@ function MenuBody({
   const platform = useLoad(() => getPlatformAccess(), []);
   return (
     <View className="gap-1">
-      {SIDE_ITEMS.map(({ label, href, icon, tone }) => {
+      {SIDE_ITEMS.map(({ label, href, icon, tone, badge }) => {
         const active = isActivePath(pathname, href);
         return (
           <MenuRow
@@ -77,6 +78,7 @@ function MenuBody({
             label={label}
             tone={tone}
             active={active}
+            badge={badge}
             onPress={() => onGo(href)}
           />
         );
@@ -102,12 +104,14 @@ function MenuRow({
   label,
   tone = "teal",
   active = false,
+  badge,
   onPress,
 }: {
   icon: Parameters<typeof Icon>[0]["name"];
   label: string;
   tone?: DomainTone;
   active?: boolean;
+  badge?: "chat";
   onPress: () => void;
 }) {
   return (
@@ -129,6 +133,7 @@ function MenuRow({
       >
         {label}
       </Text>
+      {badge === "chat" ? <ChatUnreadBadge variant="pill" /> : null}
     </Pressable>
   );
 }

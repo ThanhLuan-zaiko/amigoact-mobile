@@ -1,14 +1,13 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { Text, View } from "react-native";
 import { RegistrationBadge } from "@/components/activities/ActivityParts";
+import ActivityScreen from "@/components/activities/ActivityScreen";
 import ActionButton from "@/components/common/ActionButton";
 import PageLinks from "@/components/common/PageLinks";
 import Segments from "@/components/common/Segments";
 import EmptyState, { IconStat, Loading } from "@/components/common/States";
 import PersonRow from "@/components/organizations/PersonRow";
-import RequireUser from "@/components/RequireUser";
-import BackTitle from "@/components/shell/BackTitle";
-import Page from "@/components/shell/Page";
+import { PageTitle } from "@/components/shell/Page";
 import { mutedText, panel } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
 import {
@@ -40,8 +39,8 @@ function RegistrationList() {
   );
 
   return (
-    <Page refreshing={page.refreshing} onRefresh={() => page.reload(true)}>
-      <BackTitle href={`/activities/${id}`}>Người đăng ký</BackTitle>
+    <>
+      <PageTitle>Người đăng ký</PageTitle>
       <Segments
         items={[
           { value: "", label: "Tất cả" },
@@ -115,10 +114,10 @@ function RegistrationList() {
           router.setParams({ page: next > 1 ? String(next) : undefined })
         }
       />
-    </Page>
+    </>
   );
 }
 
 export default function RegistrationsScreen() {
-  return <RequireUser>{() => <RegistrationList />}</RequireUser>;
+  return <ActivityScreen>{() => <RegistrationList />}</ActivityScreen>;
 }

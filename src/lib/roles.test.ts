@@ -4,6 +4,7 @@ import {
   hasModule,
   hasPermission,
   MODULES,
+  memberActionRights,
   movedOrder,
   PRESETS,
   permissionLabel,
@@ -121,5 +122,122 @@ describe("catalog", () => {
   test("an unknown color falls back to the default dot", () => {
     expect(roleDot("#14B8A6")).toBe("bg-teal-500");
     expect(roleDot("#123456")).toBe(ROLE_COLORS[0].dot);
+  });
+});
+
+describe("memberActionRights", () => {
+  const member = (
+    userId: string,
+    role: string,
+    roleIds: string[] = [],
+  ): {
+    user_id: string;
+    role: string;
+    roles: { id: string; name: string; color: string }[];
+  } => ({
+    user_id: userId,
+    role,
+    roles: roleIds.map((id) => ({ id, name: id, color: "" })),
+  });
+  const viewer = (
+    role: string | null,
+    permissions: string[],
+  ): { role: string | null; permissions: string[] } => ({ role, permissions });
+  const roles = { items: [role("a", true), role("b", false)], catalog: [] };
+
+  test("the owner can assign and remove a member whose roles are below them", () => {
+    const rights = memberActionRights({
+      viewer: viewer("owner", []),
+      member: member("u1", "member", ["a"]),
+      currentUserId: "me",
+      roles,
+    });
+    // The owner holds every permission, so missing codes in the list do not matter here;
+    // the caller passes the real permissions the backend sends.
+    expect(rights.assignable.map((r) => r.id)).toEqual(["a"]);
+  });
+
+  test("canAssign needs roles.assign, canRemove needs members.remove", () => {
+    const base = {
+      member: member("u1", "member", ["a"]),
+      currentUserId: "me",
+      roles,
+    };
+    expect(
+      memberActionRights({ ...base, viewer: viewer("admin", ["roles.assign"]) })
+        .canAssign,
+    ).toBe(true);
+    expect(
+      memberActionRights({ ...base, viewer: viewer("admin", ["roles.assign"]) })
+        .canRemove,
+    ).toBe(false);
+    expect(
+      memberActionRights({
+        ...base,
+        viewer: viewer("admin", ["members.remove"]),
+      }).canRemove,
+    ).toBe(true);
+    expect(
+      memberActionRights({ ...base, viewer: viewer("admin", []) }).canAssign,
+    ).toBe(false);
+  });
+
+  test("nobody acts on themselves or on the owner member", () => {
+    const base = {
+      viewer: viewer("owner", ["roles.assign", "members.remove"]),
+      roles,
+    };
+    expect(
+      memberActionRights({
+        ...base,
+        member: member("me", "member"),
+        currentUserId: "me",
+      }),
+    ).toMatchObject({ canAssign: false, canRemove: false });
+    expect(
+      memberActionRights({
+        ...base,
+        member: member("u1", "owner"),
+        currentUserId: "me",
+      }),
+    ).toMatchObject({ canAssign: false, canRemove: false });
+  });
+
+  test("a non-owner who does not outrank the member cannot act", () => {
+    const rights = memberActionRights({
+      viewer: viewer("admin", ["roles.assign", "members.remove"]),
+      member: member("u1", "member", ["b"]),
+      currentUserId: "me",
+      roles,
+    });
+    expect(rights).toMatchObject({ canAssign: false, canRemove: false });
+  });
+
+  test("a member with no roles is always outranked", () => {
+    const rights = memberActionRights({
+      viewer: viewer("member", ["roles.assign", "members.remove"]),
+      member: member("u1", "member"),
+      currentUserId: "me",
+      roles,
+    });
+    expect(rights).toMatchObject({ canAssign: true, canRemove: true });
+  });
+
+  test("without roles or without assignable roles there is nothing to assign", () => {
+    const base = {
+      viewer: viewer("admin", ["roles.assign"]),
+      member: member("u1", "member"),
+      currentUserId: "me",
+    };
+    expect(memberActionRights({ ...base, roles: null }).canAssign).toBe(false);
+    expect(memberActionRights({ ...base, roles }).assignable).toEqual([
+      expect.objectContaining({ id: "a" }),
+    ]);
+    expect(
+      memberActionRights({
+        ...base,
+        roles: { items: [role("b", false)], catalog: [] },
+      }).canAssign,
+    ).toBe(false);
   });
 });

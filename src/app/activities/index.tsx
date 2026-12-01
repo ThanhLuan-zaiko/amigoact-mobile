@@ -21,6 +21,7 @@ import { useLoad } from "@/hooks/useLoad";
 import { formatDateTime, type MyRegistration } from "@/lib/activities";
 import { cancelRegistration } from "@/lib/activityActions";
 import { getMyRegistrations } from "@/lib/activityApi";
+import { activityHref } from "@/lib/activityRoutes";
 import { APPEAL_STATUS_LABELS } from "@/lib/attendance";
 import { createAppeal } from "@/lib/attendanceApi";
 import {
@@ -61,7 +62,12 @@ function RegistrationRow({
       <View className="min-w-0 flex-1 basis-56 gap-1">
         <Pressable
           onPress={() =>
-            router.push(`/activities/${registration.activity_id}` as never)
+            router.push(
+              activityHref(
+                registration.organization_slug,
+                registration.activity_id,
+              ) as never,
+            )
           }
           accessibilityRole="link"
         >
@@ -144,7 +150,7 @@ function MyActivities() {
           </View>
         }
       >
-        Hoạt động
+        Hoạt động của tôi
       </PageTitle>
       {registrations.loading ? (
         <Loading />

@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
+import { activityLink } from "@/lib/activityRoutes";
 import { type HourEntry, hoursText } from "@/lib/attendance";
 import {
   type BreakdownRow,
@@ -125,40 +126,48 @@ export function HourEntries({ entries }: { entries: HourEntry[] }) {
   return (
     <View className={`${panel} gap-1 px-4 pt-4`}>
       <Heading icon="list">Ghi nhận gần đây</Heading>
-      {entries.map((entry, index) => (
-        <View
-          key={entry.id}
-          className={`flex-row items-center gap-3 py-3 ${index > 0 ? "border-t border-slate-200 dark:border-slate-800" : ""}`}
-        >
-          <View className="min-w-0 flex-1 gap-1">
-            {entry.activity_id ? (
-              <Pressable
-                onPress={() =>
-                  router.push(`/activities/${entry.activity_id}` as never)
-                }
-                accessibilityRole="link"
-              >
-                <Text className={strongText}>{entry.activity_title}</Text>
-              </Pressable>
-            ) : (
-              <Text className={strongText}>{entry.organization_name}</Text>
-            )}
-            <View className="flex-row flex-wrap gap-x-4 gap-y-1">
-              <IconStat icon="calendar" label="Ngày ghi">
-                {formatDate(entry.recorded_at)}
-              </IconStat>
-              {entry.source === "adjustment" ? (
-                <IconStat icon="edit-2" label="Điều chỉnh">
-                  {entry.note}
+      {entries.map((entry, index) => {
+        const activityId = entry.activity_id;
+        return (
+          <View
+            key={entry.id}
+            className={`flex-row items-center gap-3 py-3 ${index > 0 ? "border-t border-slate-200 dark:border-slate-800" : ""}`}
+          >
+            <View className="min-w-0 flex-1 gap-1">
+              {activityId ? (
+                <Pressable
+                  onPress={() =>
+                    router.push(
+                      activityLink(
+                        entry.organization_slug,
+                        activityId,
+                      ) as never,
+                    )
+                  }
+                  accessibilityRole="link"
+                >
+                  <Text className={strongText}>{entry.activity_title}</Text>
+                </Pressable>
+              ) : (
+                <Text className={strongText}>{entry.organization_name}</Text>
+              )}
+              <View className="flex-row flex-wrap gap-x-4 gap-y-1">
+                <IconStat icon="calendar" label="Ngày ghi">
+                  {formatDate(entry.recorded_at)}
                 </IconStat>
-              ) : null}
+                {entry.source === "adjustment" ? (
+                  <IconStat icon="edit-2" label="Điều chỉnh">
+                    {entry.note}
+                  </IconStat>
+                ) : null}
+              </View>
             </View>
+            <Text className="font-body-semibold text-sm text-slate-900 dark:text-slate-100">
+              {hoursText(entry.hours, { signed: true })}
+            </Text>
           </View>
-          <Text className="font-body-semibold text-sm text-slate-900 dark:text-slate-100">
-            {hoursText(entry.hours, { signed: true })}
-          </Text>
-        </View>
-      ))}
+        );
+      })}
     </View>
   );
 }

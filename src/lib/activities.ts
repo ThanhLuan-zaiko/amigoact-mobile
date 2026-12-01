@@ -97,6 +97,7 @@ export type MyRegistration = {
   start_at: string | null;
   location: string | null;
   organization_name: string;
+  organization_slug: string;
 };
 
 export type ActivityRegistration = {

@@ -2,7 +2,7 @@ import { Text } from "react-native";
 import ActivityForm from "@/components/activities/ActivityForm";
 import ActivityScreen from "@/components/activities/ActivityScreen";
 import ShiftEditor from "@/components/activities/ShiftEditor";
-import BackTitle from "@/components/shell/BackTitle";
+import { PageTitle } from "@/components/shell/Page";
 import { mutedText } from "@/components/ui";
 import { updateActivity } from "@/lib/activityActions";
 
@@ -12,7 +12,7 @@ export default function EditActivityScreen() {
       {(activity, id) =>
         activity.viewer.can_manage ? (
           <>
-            <BackTitle href={`/activities/${id}`}>{activity.title}</BackTitle>
+            <PageTitle>{activity.title}</PageTitle>
             <ActivityForm
               submit={(values) => updateActivity(id, values)}
               orgSlug={activity.organization_slug}

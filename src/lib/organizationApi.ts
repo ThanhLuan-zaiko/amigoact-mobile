@@ -90,3 +90,24 @@ export function getApplications(
 export function getRoles(slug: string): Promise<RoleList | null> {
   return read(`${orgPath(slug)}/roles`);
 }
+
+// The member list of one organization for the messenger member panel, bundled
+// like the web Server Action of the same name: the organization (for the
+// viewer's access), one page of members and the roles. Null when the list is
+// not visible to the viewer.
+export async function loadOrgMembers(
+  slug: string,
+  offset: number,
+): Promise<{
+  organization: OrganizationDetail;
+  page: MemberPage;
+  roles: RoleList | null;
+} | null> {
+  const [organization, page, roles] = await Promise.all([
+    getOrganization(slug),
+    getMembers(slug, offset),
+    getRoles(slug),
+  ]);
+  if (!organization || !page) return null;
+  return { organization, page, roles };
+}

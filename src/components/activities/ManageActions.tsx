@@ -7,6 +7,7 @@ import {
   deleteActivity,
   publishActivity,
 } from "@/lib/activityActions";
+import { activityHref } from "@/lib/activityRoutes";
 import ActionButton from "../common/ActionButton";
 import ActionTextButton from "../common/ActionTextButton";
 import { IconButton } from "../common/Button";
@@ -20,7 +21,7 @@ export default function ManageActions({
   const { id, status } = activity;
   const editable = status === "draft" || status === "published";
   const go = (path: string) => () =>
-    router.push(`/activities/${id}${path}` as never);
+    router.push(activityHref(activity.organization_slug, id, path) as never);
   return (
     <View className="flex-row flex-wrap items-start gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
       {status === "draft" ? (

@@ -3,19 +3,21 @@
 import type {
   ChatAttachment,
   ChatMessage,
+  ChatOrgAccess,
   ChatRoom,
   LastMessage,
 } from "./chat";
 import type { ChatFrame } from "./chatEvents";
 import { dateFormat } from "./timeZone";
 
-export type InboxFilter = "all" | "unread" | "groups" | "people";
+export type InboxFilter = "all" | "unread" | "groups" | "people" | "mine";
 
 export const INBOX_FILTERS: { value: InboxFilter; label: string }[] = [
   { value: "all", label: "Tất cả" },
   { value: "unread", label: "Chưa đọc" },
   { value: "groups", label: "Nhóm" },
   { value: "people", label: "Cá nhân" },
+  { value: "mine", label: "Của tôi" },
 ];
 
 const PREVIEW_MAX = 120;
@@ -30,12 +32,19 @@ export function foldText(value: string): string {
     .toLowerCase();
 }
 
+// Tab, organization and search combine: a room must pass all three. The "mine" tab
+// keeps the rooms of organizations the viewer owns, read from the inbox orgs.
 export function filterRooms(
   rooms: ChatRoom[],
   filter: InboxFilter,
   query: string,
+  orgs: ChatOrgAccess[] = [],
+  orgId: string | null = null,
 ): ChatRoom[] {
   const needle = foldText(query.trim());
+  const owned = new Set(
+    orgs.filter((org) => org.viewer_is_owner).map((org) => org.id),
+  );
   return rooms.filter((room) => {
     if (filter === "unread" && room.unread === 0) {
       return false;
@@ -44,6 +53,12 @@ export function filterRooms(
       return false;
     }
     if (filter === "people" && room.kind !== "dm") {
+      return false;
+    }
+    if (filter === "mine" && !owned.has(room.org.id)) {
+      return false;
+    }
+    if (orgId !== null && room.org.id !== orgId) {
       return false;
     }
     return (
@@ -111,7 +126,18 @@ const CLOCK: Intl.DateTimeFormatOptions = {
   hour: "2-digit",
   minute: "2-digit",
 };
-const WEEKDAY: Intl.DateTimeFormatOptions = { weekday: "short" };
+// The weekday is read in English and mapped, because the vi-VN abbreviations are
+// not stable across runtimes.
+const WEEKDAY_EN: Intl.DateTimeFormatOptions = { weekday: "short" };
+const WEEKDAY_LABELS: Record<string, string> = {
+  Mon: "Thứ 2",
+  Tue: "Thứ 3",
+  Wed: "Thứ 4",
+  Thu: "Thứ 5",
+  Fri: "Thứ 6",
+  Sat: "Thứ 7",
+  Sun: "Chủ nhật",
+};
 const DATE_PARTS: Intl.DateTimeFormatOptions = {
   day: "2-digit",
   month: "2-digit",
@@ -142,7 +168,7 @@ export function listTime(
 ): string {
   const dayKey = dateFormat("en-CA", {}, timeZone);
   const clock = dateFormat("vi-VN", CLOCK, timeZone);
-  const weekday = dateFormat("vi-VN", WEEKDAY, timeZone);
+  const weekday = dateFormat("en-US", WEEKDAY_EN, timeZone);
   const date = new Date(value);
   const days = Math.round(
     (Date.parse(dayKey.format(now)) - Date.parse(dayKey.format(date))) / DAY_MS,
@@ -151,7 +177,7 @@ export function listTime(
     return clock.format(date);
   }
   if (days < 7) {
-    return weekday.format(date);
+    return WEEKDAY_LABELS[weekday.format(date)] ?? weekday.format(date);
   }
   const sameYear =
     dayKey.format(now).slice(0, 4) === dayKey.format(date).slice(0, 4);
@@ -214,31 +240,6 @@ export function inboxAfterFrame(
   return { rooms, stale: false };
 }
 
-// The first unread message of a room opening, walking back from the newest one. The unread
-// count only counts other people's messages, so the walk counts them too and skips the
-// viewer's own. Null means the loaded messages do not reach far enough yet; older pages
-// may still hold the boundary.
-export function firstUnreadId(
-  items: ChatMessage[],
-  count: number,
-  viewerId: string,
-): string | null {
-  if (count <= 0) {
-    return null;
-  }
-  let left = count;
-  for (let index = items.length - 1; index >= 0; index -= 1) {
-    if (items[index].author_id === viewerId) {
-      continue;
-    }
-    left -= 1;
-    if (left === 0) {
-      return items[index].id;
-    }
-  }
-  return null;
-}
-
 export function withUnread(
   rooms: ChatRoom[],
   roomId: string,
@@ -275,53 +276,4 @@ export function fileSize(bytes: number): string {
     return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
   }
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
-
-// How far the read position can advance. With a chain start (the first unread message of
-// the opening) the walk moves forward over the messages that entered the viewport at least
-// once and stops at the first one never seen, so the position cannot jump over unseen
-// messages. Without a chain start the room was fully read when it opened, so the newest
-// seen message answers directly. Null means the position cannot advance yet.
-export function advanceReadCursor(
-  items: ChatMessage[],
-  seen: ReadonlySet<string>,
-  chainFromId: string | null,
-): string | null {
-  if (chainFromId === null) {
-    let best: string | null = null;
-    for (const message of items) {
-      if (seen.has(message.id)) {
-        best = message.id;
-      }
-    }
-    return best;
-  }
-  const start = items.findIndex((message) => message.id === chainFromId);
-  if (start < 0 || !seen.has(chainFromId)) {
-    return null;
-  }
-  let cursor: string | null = chainFromId;
-  for (let index = start + 1; index < items.length; index += 1) {
-    if (!seen.has(items[index].id)) {
-      break;
-    }
-    cursor = items[index].id;
-  }
-  return cursor;
-}
-
-// The unread count left once the read position reaches the cursor: the messages by other
-// people after it. Null when the cursor is not in the loaded messages, so the caller keeps
-// the count it had.
-export function unreadAfterCursor(
-  items: ChatMessage[],
-  cursor: string,
-  viewerId: string,
-): number | null {
-  const at = items.findIndex((message) => message.id === cursor);
-  if (at < 0) {
-    return null;
-  }
-  return items.slice(at + 1).filter((message) => message.author_id !== viewerId)
-    .length;
 }

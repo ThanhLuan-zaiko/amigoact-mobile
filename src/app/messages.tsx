@@ -13,8 +13,8 @@ import RequireUser from "@/components/RequireUser";
 import Page from "@/components/shell/Page";
 import { useLoad } from "@/hooks/useLoad";
 import { param } from "@/lib/appPath";
-import { isRoomId, POLL_INTERVAL_MS } from "@/lib/chat";
-import { loadInbox, loadMessages } from "@/lib/chatApi";
+import { attempt, isRoomId, POLL_INTERVAL_MS } from "@/lib/chat";
+import { createChannel, loadInbox, loadMessages } from "@/lib/chatApi";
 
 // The messenger at phone width, as on the web: the list, or the open
 // conversation. Polling covers the time the socket is down.
@@ -47,11 +47,19 @@ function Messenger(options: MessengerOptions) {
         ) : (
           <ChatList
             rooms={chat.rooms}
+            orgs={chat.orgs}
             typing={chat.typing}
             activeId={null}
             viewerId={options.viewerId}
             onSelect={chat.selectRoom}
             onOpenDm={chat.openDm}
+            onCreateChannel={async (slug, name, topic, visibility, members) => {
+              const result = await attempt(() =>
+                createChannel(slug, name, topic, visibility, members),
+              );
+              if (result.ok) chat.reloadInbox(result.data.id);
+              return result;
+            }}
           />
         )}
       </View>
@@ -67,11 +75,12 @@ function MessengerScreen({ viewerId }: { viewerId: string }) {
     const inbox = await loadInbox();
     if (!inbox.ok) return null;
     const wanted = isRoomId(room)
-      ? (inbox.data.find((item) => item.room_id === room) ?? null)
+      ? (inbox.data.items.find((item) => item.room_id === room) ?? null)
       : null;
     const page = wanted ? await loadMessages(wanted.room_id, null) : null;
     return {
-      rooms: inbox.data,
+      rooms: inbox.data.items,
+      orgs: inbox.data.orgs,
       initialRoomId: wanted?.room_id ?? null,
       initialPage: page?.ok ? page.data : null,
     };

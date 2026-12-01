@@ -10,8 +10,10 @@ import type {
 import { typingText } from "@/lib/typing";
 import { IconButton } from "../common/Button";
 import { errorText, mutedText } from "../ui";
+import ChannelSettingsSheet from "./ChannelSettingsSheet";
 import ChatAvatar from "./ChatAvatar";
 import ChatComposer from "./ChatComposer";
+import ChatMembersSheet from "./ChatMembersSheet";
 import { MediaViewer } from "./MediaAlbum";
 import MessageList from "./MessageList";
 import PinsPanel from "./PinsPanel";
@@ -46,6 +48,8 @@ function ConversationHeader({
   showPins,
   onBack,
   onTogglePins,
+  onOpenSettings,
+  onOpenMembers,
 }: {
   room: ChatRoom;
   typing: string | null;
@@ -53,6 +57,8 @@ function ConversationHeader({
   showPins: boolean;
   onBack: () => void;
   onTogglePins: () => void;
+  onOpenSettings: () => void;
+  onOpenMembers: () => void;
 }) {
   const channel =
     room.kind === "channel" ? (room.restricted ? "restricted" : "open") : null;
@@ -103,6 +109,22 @@ function ConversationHeader({
         onPress={onTogglePins}
         className={showPins ? "" : "border-transparent"}
       />
+      {room.kind !== "dm" ? (
+        <IconButton
+          icon="users"
+          label="Thành viên"
+          onPress={onOpenMembers}
+          className="border-transparent"
+        />
+      ) : null}
+      {room.kind === "channel" && room.can_manage ? (
+        <IconButton
+          icon="settings"
+          label="Cài đặt kênh"
+          onPress={onOpenSettings}
+          className="border-transparent"
+        />
+      ) : null}
     </View>
   );
 }
@@ -122,6 +144,8 @@ export default function Conversation({
   const { room, cache } = chat;
   const [replyTo, setReplyTo] = useState<ChatMessage | null>(null);
   const [showPins, setShowPins] = useState(false);
+  const [settings, setSettings] = useState(false);
+  const [membersOpen, setMembersOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [viewing, setViewing] = useState<Viewing | null>(null);
   const attachments = useAttachments();
@@ -147,7 +171,25 @@ export default function Conversation({
         showPins={showPins}
         onBack={() => chat.selectRoom(null)}
         onTogglePins={() => setShowPins((value) => !value)}
+        onOpenSettings={() => setSettings(true)}
+        onOpenMembers={() => setMembersOpen(true)}
       />
+      {room.kind !== "dm" ? (
+        <ChatMembersSheet
+          room={room}
+          open={membersOpen}
+          onClose={() => setMembersOpen(false)}
+          onOpenDm={chat.openDm}
+        />
+      ) : null}
+      {room.kind === "channel" && room.can_manage ? (
+        <ChannelSettingsSheet
+          room={room}
+          open={settings}
+          onClose={() => setSettings(false)}
+          onArchived={() => chat.reloadInbox()}
+        />
+      ) : null}
       {showPins ? <PinsPanel key={pinnedKey} roomId={room.room_id} /> : null}
       {error ? (
         <Text

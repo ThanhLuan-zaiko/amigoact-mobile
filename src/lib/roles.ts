@@ -311,3 +311,39 @@ export function movedOrder(
 export function assignableRoles(roles: RoleInfo[]): RoleInfo[] {
   return roles.filter((role) => role.below_you);
 }
+
+// What a viewer may do to one member of their organization, shared by the members
+// page and the messenger member panel. The owner outranks everyone; otherwise the
+// viewer outranks a member whose roles all sit below the viewer's top role.
+export function memberActionRights({
+  viewer,
+  member,
+  currentUserId,
+  roles,
+}: {
+  viewer: { role: string | null; permissions: string[] };
+  member: {
+    user_id: string;
+    role: string;
+    roles: RoleBadge[];
+  };
+  currentUserId: string;
+  roles: RoleList | null;
+}): { canAssign: boolean; canRemove: boolean; assignable: RoleInfo[] } {
+  const others = member.role !== "owner" && member.user_id !== currentUserId;
+  const below = new Set(
+    (roles?.items ?? []).filter((role) => role.below_you).map((r) => r.id),
+  );
+  const outranks =
+    viewer.role === "owner" || member.roles.every((role) => below.has(role.id));
+  const assignable: RoleInfo[] = roles ? assignableRoles(roles.items) : [];
+  return {
+    canAssign:
+      others &&
+      outranks &&
+      hasPermission(viewer, "roles.assign") &&
+      assignable.length > 0,
+    canRemove: others && outranks && hasPermission(viewer, "members.remove"),
+    assignable,
+  };
+}

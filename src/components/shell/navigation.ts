@@ -20,13 +20,21 @@ export type NavItem = {
   href: string;
   icon: IconName;
   tone: DomainTone;
+  // "chat" shows the total unread count, fed by the badge source in the layout.
+  badge?: "chat";
 };
 
 // The web MobileNav, the bar at the bottom of a phone screen.
 export const MOBILE_ITEMS: NavItem[] = [
   { label: "Trang chủ", href: "/", icon: "home", tone: "teal" },
   { label: "Hoạt động", href: "/activities", icon: "calendar", tone: "teal" },
-  { label: "Tin nhắn", href: "/messages", icon: "message-square", tone: "sky" },
+  {
+    label: "Tin nhắn",
+    href: "/messages",
+    icon: "message-square",
+    tone: "sky",
+    badge: "chat",
+  },
   { label: "Hồ sơ", href: "/account", icon: "user", tone: "rose" },
 ];
 
@@ -42,6 +50,12 @@ export const SIDE_ITEMS: NavItem[] = [
     icon: "users",
     tone: "indigo",
   },
-  { label: "Tin nhắn", href: "/messages", icon: "message-square", tone: "sky" },
+  {
+    label: "Tin nhắn",
+    href: "/messages",
+    icon: "message-square",
+    tone: "sky",
+    badge: "chat",
+  },
   { label: "Hồ sơ", href: "/account", icon: "user", tone: "rose" },
 ];

@@ -28,6 +28,8 @@ function message(overrides: Partial<ChatMessage> = {}): ChatMessage {
     room_id: GENERAL,
     author_id: ME,
     author_name: "Lan",
+    author_is_owner: false,
+    author_role: null,
     body: "Xin chào",
     attachments: [],
     reply_to: null,

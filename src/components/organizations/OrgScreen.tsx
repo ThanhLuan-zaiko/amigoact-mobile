@@ -5,7 +5,7 @@ import { useLoad } from "@/hooks/useLoad";
 import { param } from "@/lib/appPath";
 import { getOrganization } from "@/lib/organizationApi";
 import type { OrganizationDetail } from "@/lib/organizations";
-import { feedBackHref } from "@/lib/orgBack";
+import { subPageBackHref } from "@/lib/orgBack";
 import { invalidate } from "@/lib/refreshBus";
 import Button from "../common/Button";
 import EmptyState, { LoadError, Loading } from "../common/States";
@@ -36,7 +36,7 @@ export default function OrgScreen({
       return { found: undefined };
     }
   }, [slug]);
-  const short = feedBackHref(pathname, slug) !== null;
+  const short = subPageBackHref(pathname, slug) !== null;
 
   let body: ReactNode;
   if (org.loading) {

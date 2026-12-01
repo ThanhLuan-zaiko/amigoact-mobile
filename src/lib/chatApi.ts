@@ -1,11 +1,15 @@
 import type { ApiResult } from "./api";
 import {
   ATTACHMENT_MAX,
+  CHAT_SLUG,
+  type ChannelMember,
   type ChatContact,
+  type ChatInbox,
   type ChatMessage,
   type ChatResult,
   type ChatRoom,
-  chatError,
+  chatDone,
+  chatFail,
   isRoomId,
   type MessagePage,
   PAGE_SIZE,
@@ -16,16 +20,6 @@ import { orgPath, send } from "./http";
 
 // Ported from amigoact-fe src/lib/chatApi.ts and src/app/_actions/chat.ts.
 // Every call is checked the same way the web Server Actions check them.
-
-function fail(code: string, error = chatError(code)): ChatResult<never> {
-  return { ok: false, code, error };
-}
-
-function done<T>(result: ApiResult<T>): ChatResult<T> {
-  return result.ok
-    ? { ok: true, data: result.data }
-    : fail(result.code, chatError(result.code, result.issues));
-}
 
 function idsValid(...ids: unknown[]): boolean {
   return ids.every(isRoomId);
@@ -46,36 +40,43 @@ export async function loadMessages(
   before: string | null,
 ): Promise<ChatResult<MessagePage>> {
   if (!idsValid(roomId) || (before !== null && !isRoomId(before))) {
-    return fail("room_not_found");
+    return chatFail("room_not_found");
   }
-  return done(await get<MessagePage>(messagesPath(roomId, before)));
+  return chatDone(await get<MessagePage>(messagesPath(roomId, before)));
 }
 
-export async function loadInbox(): Promise<ChatResult<ChatRoom[]>> {
-  const result = await get<{ items: ChatRoom[] }>("/chat/inbox");
-  return result.ok ? { ok: true, data: result.data.items } : done(result);
+export async function loadInbox(): Promise<ChatResult<ChatInbox>> {
+  return chatDone(await get<ChatInbox>("/chat/inbox"));
 }
 
 // The polling fallback: the inbox and the newest page of the open room.
-export async function pollMessenger(
-  roomId: string | null,
-): Promise<ChatResult<{ rooms: ChatRoom[]; page: MessagePage | null }>> {
-  if (roomId !== null && !idsValid(roomId)) return fail("room_not_found");
+export async function pollMessenger(roomId: string | null): Promise<
+  ChatResult<{
+    rooms: ChatRoom[];
+    orgs: ChatInbox["orgs"];
+    page: MessagePage | null;
+  }>
+> {
+  if (roomId !== null && !idsValid(roomId)) return chatFail("room_not_found");
   const [inbox, page] = await Promise.all([
-    get<{ items: ChatRoom[] }>("/chat/inbox"),
+    get<ChatInbox>("/chat/inbox"),
     roomId ? get<MessagePage>(messagesPath(roomId)) : null,
   ]);
-  if (!inbox.ok) return done(inbox);
-  if (page && !page.ok) return done(page);
+  if (!inbox.ok) return chatDone(inbox);
+  if (page && !page.ok) return chatDone(page);
   return {
     ok: true,
-    data: { rooms: inbox.data.items, page: page ? page.data : null },
+    data: {
+      rooms: inbox.data.items,
+      orgs: inbox.data.orgs,
+      page: page ? page.data : null,
+    },
   };
 }
 
 export async function loadContacts(): Promise<ChatResult<ChatContact[]>> {
   const result = await get<{ items: ChatContact[] }>("/chat/contacts");
-  return result.ok ? { ok: true, data: result.data.items } : done(result);
+  return result.ok ? { ok: true, data: result.data.items } : chatDone(result);
 }
 
 // Files are uploaded through /media first; only their ids travel here.
@@ -86,14 +87,14 @@ export async function sendChatMessage(
   attachmentIds: string[] = [],
 ): Promise<ChatResult<ChatMessage>> {
   const problem = validateMessage(body, attachmentIds.length);
-  if (problem) return fail("validation_error", problem);
+  if (problem) return chatFail("validation_error", problem);
   if (attachmentIds.length > ATTACHMENT_MAX || !idsValid(...attachmentIds)) {
-    return fail("media_not_found");
+    return chatFail("media_not_found");
   }
   if (!idsValid(roomId) || (replyToId !== null && !isRoomId(replyToId))) {
-    return fail("room_not_found");
+    return chatFail("room_not_found");
   }
-  return done(
+  return chatDone(
     await send<ChatMessage>(
       `/rooms/${encodeURIComponent(roomId)}/messages`,
       "POST",
@@ -112,9 +113,9 @@ export async function editChatMessage(
   files = 0,
 ): Promise<ChatResult<ChatMessage>> {
   const problem = validateMessage(body, files);
-  if (problem) return fail("validation_error", problem);
-  if (!idsValid(messageId)) return fail("message_not_found");
-  return done(
+  if (problem) return chatFail("validation_error", problem);
+  if (!idsValid(messageId)) return chatFail("message_not_found");
+  return chatDone(
     await send<ChatMessage>(
       `/messages/${encodeURIComponent(messageId)}`,
       "PATCH",
@@ -129,12 +130,12 @@ export async function editChatMessage(
 export async function deleteChatMessage(
   messageId: string,
 ): Promise<ChatResult> {
-  if (!idsValid(messageId)) return fail("message_not_found");
+  if (!idsValid(messageId)) return chatFail("message_not_found");
   const result = await send(
     `/messages/${encodeURIComponent(messageId)}`,
     "DELETE",
   );
-  return result.ok ? { ok: true, data: null } : done(result);
+  return result.ok ? { ok: true, data: null } : chatDone(result);
 }
 
 export async function setReaction(
@@ -142,14 +143,14 @@ export async function setReaction(
   emoji: string,
   on: boolean,
 ): Promise<ChatResult> {
-  if (!idsValid(messageId)) return fail("message_not_found");
+  if (!idsValid(messageId)) return chatFail("message_not_found");
   const text = emoji.trim();
-  if (!text || [...text].length > 16) return fail("validation_error");
+  if (!text || [...text].length > 16) return chatFail("validation_error");
   const path = `/messages/${encodeURIComponent(messageId)}/reactions`;
   const result = on
     ? await send(path, "POST", { emoji: text })
     : await send(`${path}/${encodeURIComponent(text)}`, "DELETE");
-  return result.ok ? { ok: true, data: null } : done(result);
+  return result.ok ? { ok: true, data: null } : chatDone(result);
 }
 
 export async function setPin(
@@ -157,29 +158,29 @@ export async function setPin(
   messageId: string,
   on: boolean,
 ): Promise<ChatResult> {
-  if (!idsValid(roomId, messageId)) return fail("message_not_found");
+  if (!idsValid(roomId, messageId)) return chatFail("message_not_found");
   const result = await send(
     `/rooms/${encodeURIComponent(roomId)}/pins/${encodeURIComponent(messageId)}`,
     on ? "POST" : "DELETE",
   );
-  return result.ok ? { ok: true, data: null } : done(result);
+  return result.ok ? { ok: true, data: null } : chatDone(result);
 }
 
 export async function loadPins(
   roomId: string,
 ): Promise<ChatResult<ChatMessage[]>> {
-  if (!idsValid(roomId)) return fail("room_not_found");
+  if (!idsValid(roomId)) return chatFail("room_not_found");
   const result = await get<{ items: ChatMessage[] }>(
     `/rooms/${encodeURIComponent(roomId)}/pins`,
   );
-  return result.ok ? { ok: true, data: result.data.items } : done(result);
+  return result.ok ? { ok: true, data: result.data.items } : chatDone(result);
 }
 
 export async function markRoomRead(
   roomId: string,
   messageId: string,
 ): Promise<ChatResult> {
-  if (!idsValid(roomId, messageId)) return fail("message_not_found");
+  if (!idsValid(roomId, messageId)) return chatFail("message_not_found");
   const result = await send(
     `/rooms/${encodeURIComponent(roomId)}/read`,
     "POST",
@@ -187,20 +188,120 @@ export async function markRoomRead(
       message_id: messageId,
     },
   );
-  return result.ok ? { ok: true, data: null } : done(result);
+  return result.ok ? { ok: true, data: null } : chatDone(result);
 }
-
-const SLUG = /^[A-Za-z0-9-]{1,80}$/;
 
 // Opens (or finds) the direct message with a member of one organization.
 export async function openDirectMessage(
   slug: string,
   userId: string,
 ): Promise<ChatResult<{ room_id: string }>> {
-  if (!idsValid(userId) || !SLUG.test(slug)) return fail("not_a_member");
-  return done(
+  if (!idsValid(userId) || !CHAT_SLUG.test(slug))
+    return chatFail("not_a_member");
+  return chatDone(
     await send<{ room_id: string }>(`${orgPath(slug)}/chat/dms`, "POST", {
       user_id: userId,
     }),
   );
+}
+
+const CHANNEL_NAME_MAX = 40;
+const CHANNEL_TOPIC_MAX = 200;
+
+function singleLine(value: string): boolean {
+  return !value.includes("\n") && !value.includes("\r");
+}
+
+// Creates a channel in an organization where the viewer holds channels.create.
+export async function createChannel(
+  slug: string,
+  name: string,
+  topic: string,
+  visibility: "open" | "restricted",
+  memberIds: string[],
+): Promise<ChatResult<{ id: string }>> {
+  if (!CHAT_SLUG.test(slug)) return chatFail("organization_forbidden");
+  const trimmed = name.trim();
+  if (
+    !trimmed ||
+    [...trimmed].length > CHANNEL_NAME_MAX ||
+    !singleLine(trimmed)
+  ) {
+    return chatFail(
+      "validation_error",
+      "Tên kênh cần 1 đến 40 ký tự trên một dòng.",
+    );
+  }
+  if (
+    [...topic.trim()].length > CHANNEL_TOPIC_MAX ||
+    !singleLine(topic.trim())
+  ) {
+    return chatFail(
+      "validation_error",
+      "Chủ đề tối đa 200 ký tự trên một dòng.",
+    );
+  }
+  if (visibility !== "open" && visibility !== "restricted") {
+    return chatFail("validation_error");
+  }
+  if (!idsValid(...memberIds) || memberIds.length > 100) {
+    return chatFail("not_a_member");
+  }
+  return chatDone(
+    await send<{ id: string }>(`${orgPath(slug)}/chat/channels`, "POST", {
+      name: trimmed,
+      topic: topic.trim() || null,
+      visibility,
+      member_ids: visibility === "restricted" ? memberIds : [],
+    }),
+  );
+}
+
+export async function listChannelMembers(
+  channelId: string,
+): Promise<ChatResult<ChannelMember[]>> {
+  if (!idsValid(channelId)) return chatFail("room_not_found");
+  const result = await get<{ items: ChannelMember[] }>(
+    `/chat/channels/${encodeURIComponent(channelId)}/members`,
+  );
+  return result.ok ? { ok: true, data: result.data.items } : chatDone(result);
+}
+
+export async function addChannelMembers(
+  channelId: string,
+  userIds: string[],
+): Promise<ChatResult> {
+  if (!idsValid(channelId, ...userIds) || userIds.length === 0) {
+    return chatFail("not_a_member");
+  }
+  const result = await send(
+    `/chat/channels/${encodeURIComponent(channelId)}/members`,
+    "POST",
+    { user_ids: userIds },
+  );
+  return result.ok ? { ok: true, data: null } : chatDone(result);
+}
+
+export async function removeChannelMember(
+  channelId: string,
+  userId: string,
+): Promise<ChatResult> {
+  if (!idsValid(channelId, userId)) return chatFail("channel_member_not_found");
+  const result = await send(
+    `/chat/channels/${encodeURIComponent(channelId)}/members/${encodeURIComponent(userId)}`,
+    "DELETE",
+  );
+  return result.ok ? { ok: true, data: null } : chatDone(result);
+}
+
+// Archiving keeps the history readable but the channel leaves every inbox and
+// nobody writes to it again.
+export async function archiveChannel(channelId: string): Promise<ChatResult> {
+  if (!idsValid(channelId)) return chatFail("room_not_found");
+  const result = await send(
+    `/chat/channels/${encodeURIComponent(channelId)}/archive`,
+    "POST",
+    {},
+  );
+  return result.ok ? { ok: true, data: null } : chatDone(result);
 }

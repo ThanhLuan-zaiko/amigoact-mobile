@@ -6,7 +6,7 @@ import ActionTextButton from "@/components/common/ActionTextButton";
 import Icon, { ExtraIcon } from "@/components/common/Icon";
 import EmptyState, { IconStat, Loading } from "@/components/common/States";
 import PersonRow from "@/components/organizations/PersonRow";
-import BackTitle from "@/components/shell/BackTitle";
+import { PageTitle } from "@/components/shell/Page";
 import {
   mutedText,
   panel,
@@ -166,11 +166,9 @@ export default function RosterScreen() {
   );
   return (
     <ActivityScreen>
-      {(activity, id) => (
+      {(activity, _id) => (
         <>
-          <BackTitle href={`/activities/${id}/attendance`}>
-            {activity.title}
-          </BackTitle>
+          <PageTitle>{activity.title}</PageTitle>
           <Roster
             sessionId={sessionId}
             editable={activity.status === "published"}

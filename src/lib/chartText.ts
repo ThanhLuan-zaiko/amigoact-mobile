@@ -33,6 +33,23 @@ export function percentText(value: number, total: number): string {
   return `${Math.round(pct)}%`;
 }
 
+// Cut a label with an ellipsis so it fits the given width at the given font
+// size. The web charts measure exactly with the canvas; a native chart cannot
+// measure text, so the width is estimated: a glyph of Be Vietnam Pro is about
+// 0.6em wide on average — a little wide on purpose, so labels never overlap.
+export function fitLabel(
+  text: string,
+  maxWidth: number,
+  fontSize: number,
+): string {
+  if (maxWidth <= 0) return "";
+  const unit = fontSize * 0.6;
+  if (text.length * unit <= maxWidth) return text;
+  const room = Math.floor(maxWidth / unit) - 1;
+  if (room <= 0) return "";
+  return `${text.slice(0, room)}…`;
+}
+
 const AUDIT_ACTION_LABELS: Record<string, string> = {
   "platform.organization.verification": "Xác minh pháp lý",
   "platform.organization.suspend": "Đình chỉ tổ chức",

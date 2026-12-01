@@ -3,6 +3,7 @@ import {
   auditActionLabel,
   auditActionTone,
   countText,
+  fitLabel,
   percentText,
   valueTextFor,
 } from "./chartText";
@@ -55,5 +56,22 @@ describe("auditActionLabel", () => {
     expect(auditActionTone("platform.organization.suspend")).toBe("amber");
     expect(auditActionTone("platform.admin.revoke")).toBe("rose");
     expect(auditActionTone("platform.unknown")).toBe("violet");
+  });
+});
+
+describe("fitLabel", () => {
+  test("keeps a label that fits", () => {
+    expect(fitLabel("Xanh", 100, 11)).toBe("Xanh");
+  });
+
+  test("cuts a long label with an ellipsis inside the width", () => {
+    const fitted = fitLabel("Câu lạc bộ Tình nguyện Môi trường Xanh", 120, 11);
+    expect(fitted.endsWith("…")).toBe(true);
+    expect(fitted.length).toBeLessThanOrEqual(Math.floor(120 / 6.6));
+  });
+
+  test("a zero or tiny width gives nothing", () => {
+    expect(fitLabel("Xanh", 0, 11)).toBe("");
+    expect(fitLabel("Xanh", 5, 11)).toBe("");
   });
 });

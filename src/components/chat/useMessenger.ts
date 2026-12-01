@@ -1,8 +1,9 @@
-import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   attempt,
   type ChatMessage,
+  type ChatOrgAccess,
   type ChatResult,
   type ChatRoom,
   type MessagePage,
@@ -14,6 +15,7 @@ import {
   openDirectMessage,
   pollMessenger,
 } from "@/lib/chatApi";
+import { chatBadge } from "@/lib/chatBadge";
 import {
   applyFrame,
   type CacheMap,
@@ -22,12 +24,8 @@ import {
   patchCache,
   withNewestPage,
 } from "@/lib/chatEvents";
-import {
-  inboxAfterFrame,
-  lastMessageOf,
-  unreadAfterCursor,
-  withUnread,
-} from "@/lib/messenger";
+import { unreadAfterCursor } from "@/lib/chatReadState";
+import { inboxAfterFrame, lastMessageOf, withUnread } from "@/lib/messenger";
 import { useInterval } from "./useInterval";
 import { messageActions } from "./useMessageActions";
 import { useTyping } from "./useTyping";
@@ -35,6 +33,7 @@ import { useTyping } from "./useTyping";
 export type MessengerOptions = {
   viewerId: string;
   rooms: ChatRoom[];
+  orgs: ChatOrgAccess[];
   initialRoomId: string | null;
   initialPage: MessagePage | null;
 };
@@ -45,6 +44,7 @@ const INBOX_REFRESH_MS = 60_000;
 export function useMessenger(options: MessengerOptions) {
   const { viewerId } = options;
   const [rooms, setRooms] = useState(options.rooms);
+  const [orgs, setOrgs] = useState(options.orgs);
   const [selectedId, setSelectedId] = useState(options.initialRoomId);
   const [notice, setNotice] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -74,6 +74,32 @@ export function useMessenger(options: MessengerOptions) {
   const room = rooms.find((item) => item.room_id === selectedId) ?? null;
   const roomId = room?.room_id ?? null;
   const cache = roomId ? caches[roomId] : undefined;
+
+  // This screen holds the freshest unread counts, so it drives the navigation
+  // badge while it lives; the layout's badge source stands down meanwhile.
+  useEffect(() => {
+    chatBadge.setDriven(true);
+    return () => {
+      chatBadge.setDriven(false);
+      chatBadge.setActiveRoom(null);
+    };
+  }, []);
+  useEffect(() => {
+    chatBadge.publishRooms(rooms);
+  }, [rooms]);
+  useEffect(() => {
+    chatBadge.setActiveRoom(roomId);
+  }, [roomId]);
+  // A covered screen stays mounted (and keeps driving the badge), but its open
+  // room is not being read, so messages arriving there count as unread again.
+  useFocusEffect(
+    useCallback(() => {
+      chatBadge.setAwake(true);
+      return () => {
+        chatBadge.setAwake(false);
+      };
+    }, []),
+  );
 
   function patchRoom(
     id: string,
@@ -125,7 +151,8 @@ export function useMessenger(options: MessengerOptions) {
   async function refreshInbox() {
     const result = await attempt(() => loadInbox());
     if (result.ok) {
-      setRooms(preserveOpenUnread(result.data));
+      setRooms(preserveOpenUnread(result.data.items));
+      setOrgs(result.data.orgs);
     }
   }
 
@@ -200,9 +227,10 @@ export function useMessenger(options: MessengerOptions) {
     if (frame.kind !== "revoked") {
       patchRoom(frame.roomId, (items) => applyFrame(items, frame));
     }
-    const { stale } = inboxAfterFrame(rooms, frame, roomId, viewerId);
+    const active = chatBadge.readingRoom();
+    const { stale } = inboxAfterFrame(rooms, frame, active, viewerId);
     setRooms(
-      (previous) => inboxAfterFrame(previous, frame, roomId, viewerId).rooms,
+      (previous) => inboxAfterFrame(previous, frame, active, viewerId).rooms,
     );
     if (stale) {
       refreshInbox();
@@ -230,8 +258,9 @@ export function useMessenger(options: MessengerOptions) {
     if (!result.ok) {
       return;
     }
-    const { rooms: next, page } = result.data;
+    const { rooms: next, orgs: nextOrgs, page } = result.data;
     setRooms(preserveOpenUnread(next));
+    setOrgs(nextOrgs);
     if (roomId && page) {
       setCaches((previous) => withNewestPage(previous, roomId, page));
     }
@@ -244,16 +273,33 @@ export function useMessenger(options: MessengerOptions) {
     }
     const inbox = await attempt(() => loadInbox());
     if (inbox.ok) {
-      setRooms(inbox.data);
+      setRooms(inbox.data.items);
+      setOrgs(inbox.data.orgs);
     }
-    selectRoom(result.data.room_id, inbox.ok ? inbox.data : undefined);
+    selectRoom(result.data.room_id, inbox.ok ? inbox.data.items : undefined);
     return { ok: true, data: null };
+  }
+
+  // After creating or archiving a channel the inbox is reloaded, and a new room opens.
+  async function reloadInbox(select?: string) {
+    const inbox = await attempt(() => loadInbox());
+    if (inbox.ok) {
+      setRooms(inbox.data.items);
+      setOrgs(inbox.data.orgs);
+      if (select) {
+        selectRoom(select, inbox.data.items);
+      }
+    } else if (select) {
+      selectRoom(null);
+    }
   }
 
   const actions = messageActions(patchRoom, setCaches, onSent);
 
   return {
     rooms,
+    orgs,
+    reloadInbox,
     typing: typist.typing,
     typed: () => roomId && typist.typed(roomId),
     room,

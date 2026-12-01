@@ -13,6 +13,7 @@ import {
 } from "@/lib/activities";
 import { cancelRegistration, registerForActivity } from "@/lib/activityActions";
 import { activityTagHref } from "@/lib/activityList";
+import { activityHref } from "@/lib/activityRoutes";
 import { appPath } from "@/lib/appPath";
 import { auth } from "@/lib/client";
 import ActionButton from "../common/ActionButton";
@@ -39,7 +40,11 @@ export function ActivityCard({ activity }: { activity: ActivitySummary }) {
   const picture = activity.picture;
   return (
     <Pressable
-      onPress={() => router.push(`/activities/${activity.id}` as never)}
+      onPress={() =>
+        router.push(
+          activityHref(activity.organization_slug, activity.id) as never,
+        )
+      }
       accessibilityRole="link"
       accessibilityLabel={activity.title}
       className={`${panel} min-w-0 overflow-hidden active:border-teal-700 dark:active:border-teal-400`}
@@ -184,7 +189,9 @@ function SeatControl({
           action={async () => {
             // Visitors see the button too, so they log in first and come back.
             if (!auth.accessToken())
-              return { next: `/login?next=/activities/${activity.id}` };
+              return {
+                next: `/login?next=${encodeURIComponent(activityHref(activity.organization_slug, activity.id))}`,
+              };
             return registerForActivity(activity.id, shiftId);
           }}
           icon={full ? "list" : "check"}

@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import { DOMAIN_ACTIVE_BOX } from "@/lib/domainPalette";
+import ChatUnreadBadge from "../chat/ChatUnreadBadge";
 import Icon, { ExtraIcon } from "../common/Icon";
 import { DOMAIN_ICON_TONE } from "../common/IconTile";
 import { isActivePath, MOBILE_ITEMS } from "./navigation";
@@ -14,6 +15,7 @@ function NavTab({
   href,
   icon,
   tone,
+  badge,
   pathname,
 }: (typeof MOBILE_ITEMS)[number] & { pathname: string }) {
   const active = isActivePath(pathname, href);
@@ -25,7 +27,7 @@ function NavTab({
       accessibilityRole="tab"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
-      className={`h-11 w-12 items-center justify-center rounded-md border ${
+      className={`relative h-11 w-12 items-center justify-center rounded-md border ${
         active ? DOMAIN_ACTIVE_BOX[tone] : "border-transparent"
       }`}
     >
@@ -34,6 +36,7 @@ function NavTab({
         size={20}
         tone={active ? DOMAIN_ICON_TONE[tone] : "subtle"}
       />
+      {badge === "chat" ? <ChatUnreadBadge variant="corner" /> : null}
     </Pressable>
   );
 }

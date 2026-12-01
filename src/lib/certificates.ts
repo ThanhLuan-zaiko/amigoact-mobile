@@ -61,6 +61,7 @@ export type MyCertificate = {
   activity_id: string;
   activity_title: string;
   organization_name: string;
+  organization_slug: string;
   design: CertificateDesign | null;
 };
 

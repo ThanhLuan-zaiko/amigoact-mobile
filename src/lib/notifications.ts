@@ -1,6 +1,7 @@
 // The notification bell: Vietnamese text for each backend code, socket frames, and the local
 // state they change. Pure, so bun tests cover them. See docs/notifications.md.
 
+import { activityLink } from "./activityRoutes";
 import { dateFormat } from "./timeZone";
 
 export type NotificationItem = {
@@ -56,7 +57,7 @@ function orgPath(data: Raw, rest = ""): string | null {
 
 function activityPath(data: Raw): string | null {
   const id = field(data, "activity_id");
-  return id ? `/activities/${encodeURIComponent(id)}` : null;
+  return id ? activityLink(field(data, "organization_slug"), id) : null;
 }
 
 function hoursText(data: Raw): string {

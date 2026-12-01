@@ -6,6 +6,7 @@ import {
   formatDateTime,
   seatsText,
 } from "@/lib/activities";
+import { activityHref } from "@/lib/activityRoutes";
 import { canSignUp, isFull } from "@/lib/postActivity";
 import Button from "../common/Button";
 import Icon from "../common/Icon";
@@ -19,7 +20,7 @@ export default function PostActivityRow({
 }: {
   activity: ActivitySummary;
 }) {
-  const href = `/activities/${activity.id}`;
+  const href = activityHref(activity.organization_slug, activity.id);
   const place = [activity.location, activity.city].filter(Boolean).join(", ");
   const open = canSignUp(activity);
   const go = () => router.push(href as never);

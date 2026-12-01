@@ -17,6 +17,7 @@ import {
   tagChipText,
 } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
+import { activityHref } from "@/lib/activityRoutes";
 import { hoursText } from "@/lib/attendance";
 import { getMyCertificates } from "@/lib/certificateApi";
 import { certificateSeries } from "@/lib/certificateSeries";
@@ -76,7 +77,10 @@ function MyCertificatesContent() {
                   <Pressable
                     onPress={() =>
                       router.push(
-                        `/activities/${certificate.activity_id}` as never,
+                        activityHref(
+                          certificate.organization_slug,
+                          certificate.activity_id,
+                        ) as never,
                       )
                     }
                     accessibilityRole="link"

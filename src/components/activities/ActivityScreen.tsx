@@ -2,11 +2,10 @@ import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 import type { ActivityDetail } from "@/lib/activities";
-import { invalidate } from "@/lib/refreshBus";
 import Button from "../common/Button";
 import EmptyState, { LoadError, Loading } from "../common/States";
+import OrgScreen from "../organizations/OrgScreen";
 import RequireUser from "../RequireUser";
-import Page from "../shell/Page";
 import { useActivity } from "./useActivity";
 
 export function ActivityNotFound() {
@@ -37,7 +36,11 @@ export default function ActivityScreen({
   children: (activity: ActivityDetail, id: string) => ReactNode;
 }) {
   return (
-    <RequireUser>{() => <ActivityFrame>{children}</ActivityFrame>}</RequireUser>
+    <RequireUser>
+      {() => (
+        <OrgScreen>{() => <ActivityFrame>{children}</ActivityFrame>}</OrgScreen>
+      )}
+    </RequireUser>
   );
 }
 
@@ -47,23 +50,10 @@ function ActivityFrame({
   children: (activity: ActivityDetail, id: string) => ReactNode;
 }) {
   const activity = useActivity();
-  return (
-    <Page
-      refreshing={activity.refreshing}
-      onRefresh={() => {
-        invalidate();
-        activity.reload(true);
-      }}
-    >
-      {activity.loading ? (
-        <Loading />
-      ) : activity.found === undefined ? (
-        <LoadError>Không tải được hoạt động. Vui lòng thử lại.</LoadError>
-      ) : activity.found === null ? (
-        <ActivityNotFound />
-      ) : (
-        children(activity.found, activity.id)
-      )}
-    </Page>
-  );
+  if (activity.loading) return <Loading />;
+  if (activity.found === undefined) {
+    return <LoadError>Không tải được hoạt động. Vui lòng thử lại.</LoadError>;
+  }
+  if (activity.found === null) return <ActivityNotFound />;
+  return children(activity.found, activity.id);
 }

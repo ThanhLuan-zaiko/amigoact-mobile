@@ -8,11 +8,12 @@ import Button, { IconButton } from "@/components/common/Button";
 import SelectMenu from "@/components/common/SelectMenu";
 import EmptyState, { IconStat, Loading } from "@/components/common/States";
 import { FormMessage } from "@/components/FormParts";
-import BackTitle from "@/components/shell/BackTitle";
+import { PageTitle } from "@/components/shell/Page";
 import { mutedText, panel, strongText } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
 import type { ActionResult } from "@/lib/actionResult";
 import { formatDateTimeZoned, type Shift } from "@/lib/activities";
+import { activityHref } from "@/lib/activityRoutes";
 import { type AttendanceSession, SESSION_MINUTES } from "@/lib/attendance";
 import { closeSession, getSessions, openSession } from "@/lib/attendanceApi";
 import { sessionQrUrl } from "@/lib/checkInLink";
@@ -71,9 +72,11 @@ function OpenSessionForm({
 }
 
 function SessionCard({
+  slug,
   activityId,
   session,
 }: {
+  slug: string;
   activityId: string;
   session: AttendanceSession;
 }) {
@@ -121,7 +124,11 @@ function SessionCard({
             label="Danh sách điểm danh"
             onPress={() =>
               router.push(
-                `/activities/${activityId}/attendance/${session.id}` as never,
+                activityHref(
+                  slug,
+                  activityId,
+                  `/attendance/${session.id}`,
+                ) as never,
               )
             }
           />
@@ -139,7 +146,7 @@ function SessionCard({
   );
 }
 
-function Sessions({ id }: { id: string }) {
+function Sessions({ slug, id }: { slug: string; id: string }) {
   const sessions = useLoad(() => getSessions(id), [id]);
   if (sessions.loading) return <Loading />;
   if (!sessions.data)
@@ -155,7 +162,12 @@ function Sessions({ id }: { id: string }) {
   return (
     <View className="gap-3">
       {sessions.data.map((session) => (
-        <SessionCard key={session.id} activityId={id} session={session} />
+        <SessionCard
+          key={session.id}
+          slug={slug}
+          activityId={id}
+          session={session}
+        />
       ))}
     </View>
   );
@@ -166,11 +178,11 @@ export default function AttendanceScreen() {
     <ActivityScreen>
       {(activity, id) => (
         <>
-          <BackTitle href={`/activities/${id}`}>{activity.title}</BackTitle>
+          <PageTitle>{activity.title}</PageTitle>
           {activity.status === "published" ? (
             <OpenSessionForm activityId={id} shifts={activity.shifts} />
           ) : null}
-          <Sessions id={id} />
+          <Sessions slug={activity.organization_slug} id={id} />
         </>
       )}
     </ActivityScreen>

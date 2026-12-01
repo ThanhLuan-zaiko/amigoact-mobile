@@ -51,6 +51,7 @@ export type HourEntry = {
   activity_id: string | null;
   activity_title: string | null;
   organization_name: string | null;
+  organization_slug: string | null;
 };
 
 export type MyHours = {

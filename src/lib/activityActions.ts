@@ -4,6 +4,7 @@ import {
   fromLocalInput,
   numberOrNull,
 } from "./activities";
+import { activityHref } from "./activityRoutes";
 import type { ApiResult } from "./api";
 import { failureState } from "./forms";
 import { orgPath, send } from "./http";
@@ -85,7 +86,7 @@ export async function createActivity(
     // If this fails, the activity stays a draft and its screen offers publish.
     await send(`${activityPath(result.data.id)}/publish`);
   }
-  return changed({ next: activityPath(result.data.id) });
+  return changed({ next: activityHref(slug, result.data.id) });
 }
 
 export async function updateActivity(id: string, values: ActivityValues) {

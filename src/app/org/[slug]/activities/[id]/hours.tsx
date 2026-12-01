@@ -3,7 +3,7 @@ import ActivityScreen from "@/components/activities/ActivityScreen";
 import { AdjustHours } from "@/components/attendance/HourForms";
 import EmptyState, { Loading } from "@/components/common/States";
 import PersonRow from "@/components/organizations/PersonRow";
-import BackTitle from "@/components/shell/BackTitle";
+import { PageTitle } from "@/components/shell/Page";
 import { mutedText, panel } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { hoursText } from "@/lib/attendance";
@@ -49,7 +49,7 @@ export default function ActivityHoursScreen() {
     <ActivityScreen>
       {(activity, id) => (
         <>
-          <BackTitle href={`/activities/${id}`}>{activity.title}</BackTitle>
+          <PageTitle>{activity.title}</PageTitle>
           <Entries id={id} />
         </>
       )}

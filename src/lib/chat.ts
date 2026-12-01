@@ -1,5 +1,6 @@
 // Pure helpers for the organization chat. No server or browser APIs, so bun tests cover them.
 
+import type { RoleBadge } from "./roles";
 import { dateFormat } from "./timeZone";
 
 export const MESSAGE_MAX = 2000;
@@ -28,6 +29,10 @@ export type ChatMessage = {
   room_id: string;
   author_id: string;
   author_name: string;
+  // The author's place in the organization of the room: the owner flag, and their
+  // highest role. Null when the author is the owner or holds no role.
+  author_is_owner: boolean;
+  author_role: RoleBadge | null;
   body: string;
   attachments: ChatAttachment[];
   reply_to: ReplyPreview | null;
@@ -71,6 +76,21 @@ export type ChatRoom = {
   can_manage: boolean;
   unread: number;
   last_message: LastMessage | null;
+};
+
+// One organization of the inbox, with what the viewer may do there.
+export type ChatOrgAccess = ChatOrg & {
+  viewer_is_owner: boolean;
+  can_create_channels: boolean;
+};
+
+export type ChatInbox = { items: ChatRoom[]; orgs: ChatOrgAccess[] };
+
+export type ChannelMember = {
+  user_id: string;
+  full_name: string;
+  avatar_url: string | null;
+  added_at: string;
 };
 
 export type ChatContact = {
@@ -171,6 +191,10 @@ const ERROR_TEXT: Record<string, string> = {
   attachment_in_use: "Tệp này đã được gửi. Hãy chọn lại tệp.",
   attachment_duplicate: "Một tệp được chọn hai lần.",
   media_not_found: "Không tìm thấy tệp đính kèm. Hãy tải lên lại.",
+  channel_name_taken: "Đã có kênh trùng tên này. Hãy chọn tên khác.",
+  channel_not_restricted: "Chỉ kênh giới hạn mới có danh sách thành viên.",
+  channel_member_not_found: "Người này không còn trong kênh.",
+  needs_restricted_channel: "Chỉ kênh giới hạn mới chọn được thành viên.",
   too_long: `Mỗi tin gửi tối đa ${ATTACHMENT_MAX} ảnh hoặc video.`,
 };
 
@@ -239,6 +263,29 @@ export function continuesGroup(
 export type ChatResult<T = null> =
   | { ok: true; data: T }
   | { ok: false; error: string; code: string };
+
+// The slug shape of chat paths, checked before a slug is built into a backend path.
+export const CHAT_SLUG = /^[A-Za-z0-9-]{1,80}$/;
+
+// Shared by the chat Server Action files, which may only export async functions themselves.
+export function chatFail(
+  code: string,
+  error = chatError(code),
+): ChatResult<never> {
+  return { ok: false, code, error };
+}
+
+// Structural, so the web ApiResult and the mobile answer shape both fit without
+// importing either one.
+export function chatDone<T>(
+  result:
+    | { ok: true; data: T }
+    | { ok: false; code: string; issues: { type: string }[] },
+): ChatResult<T> {
+  return result.ok
+    ? { ok: true, data: result.data }
+    : chatFail(result.code, chatError(result.code, result.issues));
+}
 
 // A Server Action call throws when the network or the dev server is down. The chat turns that
 // into an ordinary failure, so a dropped connection shows a message instead of the error page.

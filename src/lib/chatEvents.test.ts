@@ -28,6 +28,8 @@ function message(n: number, overrides: Partial<ChatMessage> = {}): ChatMessage {
     room_id: ROOM,
     author_id: OTHER,
     author_name: "Bình",
+    author_is_owner: false,
+    author_role: null,
     body: `tin ${n}`,
     attachments: [],
     reply_to: null,
@@ -60,6 +62,23 @@ describe("parseFrame", () => {
         }),
       ),
     ).toEqual({ kind: "deleted", roomId: ROOM, messageId: id(1) });
+  });
+
+  test("frames without the author badge fields default to no badge", () => {
+    const legacy = message(1) as Partial<ChatMessage>;
+    delete legacy.author_is_owner;
+    delete legacy.author_role;
+    const text = JSON.stringify({
+      type: "message.created",
+      room_id: ROOM,
+      message: legacy,
+    });
+    const frame = parseFrame(text);
+    expect(frame?.kind).toBe("created");
+    if (frame?.kind === "created") {
+      expect(frame.message.author_is_owner).toBe(false);
+      expect(frame.message.author_role).toBeNull();
+    }
   });
 
   test("reads op replies", () => {

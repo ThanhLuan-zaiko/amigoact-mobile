@@ -27,6 +27,17 @@ function isMessage(value: unknown): value is ChatMessage {
   );
 }
 
+// Frames from an older backend lack the author badge fields; they default to
+// no owner and no role, so the message simply shows no badge.
+export function normalizeMessage(message: ChatMessage): ChatMessage {
+  const raw = message as Partial<ChatMessage>;
+  return {
+    ...message,
+    author_is_owner: raw.author_is_owner ?? false,
+    author_role: raw.author_role ?? null,
+  };
+}
+
 // Unknown or malformed frames give null and are ignored, so a newer backend cannot break the page.
 export function parseFrame(text: string): ChatFrame | null {
   try {
@@ -48,7 +59,7 @@ export function readFrame(data: unknown): ChatFrame | null {
       return null;
     }
     const kind = frame.type === "message.created" ? "created" : "updated";
-    return { kind, roomId, message: frame.message };
+    return { kind, roomId, message: normalizeMessage(frame.message) };
   }
   if (frame.type === "typing") {
     return roomId && typeof frame.user_id === "string"

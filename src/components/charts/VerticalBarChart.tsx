@@ -2,7 +2,12 @@ import { useState } from "react";
 import { View } from "react-native";
 import Svg, { G, Line, Rect, Text as SvgText } from "react-native-svg";
 import { indexAt, niceScale, plotBox, yOf } from "@/lib/chartGeometry";
-import { type ChartTone, type ChartUnit, valueTextFor } from "@/lib/chartText";
+import {
+  type ChartTone,
+  type ChartUnit,
+  fitLabel,
+  valueTextFor,
+} from "@/lib/chartText";
 import { usePalette, useWidth } from "./palette";
 
 export type VerticalBarItem = {
@@ -129,7 +134,7 @@ export function VerticalBarChart({
                   fill={isActive ? palette.ink : palette.muted}
                   textAnchor="middle"
                 >
-                  {item.label}
+                  {fitLabel(item.label, Math.max(slot - 8, 24), 11)}
                 </SvgText>
               </G>
             );

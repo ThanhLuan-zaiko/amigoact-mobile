@@ -230,3 +230,29 @@ describe("members leaving", () => {
     expect(view.href).toBe("/org/clb-xanh");
   });
 });
+
+describe("activity notification links", () => {
+  test("a notification with an organization slug links inside the organization", () => {
+    const view = describeNotification(
+      item({
+        type: "registration_approved",
+        data: {
+          activity_id: "activity 1",
+          activity_title: "Dọn rác",
+          organization_slug: "clb xanh",
+        },
+      }),
+    );
+    expect(view.href).toBe("/org/clb%20xanh/activities/activity%201");
+  });
+
+  test("an old notification without a slug keeps the legacy link", () => {
+    const view = describeNotification(
+      item({
+        type: "registration_approved",
+        data: { activity_id: "activity/1", activity_title: "Dọn rác" },
+      }),
+    );
+    expect(view.href).toBe("/activities/activity%2F1");
+  });
+});

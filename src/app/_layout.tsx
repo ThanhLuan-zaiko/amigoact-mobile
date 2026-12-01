@@ -10,6 +10,7 @@ import { setStatusBarStyle } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { useUniwind } from "uniwind";
 import { AuthProvider, useAuth } from "@/components/AuthProvider";
+import ChatBadgeSource from "@/components/chat/ChatBadgeSource";
 import NotificationToast from "@/components/notifications/NotificationToast";
 import RealtimeProvider from "@/components/realtime/RealtimeProvider";
 import { useThemeColors } from "@/hooks/useThemeColors";
@@ -58,6 +59,7 @@ export default function RootLayout() {
     <AuthProvider>
       <RealtimeProvider>
         <Routes />
+        <ChatBadgeSource />
         <NotificationToast />
       </RealtimeProvider>
     </AuthProvider>

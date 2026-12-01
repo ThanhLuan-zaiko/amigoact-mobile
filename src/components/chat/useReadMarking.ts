@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { ListViewToken } from "react-native";
 import type { ChatMessage } from "@/lib/chat";
-import { advanceReadCursor } from "@/lib/messenger";
+import { advanceReadCursor } from "@/lib/chatReadState";
 
 type ReadMarkingParams = {
   items: ChatMessage[];

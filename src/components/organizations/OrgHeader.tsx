@@ -9,7 +9,7 @@ import {
   type OrganizationDetail,
   ROLE_LABELS,
 } from "@/lib/organizations";
-import { feedBackHref } from "@/lib/orgBack";
+import { subPageBackHref } from "@/lib/orgBack";
 import { hasModule, hasPermission } from "@/lib/roles";
 import Picture from "../common/Picture";
 import Segments from "../common/Segments";
@@ -224,7 +224,7 @@ export function ShortOrgHeader({
   organization: OrganizationDetail;
 }) {
   const pathname = usePathname();
-  const back = feedBackHref(pathname, organization.slug);
+  const back = subPageBackHref(pathname, organization.slug);
   if (back === null) return null;
   return (
     <View className={`${panel} flex-row items-center gap-3 p-2`}>

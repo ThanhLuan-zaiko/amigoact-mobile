@@ -2,18 +2,20 @@ import { describe, expect, test } from "bun:test";
 import type { ChatAttachment, ChatMessage, ChatRoom } from "./chat";
 import {
   advanceReadCursor,
+  firstUnreadId,
+  unreadAfterCursor,
+} from "./chatReadState";
+import {
   albumTiles,
   attachmentKind,
   fileSize,
   filterRooms,
-  firstUnreadId,
   foldText,
   inboxAfterFrame,
   lastMessageOf,
   listTime,
   previewLine,
   totalUnread,
-  unreadAfterCursor,
   withUnread,
 } from "./messenger";
 
@@ -58,6 +60,8 @@ function message(n: number, overrides: Partial<ChatMessage> = {}): ChatMessage {
     room_id: id(1),
     author_id: OTHER,
     author_name: "Trần Bình",
+    author_is_owner: false,
+    author_role: null,
     body: `tin ${n}`,
     attachments: [],
     reply_to: null,

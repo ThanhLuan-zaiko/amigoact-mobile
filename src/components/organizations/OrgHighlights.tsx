@@ -4,6 +4,7 @@ import { Linking, Pressable, Text, View } from "react-native";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDateTime } from "@/lib/activities";
 import { listOrganizationActivities } from "@/lib/activityApi";
+import { activityHref } from "@/lib/activityRoutes";
 import { getGallery } from "@/lib/organizationApi";
 import { formatDate, type OrganizationDetail } from "@/lib/organizations";
 import { isVideo } from "@/lib/pictureRules";
@@ -196,7 +197,7 @@ export function RecentActivities({ slug }: { slug: string }) {
         <Rows>
           {activities.map((activity) => (
             <View key={activity.id} className="gap-1">
-              <LinkText href={`/activities/${activity.id}`}>
+              <LinkText href={activityHref(slug, activity.id)}>
                 {activity.title}
               </LinkText>
               <IconStat icon="calendar" label="Thời gian">

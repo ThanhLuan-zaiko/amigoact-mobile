@@ -3,7 +3,7 @@ import ActivityScreen from "@/components/activities/ActivityScreen";
 import ActionButton from "@/components/common/ActionButton";
 import ActionTextButton from "@/components/common/ActionTextButton";
 import EmptyState, { IconStat, Loading } from "@/components/common/States";
-import BackTitle from "@/components/shell/BackTitle";
+import { PageTitle } from "@/components/shell/Page";
 import {
   mutedText,
   panel,
@@ -102,7 +102,7 @@ export default function AppealsScreen() {
     <ActivityScreen>
       {(_activity, id) => (
         <>
-          <BackTitle href={`/activities/${id}`}>Khiếu nại</BackTitle>
+          <PageTitle>Khiếu nại</PageTitle>
           <Appeals id={id} />
         </>
       )}

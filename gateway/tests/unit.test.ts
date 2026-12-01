@@ -59,6 +59,8 @@ describe("allowlist", () => {
       "/organizations/abc/posts",
       "/notifications/unread-count",
       "/activities/1/registrations",
+      "/chat/channels/1/members",
+      "/chat/inbox",
       "/media/1/file",
       "/realtime/tickets",
       "/users/018f0a4e-0000-7000-8000-000000000001",

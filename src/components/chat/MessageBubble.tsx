@@ -7,10 +7,38 @@ import {
   type MessageRights,
   messageTime,
 } from "@/lib/chat";
+import { ROLE_LABELS } from "@/lib/organizations";
 import { IconButton } from "../common/Button";
 import ConfirmDialog from "../common/ConfirmDialog";
 import Icon from "../common/Icon";
+import { RoleDot } from "../roles/RoleParts";
 import ChatAvatar from "./ChatAvatar";
+
+// The chip after an author name in an organization room or channel: the owner
+// chip, or the author's highest role. Own messages and direct messages show none.
+function AuthorBadge({ message }: { message: ChatMessage }) {
+  if (message.author_is_owner) {
+    return (
+      <View className="rounded-sm border border-teal-700 bg-teal-50 px-1 py-px dark:border-teal-400 dark:bg-teal-950/40">
+        <Text className="font-body-medium text-xs text-teal-700 dark:text-teal-400">
+          {ROLE_LABELS.owner}
+        </Text>
+      </View>
+    );
+  }
+  if (!message.author_role) {
+    return null;
+  }
+  return (
+    <View className="flex-row items-center gap-1 rounded-sm border border-slate-200 px-1 py-px dark:border-slate-700">
+      <RoleDot color={message.author_role.color} />
+      <Text className="font-body-medium text-xs text-slate-600 dark:text-slate-300">
+        {message.author_role.name}
+      </Text>
+    </View>
+  );
+}
+
 import { MediaAlbum } from "./MediaAlbum";
 import { MessageEditor, MessageTools } from "./MessageTools";
 
@@ -88,11 +116,14 @@ export default function MessageBubble({
           } ${message.pinned ? "border border-teal-700 dark:border-teal-400" : ""}`}
         >
           {showAuthor ? (
-            <Text
-              className={`font-body-semibold text-sm text-teal-700 dark:text-teal-400 ${withFiles ? "px-2 pt-1" : ""}`}
+            <View
+              className={`flex-row flex-wrap items-center gap-1.5 ${withFiles ? "px-2 pt-1" : ""}`}
             >
-              {message.author_name || "Thành viên"}
-            </Text>
+              <Text className="font-body-semibold text-sm text-teal-700 dark:text-teal-400">
+                {message.author_name || "Thành viên"}
+              </Text>
+              <AuthorBadge message={message} />
+            </View>
           ) : null}
           {message.reply_to ? (
             <View

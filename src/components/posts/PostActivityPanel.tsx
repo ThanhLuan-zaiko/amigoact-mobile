@@ -6,6 +6,7 @@ import {
   formatDateTimeZoned,
   seatsText,
 } from "@/lib/activities";
+import { activityHref } from "@/lib/activityRoutes";
 import { canSignUp, isFull, seatWidthClass } from "@/lib/postActivity";
 import Button from "../common/Button";
 import Icon from "../common/Icon";
@@ -24,7 +25,7 @@ export default function PostActivityPanel({
   // Pictures already shown in the post, so the panel does not repeat one.
   postPictureUrls: string[];
 }) {
-  const href = `/activities/${activity.id}`;
+  const href = activityHref(activity.organization_slug, activity.id);
   const go = () => router.push(href as never);
   const place = [activity.location, activity.city].filter(Boolean).join(", ");
   const open = canSignUp(activity);

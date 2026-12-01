@@ -28,6 +28,17 @@ describe("http forwarding (integration)", () => {
     expect(seen?.headers.get("authorization")).toBe("Bearer abc");
   });
 
+  test("forwards the channel members GET of the chat family", async () => {
+    const id = "018f0a4e-0000-7000-8000-000000000001";
+    const response = await fetch(`${pair.base}/chat/channels/${id}/members`, {
+      headers: { authorization: "Bearer abc" },
+    });
+    expect(response.status).toBe(200);
+    const seen = pair.backend.seen.at(-1);
+    expect(seen?.path).toBe(`/chat/channels/${id}/members`);
+    expect(seen?.method).toBe("GET");
+  });
+
   test("backend error status and code pass through unchanged", async () => {
     const response = await fetch(`${pair.base}/auth/refresh`, {
       method: "POST",
