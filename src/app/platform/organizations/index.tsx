@@ -1,37 +1,94 @@
-import { router } from "expo-router";
-import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
-import { GaugeChart } from "@/components/charts/GaugeChart";
-import { StackedBarChart } from "@/components/charts/StackedBarChart";
-import Button from "@/components/common/Button";
+import { router, useLocalSearchParams } from "expo-router";
+import { Pressable, Text, View } from "react-native";
+import PageLinks from "@/components/common/PageLinks";
 import EmptyState, { Loading } from "@/components/common/States";
+import Chip from "@/components/platform/Chip";
+import OrganizationFilters, {
+  type OrgFilters,
+} from "@/components/platform/OrganizationFilters";
 import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
-import PlatformStatTile from "@/components/shell/PlatformStatTile";
 import PlatformTabs from "@/components/shell/PlatformTabs";
-import {
-  inputField,
-  mutedText,
-  panel,
-  tagChip,
-  tagChipText,
-} from "@/components/ui";
+import { mutedText, panel } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
+import { ORG_TYPE_LABELS, type OrgType } from "@/lib/organizations";
+import { PAGE_SIZE } from "@/lib/pagination";
 import {
   getPlatformStats,
   listPlatformOrganizations,
+  type PlatformOrganization,
 } from "@/lib/platformAdminApi";
+import {
+  LEGAL_LABELS,
+  LEGAL_TONES,
+  ORG_STATE_LABELS,
+  ORG_STATE_TONES,
+  orgState,
+  orgVisibility,
+  VISIBILITY_LABELS,
+  VISIBILITY_TONES,
+} from "@/lib/platformView";
+
+type Params = OrgFilters & { page?: string };
+
+function OrganizationRow({ org }: { org: PlatformOrganization }) {
+  const state = orgState(org);
+  const visibility = orgVisibility(org);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push(`/platform/organizations/${org.id}`)}
+      className={`${panel} gap-2 p-4 active:bg-violet-50 dark:active:bg-violet-950/40`}
+    >
+      <Text className="font-body-semibold text-base text-slate-900 dark:text-slate-100">
+        {org.name}
+      </Text>
+      <View className="flex-row flex-wrap items-center gap-2">
+        <Chip>{ORG_TYPE_LABELS[org.org_type as OrgType] ?? org.org_type}</Chip>
+        {state !== "active" ? (
+          <Chip tone={ORG_STATE_TONES[state]}>{ORG_STATE_LABELS[state]}</Chip>
+        ) : null}
+        <Chip tone={LEGAL_TONES[org.legal_status] ?? "slate"}>
+          {LEGAL_LABELS[org.legal_status] ?? org.legal_status}
+        </Chip>
+        {visibility !== "public" ? (
+          <Chip tone={VISIBILITY_TONES[visibility]}>
+            {VISIBILITY_LABELS[visibility]}
+          </Chip>
+        ) : null}
+      </View>
+      <Text className={mutedText}>
+        /{org.slug} · {org.owner_name} · {org.member_count} thành viên ·{" "}
+        {org.activity_count} hoạt động
+      </Text>
+    </Pressable>
+  );
+}
 
 function Content({ permissions }: { permissions: string[] }) {
-  const [search, setSearch] = useState("");
-  const [submitted, setSubmitted] = useState("");
-  const query = `q=${encodeURIComponent(submitted)}&limit=50`;
+  const params = useLocalSearchParams<Params>();
+  const filters: OrgFilters = {
+    q: params.q,
+    state: params.state,
+    legal_status: params.legal_status,
+    visibility: params.visibility,
+  };
+  const page = Math.max(1, Number(params.page) || 1);
+  const offset = (page - 1) * PAGE_SIZE;
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) query.set(key, value);
+  }
+  query.set("limit", String(PAGE_SIZE));
+  query.set("offset", String(offset));
+  const queryText = query.toString();
   const organizations = useLoad(
-    () => listPlatformOrganizations(query),
-    [query],
+    () => listPlatformOrganizations(queryText),
+    [queryText],
   );
   const stats = useLoad(() => getPlatformStats(), []);
+  const data = organizations.data;
   return (
     <Page
       refreshing={organizations.refreshing}
@@ -41,180 +98,39 @@ function Content({ permissions }: { permissions: string[] }) {
         Tổ chức
       </PageTitle>
       <PlatformTabs permissions={permissions} />
-      {stats.data ? (
-        <View className="gap-3">
-          <PlatformStatTile
-            label="Chờ xác minh"
-            value={stats.data.verification_pending}
-          />
-          <PlatformStatTile
-            label="Đang hoạt động"
-            value={stats.data.organizations_active}
-          />
-          <PlatformStatTile
-            label="Bị đình chỉ"
-            value={stats.data.organizations_suspended}
-          />
-          <PlatformStatTile
-            label="Bị ẩn"
-            value={stats.data.organizations_hidden}
-          />
-          <View className={`${panel} gap-4 p-4`}>
-            <Text className="font-body-semibold text-base text-slate-900 dark:text-slate-100">
-              Tỉ lệ xác minh pháp lý
-            </Text>
-            <GaugeChart
-              value={stats.data.organizations_verified}
-              total={Math.max(
-                stats.data.organizations_total -
-                  stats.data.organizations_deleted,
-                0,
-              )}
-              centerLabel="đã xác minh"
-              tone="green"
-              description="Tỉ lệ tổ chức đã xác minh pháp lý"
-              details={[
-                {
-                  key: "verified",
-                  label: "Đã xác minh",
-                  value: stats.data.organizations_verified,
-                  tone: "green",
-                },
-                {
-                  key: "pending",
-                  label: "Chờ duyệt",
-                  value: stats.data.verification_pending,
-                  tone: "sky",
-                },
-                {
-                  key: "unverified",
-                  label: "Chưa gửi",
-                  value: Math.max(
-                    stats.data.organizations_total -
-                      stats.data.organizations_deleted -
-                      stats.data.organizations_verified -
-                      stats.data.verification_pending,
-                    0,
-                  ),
-                  tone: "slate",
-                },
-              ]}
-            />
-          </View>
-          <View className={`${panel} gap-4 p-4`}>
-            <Text className="font-body-semibold text-base text-slate-900 dark:text-slate-100">
-              Phân bổ trạng thái & hiển thị
-            </Text>
-            <StackedBarChart
-              groups={[
-                {
-                  key: "status",
-                  title: "Trạng thái hoạt động",
-                  items: [
-                    {
-                      key: "active",
-                      label: "Hoạt động",
-                      value: stats.data.organizations_active,
-                      tone: "indigo",
-                    },
-                    {
-                      key: "suspended",
-                      label: "Đình chỉ",
-                      value: stats.data.organizations_suspended,
-                      tone: "amber",
-                    },
-                    {
-                      key: "deleted",
-                      label: "Đã xóa",
-                      value: stats.data.organizations_deleted,
-                      tone: "rose",
-                    },
-                  ],
-                },
-                {
-                  key: "visibility",
-                  title: "Hiển thị danh mục",
-                  items: [
-                    {
-                      key: "visible",
-                      label: "Hiển thị",
-                      value: Math.max(
-                        stats.data.organizations_total -
-                          stats.data.organizations_deleted -
-                          stats.data.organizations_hidden,
-                        0,
-                      ),
-                      tone: "teal",
-                    },
-                    {
-                      key: "hidden",
-                      label: "Bị ẩn",
-                      value: stats.data.organizations_hidden,
-                      tone: "violet",
-                    },
-                  ],
-                },
-              ]}
-              description="Phân bổ tổ chức theo trạng thái và hiển thị"
-            />
-          </View>
-        </View>
-      ) : null}
-      <View className="flex-row gap-2">
-        <TextInput
-          value={search}
-          onChangeText={setSearch}
-          placeholder="Tìm tổ chức hoặc chủ sở hữu"
-          className={`${inputField} flex-1`}
-          onSubmitEditing={() => setSubmitted(search)}
-        />
-        <Button icon="search" label="Tìm" onPress={() => setSubmitted(search)}>
-          Tìm
-        </Button>
-      </View>
+      <OrganizationFilters
+        key={params.q ?? ""}
+        filters={filters}
+        stats={stats.data ?? null}
+      />
       {organizations.loading ? (
         <Loading />
-      ) : !organizations.data || organizations.data.items.length === 0 ? (
+      ) : !data ? (
+        <EmptyState
+          title="Không tải được danh sách tổ chức"
+          description="Hãy kéo để tải lại."
+        />
+      ) : data.items.length === 0 ? (
         <EmptyState
           title="Không có tổ chức phù hợp"
-          description="Hãy đổi từ khóa."
+          description="Hãy đổi bộ lọc hoặc từ khóa."
         />
       ) : (
-        organizations.data.items.map((org) => (
-          <Pressable
-            key={org.id}
-            accessibilityRole="button"
-            onPress={() => router.push(`/platform/organizations/${org.id}`)}
-            className={`${panel} gap-2 p-4`}
-          >
-            <View className="flex-row flex-wrap items-center gap-2">
-              <Text className="font-body-semibold text-base text-slate-900 dark:text-slate-100">
-                {org.name}
-              </Text>
-              <View className={tagChip}>
-                <Text className={tagChipText}>
-                  {org.status === "suspended"
-                    ? "Đình chỉ"
-                    : org.deleted_at
-                      ? "Đã xóa"
-                      : "Hoạt động"}
-                </Text>
-              </View>
-              <View className={tagChip}>
-                <Text className={tagChipText}>
-                  {org.legal_status === "verified"
-                    ? "Đã xác minh"
-                    : org.legal_status === "pending"
-                      ? "Chờ xác minh"
-                      : "Chưa xác minh"}
-                </Text>
-              </View>
-            </View>
-            <Text className={mutedText}>
-              /{org.slug} · {org.owner_name} · {org.member_count} thành viên
-            </Text>
-          </Pressable>
-        ))
+        <>
+          <Text className={mutedText}>
+            {data.total.toLocaleString("vi-VN")} tổ chức
+          </Text>
+          {data.items.map((org) => (
+            <OrganizationRow key={org.id} org={org} />
+          ))}
+          <PageLinks
+            offset={offset}
+            total={data.total}
+            onPage={(next) =>
+              router.setParams({ page: next > 1 ? String(next) : undefined })
+            }
+          />
+        </>
       )}
     </Page>
   );

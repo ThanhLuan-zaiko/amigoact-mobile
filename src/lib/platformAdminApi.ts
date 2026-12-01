@@ -1,4 +1,6 @@
-import { read, send } from "./http";
+import type { ActionResult } from "./actionResult";
+import { changed, failed } from "./actionResult";
+import { pathPart, read, send } from "./http";
 import { invalidate } from "./refreshBus";
 
 export type PlatformAccess = {
@@ -15,6 +17,7 @@ export type PlatformStats = {
   verification_pending: number;
   organizations_verified: number;
   organizations_hidden: number;
+  organizations_unlisted: number;
   users_total: number;
   activities_total: number;
   posts_total: number;
@@ -33,7 +36,17 @@ export type PlatformOrganization = {
   owner_email: string;
   member_count: number;
   activity_count: number;
+  created_at: string;
+  verified_at: string | null;
   deleted_at: string | null;
+  description?: string | null;
+  join_policy?: string;
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  address?: string | null;
+  city?: string | null;
+  verified_by_name?: string | null;
   legal_name?: string | null;
   tax_code?: string | null;
   license_number?: string | null;
@@ -49,15 +62,20 @@ export type PlatformAdmin = {
   full_name: string;
   roles: string[];
   bootstrap: boolean;
+  granted_at: string | null;
 };
 
 export type AuditLog = {
   log_id: string;
   occurred_at: string;
+  actor_id: string | null;
   actor_name: string | null;
   actor_email: string | null;
+  org_id: string | null;
   organization_name: string | null;
   action: string;
+  target_name: string | null;
+  target_email: string | null;
   ip: string | null;
   metadata: Record<string, unknown> | null;
 };
@@ -92,12 +110,20 @@ export type AuditLogSummary = {
   days: number;
   total: number;
   actors: number;
+  action_types: number;
   by_action: { action: string; count: number }[];
   by_day: { day: string; count: number }[];
 };
 
-export function getAuditLogSummary(days = 30) {
-  return read<AuditLogSummary>(`/platform/audit-logs/summary?days=${days}`);
+// The summary follows the organization or actor the list is narrowed to.
+export function getAuditLogSummary(
+  days = 30,
+  filters: { org_id?: string; actor_id?: string } = {},
+) {
+  const query = new URLSearchParams({ days: String(days) });
+  if (filters.org_id) query.set("org_id", filters.org_id);
+  if (filters.actor_id) query.set("actor_id", filters.actor_id);
+  return read<AuditLogSummary>(`/platform/audit-logs/summary?${query}`);
 }
 
 async function moderate(path: string, body: unknown) {
@@ -136,16 +162,38 @@ export function unhideOrganization(id: string, note = "") {
   });
 }
 
-export function grantPlatformAdmin(email: string, role: string) {
-  return send("/platform/admins", "POST", { email, role }).then((result) => {
-    if (result.ok) invalidate();
-    return result;
+const ROLE_NAMES: Record<string, string> = {
+  platform_admin: "quản trị viên",
+  platform_moderator: "kiểm duyệt viên",
+};
+
+// Same messages as the web Server Actions in _actions/platformAdmin.ts.
+export async function grantPlatformAdmin(
+  email: string,
+  role: string,
+): Promise<ActionResult> {
+  const result = await send("/platform/admins", "POST", { email, role });
+  if (!result.ok) return failed(result);
+  return changed({
+    success: `Đã cấp vai trò ${ROLE_NAMES[role] ?? role} cho ${email}.`,
   });
 }
 
-export function revokePlatformAdmin(userId: string) {
-  return send(`/platform/admins/${userId}`, "DELETE").then((result) => {
-    if (result.ok) invalidate();
-    return result;
+export async function changePlatformRole(
+  userId: string,
+  role: string,
+): Promise<ActionResult> {
+  const result = await send(`/platform/admins/${pathPart(userId)}`, "PATCH", {
+    role,
   });
+  if (!result.ok) return failed(result);
+  return changed({ success: `Đã đổi sang ${ROLE_NAMES[role] ?? role}.` });
+}
+
+export async function revokePlatformAdmin(
+  userId: string,
+): Promise<ActionResult> {
+  const result = await send(`/platform/admins/${pathPart(userId)}`, "DELETE");
+  if (!result.ok) return failed(result);
+  return changed({ success: "Đã thu hồi quyền quản trị." });
 }

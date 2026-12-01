@@ -36,6 +36,14 @@ const ERROR_MESSAGES: Record<string, string> = {
   platform_admin_not_found: "Không tìm thấy quản trị viên nền tảng.",
   platform_cannot_revoke_self: "Bạn không thể tự thu hồi quyền của mình.",
   platform_last_admin: "Nền tảng cần ít nhất một quản trị viên.",
+  platform_cannot_change_self: "Bạn không thể tự đổi vai trò của mình.",
+  platform_role_unchanged: "Người này đã có vai trò này.",
+  platform_email_unverified:
+    "Tài khoản này chưa xác minh email nên chưa thể cấp quyền quản trị.",
+  organization_already_verified: "Tổ chức đã được xác minh.",
+  verification_already_requested:
+    "Yêu cầu xác minh đã được gửi và đang chờ duyệt.",
+  verification_not_requested: "Tổ chức không có yêu cầu xác minh nào đang chờ.",
   user_not_found: "Không tìm thấy tài khoản này.",
   organization_deleted: "Tổ chức đã bị xóa nên không thể kiểm duyệt.",
   verification_state_unchanged: "Tổ chức đã ở trạng thái xác minh này.",
