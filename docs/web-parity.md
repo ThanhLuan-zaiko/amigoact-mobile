@@ -129,10 +129,12 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 
 | Web | Di động | Trạng thái |
 | ---- | ---- | ---- |
-| `/platform` | `src/app/platform/index.tsx` | xong |
-| `/platform/organizations` | `src/app/platform/organizations/index.tsx` | xong |
-| `/platform/organizations/[id]` | `src/app/platform/organizations/[id]/index.tsx` | xong: lý do/ghi chú nhập trong một ô dùng chung thay vì hộp thoại riêng từng hành động |
-| `/platform/admins` | `src/app/platform/admins/index.tsx` | xong: di động cấp vai trò kiểm duyệt viên; cấp quản trị viên đầy đủ thực hiện trên web |
-| `/platform/audit-logs` | `src/app/platform/audit-logs/index.tsx` | xong |
+| `/platform` | `src/app/platform/index.tsx` | xong: ô "Cần xử lý" mở danh sách tổ chức đã lọc qua route params, như web dùng link có query |
+| `/platform/organizations` | `src/app/platform/organizations/index.tsx` | xong: bộ lọc nhanh có số đếm, tìm kiếm và ba bộ lọc chi tiết giữ trong route params; nút quay lại của hệ điều hành thay cho link "Danh sách tổ chức" giữ bộ lọc |
+| `/platform/organizations/[id]` | `src/app/platform/organizations/[id]/index.tsx` | xong: mỗi hành động mở hộp thoại riêng với lý do hoặc ghi chú, nút hiện theo trạng thái và quyền (`moderationOptions`); panel kiểm duyệt đứng trên hồ sơ vì điện thoại chỉ có một cột |
+| `/platform/admins` | `src/app/platform/admins/index.tsx` | xong: cấp cả hai vai trò, đổi vai trò và thu hồi có hộp thoại xác nhận như web |
+| `/platform/audit-logs` | `src/app/platform/audit-logs/index.tsx` | xong: lọc theo loại, ngày (`DateField`), tổ chức và người thực hiện trong route params; chạm tên người thực hiện để lọc theo người đó |
+
+`src/lib/platformView.ts` được port từ web cùng test; chỉ khác phần lớp màu chip, vì React Native tách khung (`CHIP_BOX`) và chữ (`CHIP_TEXT`).
 
 Trang lỗi của web (`not-found.tsx`) có bản `src/app/+not-found.tsx`; trang không tìm thấy tổ chức và hoạt động nằm trong `OrgScreen` và `ActivityScreen`.

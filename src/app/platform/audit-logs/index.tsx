@@ -1,21 +1,91 @@
+import { router, useLocalSearchParams } from "expo-router";
 import { Text, View } from "react-native";
 import { AreaLineChart } from "@/components/charts/AreaLineChart";
 import { BarListChart } from "@/components/charts/BarCharts";
+import PageLinks from "@/components/common/PageLinks";
 import EmptyState, { Loading } from "@/components/common/States";
+import AuditFilters, {
+  type AuditParams,
+} from "@/components/platform/AuditFilters";
+import AuditLogItem from "@/components/platform/AuditLogItem";
 import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
 import PlatformStatTile from "@/components/shell/PlatformStatTile";
 import PlatformTabs from "@/components/shell/PlatformTabs";
-import { mutedText, panel, tagChip, tagChipText } from "@/components/ui";
+import { mutedText, panel } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
-import { formatDateTime } from "@/lib/activities";
+import { fromLocalInput } from "@/lib/activities";
 import { auditActionLabel, auditActionTone } from "@/lib/chartText";
-import { getAuditLogSummary, listAuditLogs } from "@/lib/platformAdminApi";
+import { PAGE_SIZE } from "@/lib/pagination";
+import {
+  getAuditLogSummary,
+  getPlatformOrganization,
+  listAuditLogs,
+} from "@/lib/platformAdminApi";
+import { isDateOnly, nextDay } from "@/lib/platformView";
+
+const UUID = /^[0-9a-f-]{36}$/i;
+
+// Only well-formed filters reach the backend, as on the web.
+function readParams(raw: AuditParams): AuditParams {
+  const uuid = (value?: string) =>
+    value && UUID.test(value) ? value : undefined;
+  const day = (value?: string) =>
+    value && isDateOnly(value) ? value : undefined;
+  return {
+    action: raw.action || undefined,
+    org_id: uuid(raw.org_id),
+    actor_id: uuid(raw.actor_id),
+    from: day(raw.from),
+    to: day(raw.to),
+  };
+}
+
+function listQuery(params: AuditParams, offset: number): string {
+  const query = new URLSearchParams();
+  if (params.action) query.set("action", params.action);
+  if (params.org_id) query.set("org_id", params.org_id);
+  if (params.actor_id) query.set("actor_id", params.actor_id);
+  // Days are picked on the device clock; "to" includes its whole day.
+  const since = params.from ? fromLocalInput(`${params.from}T00:00`) : null;
+  const until = params.to
+    ? fromLocalInput(`${nextDay(params.to)}T00:00`)
+    : null;
+  if (since) query.set("since", since);
+  if (until) query.set("until", until);
+  query.set("limit", String(PAGE_SIZE));
+  query.set("offset", String(offset));
+  return query.toString();
+}
 
 function Content({ permissions }: { permissions: string[] }) {
-  const logs = useLoad(() => listAuditLogs("limit=50"), []);
-  const summary = useLoad(() => getAuditLogSummary(), []);
+  const raw = useLocalSearchParams<AuditParams & { page?: string }>();
+  const params = readParams(raw);
+  const page = Math.max(1, Number(raw.page) || 1);
+  const offset = (page - 1) * PAGE_SIZE;
+  const query = listQuery(params, offset);
+  const logs = useLoad(() => listAuditLogs(query), [query]);
+  const summary = useLoad(
+    () =>
+      getAuditLogSummary(30, {
+        org_id: params.org_id,
+        actor_id: params.actor_id,
+      }),
+    [params.org_id, params.actor_id],
+  );
+  const org = useLoad(
+    () =>
+      params.org_id
+        ? getPlatformOrganization(params.org_id)
+        : Promise.resolve(null),
+    [params.org_id],
+  );
+  const actor = logs.data?.items.find(
+    (log) => log.actor_id === params.actor_id,
+  );
+  const filtered = Object.values(params).some(Boolean);
+  const scope = params.org_id || params.actor_id ? " (theo bộ lọc)" : "";
   return (
     <Page refreshing={logs.refreshing} onRefresh={() => logs.reload(true)}>
       <PageTitle icon="file-text" tileTone="violet">
@@ -25,7 +95,7 @@ function Content({ permissions }: { permissions: string[] }) {
       {summary.data ? (
         <View className="gap-3">
           <PlatformStatTile
-            label={`Thao tác ${summary.data.days} ngày qua`}
+            label={`Thao tác ${summary.data.days} ngày qua${scope}`}
             value={summary.data.total}
           />
           <PlatformStatTile
@@ -34,7 +104,7 @@ function Content({ permissions }: { permissions: string[] }) {
           />
           <PlatformStatTile
             label="Loại thao tác"
-            value={summary.data.by_action.length}
+            value={summary.data.action_types}
           />
           <View className={`${panel} gap-4 p-4`}>
             <Text className="font-body-semibold text-base text-slate-900 dark:text-slate-100">
@@ -68,43 +138,51 @@ function Content({ permissions }: { permissions: string[] }) {
                 value: row.count,
               }))}
               seriesLabel="Thao tác"
-              description={`Thao tác quản trị theo ngày, ${summary.data.days} ngày qua`}
+              description={`Thao tác quản trị theo ngày (giờ UTC), ${summary.data.days} ngày qua`}
               unit="count"
               tone="violet"
             />
+            <Text className={mutedText}>Các ngày được tính theo giờ UTC.</Text>
           </View>
         </View>
       ) : null}
+      <AuditFilters
+        params={params}
+        orgName={org.data?.name ?? null}
+        actorName={actor ? actor.actor_name || actor.actor_email : null}
+      />
       {logs.loading ? (
         <Loading />
-      ) : !logs.data || logs.data.items.length === 0 ? (
+      ) : !logs.data ? (
         <EmptyState
-          title="Chưa có nhật ký"
-          description="Các thao tác quản trị sẽ hiện ở đây."
+          title="Không tải được nhật ký"
+          description="Hãy kéo để tải lại."
+        />
+      ) : logs.data.items.length === 0 ? (
+        <EmptyState
+          title={filtered ? "Không có thao tác phù hợp" : "Chưa có nhật ký"}
+          description={
+            filtered
+              ? "Hãy đổi hoặc xóa bộ lọc."
+              : "Các thao tác quản trị sẽ hiện ở đây."
+          }
         />
       ) : (
-        logs.data.items.map((log) => (
-          <View key={log.log_id} className={`${panel} gap-2 p-4`}>
-            <View className={tagChip}>
-              <Text className={tagChipText}>
-                {auditActionLabel(log.action)}
-              </Text>
-            </View>
-            <Text className="font-body-semibold text-slate-900 dark:text-slate-100">
-              {log.actor_name || log.actor_email || "Hệ thống"}
-            </Text>
-            <Text className={mutedText}>
-              {formatDateTime(log.occurred_at)}
-              {log.organization_name ? ` · ${log.organization_name}` : ""}
-              {log.ip ? ` · ${log.ip}` : ""}
-            </Text>
-            {log.metadata ? (
-              <Text className="text-xs text-slate-500 dark:text-slate-400">
-                {JSON.stringify(log.metadata)}
-              </Text>
-            ) : null}
-          </View>
-        ))
+        <>
+          <Text className={mutedText}>
+            {logs.data.total.toLocaleString("vi-VN")} thao tác
+          </Text>
+          {logs.data.items.map((log) => (
+            <AuditLogItem key={log.log_id} log={log} />
+          ))}
+          <PageLinks
+            offset={offset}
+            total={logs.data.total}
+            onPage={(next) =>
+              router.setParams({ page: next > 1 ? String(next) : undefined })
+            }
+          />
+        </>
       )}
     </Page>
   );

@@ -20,6 +20,7 @@ import FormSection from "../forms/FormSection";
 import { mutedText, panel } from "../ui";
 import { CreateGalleryField } from "./CreateGalleryField";
 import PicturePicker, { type PickedPictures } from "./PicturePicker";
+import VerificationRequest from "./VerificationRequest";
 
 export type OrganizationSubmit = (
   values: OrganizationValues,
@@ -187,9 +188,12 @@ export default function OrganizationForm({
       </FormSection>
       <FormSection title="Pháp lý">
         {organization ? (
-          <Text className={mutedText}>
-            Trạng thái: {LEGAL_STATUS_LABELS[organization.legal_status]}
-          </Text>
+          <>
+            <Text className={mutedText}>
+              Trạng thái: {LEGAL_STATUS_LABELS[organization.legal_status]}
+            </Text>
+            <VerificationRequest organization={organization} />
+          </>
         ) : null}
         {field("legal_name", "Tên pháp lý", {
           maxLength: 200,

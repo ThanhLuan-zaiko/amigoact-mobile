@@ -1,69 +1,69 @@
-import { useLocalSearchParams } from "expo-router";
-import { useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { Text, View } from "react-native";
 import Button from "@/components/common/Button";
 import EmptyState, { Loading } from "@/components/common/States";
+import Chip from "@/components/platform/Chip";
+import ModerationPanel from "@/components/platform/ModerationPanel";
 import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
 import PlatformTabs from "@/components/shell/PlatformTabs";
-import {
-  errorText,
-  inputField,
-  mutedText,
-  panel,
-  tagChip,
-  tagChipText,
-} from "@/components/ui";
+import { mutedText, panel, smallMuted } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
-import { failed, firstError } from "@/lib/actionResult";
-import type { ApiResult } from "@/lib/api";
+import { formatDateTime } from "@/lib/activities";
 import {
-  getPlatformOrganization,
-  hideOrganization,
-  suspendOrganization,
-  unhideOrganization,
-  unsuspendOrganization,
-  verifyOrganization,
-} from "@/lib/platformAdminApi";
+  JOIN_POLICY_LABELS,
+  type JoinPolicy,
+  ORG_TYPE_LABELS,
+  type OrgType,
+} from "@/lib/organizations";
+import { getPlatformOrganization } from "@/lib/platformAdminApi";
+import {
+  formatHours,
+  LEGAL_LABELS,
+  LEGAL_TONES,
+  ORG_STATE_LABELS,
+  ORG_STATE_TONES,
+  orgState,
+  orgVisibility,
+  VISIBILITY_LABELS,
+  VISIBILITY_TONES,
+} from "@/lib/platformView";
 
-function Row({
-  label,
-  value,
-}: {
-  label: string;
-  value?: string | number | null;
-}) {
+type Value = string | number | null | undefined;
+
+// Zero is a real value; only missing text shows a dash.
+function shown(value: Value): string {
+  if (value === null || value === undefined) return "—";
+  const text = String(value).trim();
+  return text === "" ? "—" : text;
+}
+
+function Row({ label, value }: { label: string; value: Value }) {
   return (
     <View className="gap-1 border-b border-slate-200 py-2 dark:border-slate-800">
       <Text className={mutedText}>{label}</Text>
       <Text className="text-sm text-slate-900 dark:text-slate-100">
-        {value || "—"}
+        {shown(value)}
       </Text>
     </View>
   );
 }
 
+function Section({ title }: { title: string }) {
+  return (
+    <Text className={`${smallMuted} mt-4 uppercase tracking-wide`}>
+      {title}
+    </Text>
+  );
+}
+
+const when = (value: string | null | undefined) =>
+  value ? formatDateTime(value) : null;
+
 function Content({ id, permissions }: { id: string; permissions: string[] }) {
   const organization = useLoad(() => getPlatformOrganization(id), [id]);
-  const [reason, setReason] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string>();
   const org = organization.data;
-  async function run(action: () => Promise<ApiResult<unknown>>) {
-    setPending(true);
-    setError(undefined);
-    try {
-      const result = await action();
-      if (result.ok) {
-        await organization.reload();
-      } else {
-        setError(firstError(failed(result)) ?? "Thao tác không thành công.");
-      }
-    } finally {
-      setPending(false);
-    }
-  }
   if (organization.loading)
     return (
       <Page>
@@ -76,11 +76,13 @@ function Content({ id, permissions }: { id: string; permissions: string[] }) {
       <Page>
         <PlatformTabs permissions={permissions} />
         <EmptyState
-          title="Không tìm thấy tổ chức"
-          description="Tổ chức này không tồn tại."
+          title="Không tải được tổ chức"
+          description="Tổ chức không tồn tại hoặc đã có lỗi. Hãy kéo để tải lại."
         />
       </Page>
     );
+  const state = orgState(org);
+  const visibility = orgVisibility(org);
   return (
     <Page
       refreshing={organization.refreshing}
@@ -94,123 +96,72 @@ function Content({ id, permissions }: { id: string; permissions: string[] }) {
         /{org.slug} · {org.owner_name} · {org.owner_email}
       </Text>
       <View className="flex-row flex-wrap gap-2">
-        <View className={tagChip}>
-          <Text className={tagChipText}>
-            {org.status === "suspended" ? "Đình chỉ" : "Hoạt động"}
-          </Text>
-        </View>
-        <View className={tagChip}>
-          <Text className={tagChipText}>
-            {org.legal_status === "verified"
-              ? "Đã xác minh"
-              : org.legal_status === "pending"
-                ? "Chờ xác minh"
-                : "Chưa xác minh"}
-          </Text>
-        </View>
-        {org.platform_hidden || !org.listed_publicly ? (
-          <View className={tagChip}>
-            <Text className={tagChipText}>Bị ẩn</Text>
-          </View>
+        <Chip tone={ORG_STATE_TONES[state]}>{ORG_STATE_LABELS[state]}</Chip>
+        <Chip tone={LEGAL_TONES[org.legal_status] ?? "slate"}>
+          {LEGAL_LABELS[org.legal_status] ?? org.legal_status}
+        </Chip>
+        {visibility !== "public" ? (
+          <Chip tone={VISIBILITY_TONES[visibility]}>
+            {VISIBILITY_LABELS[visibility]}
+          </Chip>
         ) : null}
       </View>
-      <View className={panel}>
-        <View className="p-4">
-          <Row label="Tên pháp lý" value={org.legal_name} />
-          <Row label="Mã số thuế" value={org.tax_code} />
-          <Row label="Số giấy phép" value={org.license_number} />
-          <Row label="Người đại diện" value={org.legal_rep_name} />
-          <Row label="Thành viên" value={org.member_count} />
-          <Row
-            label="Hoạt động"
-            value={`${org.activity_count} (${org.open_activity_count ?? 0} đang mở)`}
-          />
-          <Row label="Giờ tình nguyện" value={org.volunteer_hours} />
-        </View>
-      </View>
-      <View className={`${panel} gap-3 p-4`}>
-        <Text className="font-body-semibold text-base text-slate-900 dark:text-slate-100">
-          Hành động kiểm duyệt
-        </Text>
-        <TextInput
-          value={reason}
-          onChangeText={setReason}
-          placeholder="Lý do hoặc ghi chú"
-          multiline
-          className={inputField}
+      {state === "active" ? (
+        <Button
+          variant="secondary"
+          icon="external-link"
+          onPress={() => router.push(`/org/${org.slug}`)}
+        >
+          Xem trang tổ chức
+        </Button>
+      ) : null}
+      <ModerationPanel org={org} permissions={permissions} />
+      <View className={`${panel} p-4`}>
+        <Section title="Pháp lý" />
+        <Row label="Tên pháp lý" value={org.legal_name} />
+        <Row label="Mã số thuế" value={org.tax_code} />
+        <Row label="Số giấy phép" value={org.license_number} />
+        <Row label="Người đại diện" value={org.legal_rep_name} />
+        <Row label="Chức vụ" value={org.legal_rep_position} />
+        <Row label="Ngày xác minh" value={when(org.verified_at)} />
+        <Row label="Người xác minh" value={org.verified_by_name} />
+        <Section title="Hồ sơ" />
+        <Row
+          label="Loại"
+          value={ORG_TYPE_LABELS[org.org_type as OrgType] ?? org.org_type}
         />
-        {error ? (
-          <Text accessibilityRole="alert" className={errorText}>
-            {error}
+        <Row
+          label="Tham gia"
+          value={
+            org.join_policy
+              ? (JOIN_POLICY_LABELS[org.join_policy as JoinPolicy] ??
+                org.join_policy)
+              : null
+          }
+        />
+        <Row label="Email" value={org.email} />
+        <Row label="Điện thoại" value={org.phone} />
+        <Row label="Website" value={org.website} />
+        <Row
+          label="Địa chỉ"
+          value={[org.address, org.city].filter(Boolean).join(", ")}
+        />
+        <Row label="Ngày tạo" value={when(org.created_at)} />
+        {org.deleted_at ? (
+          <Row label="Ngày xóa" value={when(org.deleted_at)} />
+        ) : null}
+        <Section title="Quy mô" />
+        <Row label="Thành viên" value={org.member_count} />
+        <Row
+          label="Hoạt động"
+          value={`${org.activity_count} (${org.open_activity_count ?? 0} đang mở)`}
+        />
+        <Row label="Giờ tình nguyện" value={formatHours(org.volunteer_hours)} />
+        {org.description ? (
+          <Text className="mt-4 text-sm text-slate-700 dark:text-slate-300">
+            {org.description}
           </Text>
         ) : null}
-        <Button
-          icon="check"
-          disabled={pending}
-          onPress={() =>
-            run(() => verifyOrganization(org.id, "verified", reason))
-          }
-        >
-          Xác minh
-        </Button>
-        <Button
-          variant="neutral"
-          icon="clock"
-          disabled={pending}
-          onPress={() =>
-            run(() => verifyOrganization(org.id, "pending", reason))
-          }
-        >
-          Đặt chờ xác minh
-        </Button>
-        <Button
-          variant="neutral"
-          icon="x"
-          disabled={pending}
-          onPress={() => run(() => verifyOrganization(org.id, "none", reason))}
-        >
-          Từ chối / gỡ xác minh
-        </Button>
-        {org.status === "suspended" ? (
-          <Button
-            variant="neutral"
-            icon="play"
-            disabled={pending}
-            onPress={() => run(() => unsuspendOrganization(org.id, reason))}
-          >
-            Khôi phục hoạt động
-          </Button>
-        ) : (
-          <Button
-            variant="neutral"
-            icon="pause"
-            disabled={pending || reason.trim().length < 5}
-            onPress={() =>
-              run(() => suspendOrganization(org.id, reason.trim()))
-            }
-          >
-            Đình chỉ
-          </Button>
-        )}
-        {org.platform_hidden ? (
-          <Button
-            variant="neutral"
-            icon="eye"
-            disabled={pending}
-            onPress={() => run(() => unhideOrganization(org.id, reason))}
-          >
-            Hiện lại
-          </Button>
-        ) : (
-          <Button
-            variant="neutral"
-            icon="eye-off"
-            disabled={pending || reason.trim().length < 5}
-            onPress={() => run(() => hideOrganization(org.id, reason.trim()))}
-          >
-            Ẩn khỏi danh mục
-          </Button>
-        )}
       </View>
     </Page>
   );
