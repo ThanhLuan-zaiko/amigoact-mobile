@@ -213,10 +213,14 @@ export async function changePlatformRole(
   return changed({ success: `Đã đổi sang ${ROLE_NAMES[role] ?? role}.` });
 }
 
+// The person reads the reason on an open platform screen; the audit log keeps it.
 export async function revokePlatformAdmin(
   userId: string,
+  reason: string,
 ): Promise<ActionResult> {
-  const result = await send(`/platform/admins/${pathPart(userId)}`, "DELETE");
+  const result = await send(`/platform/admins/${pathPart(userId)}`, "DELETE", {
+    reason: reason.trim(),
+  });
   if (!result.ok) return failed(result);
   return changed({ success: "Đã thu hồi quyền quản trị." });
 }

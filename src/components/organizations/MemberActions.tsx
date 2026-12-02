@@ -1,9 +1,11 @@
-import { View } from "react-native";
+import { Text, View } from "react-native";
+import { MEMBER_REMOVE_REASONS } from "@/lib/moderationReasons";
 import { removeMember } from "@/lib/organizationActions";
 import type { MemberInfo, ViewerMembership } from "@/lib/organizations";
 import { memberActionRights, type RoleList } from "@/lib/roles";
-import ActionButton from "../common/ActionButton";
+import ReasonAction from "../common/ReasonAction";
 import { MemberRolePicker } from "../roles/RoleParts";
+import { mutedText } from "../ui";
 
 // What the viewer may do to one member: assign roles and remove them from the
 // organization, gated by memberActionRights. Shared by the members screen and
@@ -39,12 +41,19 @@ export default function MemberActions({
         />
       ) : null}
       {canRemove ? (
-        <ActionButton
-          action={() => removeMember(slug, member.user_id)}
+        <ReasonAction
+          action={(reason) => removeMember(slug, member.user_id, reason)}
           icon="user-x"
           label="Xóa khỏi tổ chức"
-          confirmLabel="Xóa khỏi tổ chức?"
-        />
+          title={`Xóa ${member.full_name} khỏi tổ chức?`}
+          confirmLabel="Xóa khỏi tổ chức"
+          presets={MEMBER_REMOVE_REASONS}
+          readerHint="Người bị xóa sẽ thấy lý do này."
+        >
+          <Text className={mutedText}>
+            Người này mất quyền thành viên và mọi vai trò ngay lập tức.
+          </Text>
+        </ReasonAction>
       ) : null}
     </View>
   );

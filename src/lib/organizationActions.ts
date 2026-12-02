@@ -171,8 +171,15 @@ export async function rejectApplication(slug: string, userId: string) {
   return finish(await send(`${applicationPath(slug, userId)}/reject`));
 }
 
-export async function removeMember(slug: string, userId: string) {
-  return finish(await send(memberPath(slug, userId), "DELETE"));
+// The removed member reads the reason on the organization's open screens.
+export async function removeMember(
+  slug: string,
+  userId: string,
+  reason: string,
+) {
+  return finish(
+    await send(memberPath(slug, userId), "DELETE", { reason: reason.trim() }),
+  );
 }
 
 // Moves the spot crops of an uploaded picture keep in view. Only the uploader

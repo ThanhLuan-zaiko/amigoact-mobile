@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import type { ActionResult } from "@/lib/actionResult";
+import { DEMOTE_REASONS, removesRole } from "@/lib/moderationReasons";
 import { setMemberRoles } from "@/lib/roleActions";
 import type { RoleBadge, RoleInfo } from "@/lib/roles";
 import { roleDot } from "@/lib/roles";
 import Button, { IconButton } from "../common/Button";
+import ReasonPicker from "../common/ReasonPicker";
 import Sheet from "../common/Sheet";
 import { FormMessage } from "../FormParts";
 import { CheckRow } from "../forms/Fields";
@@ -32,10 +34,20 @@ export function MemberRolePicker({
   );
   const [state, setState] = useState<ActionResult>({});
   const [pending, setPending] = useState(false);
+  const [reason, setReason] = useState("");
+  const heldIds = held.map((role) => role.id);
+  const asksReason = removesRole(heldIds, [...chosen]);
 
   async function save() {
     setPending(true);
-    setState(await setMemberRoles(slug, userId, [...chosen]));
+    setState(
+      await setMemberRoles(
+        slug,
+        userId,
+        [...chosen],
+        asksReason ? reason : undefined,
+      ),
+    );
     setPending(false);
   }
 
@@ -74,6 +86,17 @@ export function MemberRolePicker({
             <RoleDot color={role.color} />
           </View>
         ))}
+        {asksReason ? (
+          <ReasonPicker
+            value={reason}
+            onChange={setReason}
+            presets={DEMOTE_REASONS}
+            required={false}
+            label="Lý do gỡ vai trò"
+            readerHint="Bắt buộc nếu người này mất hết quyền quản trị; họ sẽ thấy lý do."
+            error={state.fieldErrors?.reason}
+          />
+        ) : null}
       </Sheet>
     </>
   );

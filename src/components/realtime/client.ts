@@ -110,9 +110,19 @@ export class RealtimeClient {
     this.setStatus("idle");
   }
 
-  // Signing in or out changes what the socket may hear, so it opens again.
+  // The account was locked: close now, so the revokes that follow cannot reload screens
+  // whose session is gone. The next viewer change opens the socket again (restart).
+  end(): void {
+    this.stop();
+  }
+
+  // Signing in or out changes what the socket may hear, so it opens again. After end, the
+  // listeners are still there, so a new viewer starts the socket again.
   restart(): void {
-    if (!this.started) return;
+    if (!this.started) {
+      if (this.counts.size > 0) this.start();
+      return;
+    }
     this.closeSocket();
     this.attempt = 0;
     this.unauthorizedRetried = false;
@@ -206,6 +216,8 @@ export class RealtimeClient {
       for (const listener of this.openListeners) listener(first);
     };
     socket.onmessage = (event) => {
+      // Frames that arrive after this socket was closed on purpose are dropped.
+      if (this.socket !== socket) return;
       if (typeof event.data === "string") this.dispatch(event.data);
     };
     socket.onclose = (event) => {

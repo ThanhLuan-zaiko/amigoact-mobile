@@ -29,6 +29,12 @@
       "expo-video",
       "expo-web-browser",
       [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "AmigoACT cần quyền truy cập ảnh để bạn đăng ảnh và video.",

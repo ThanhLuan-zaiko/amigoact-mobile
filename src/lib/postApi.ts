@@ -3,6 +3,7 @@ import { formatDateTime } from "./activities";
 import { auth } from "./client";
 import { failureState } from "./forms";
 import { orgPath, read, send } from "./http";
+import { reasonOrUndefined } from "./moderationReasons";
 import { getMyOrganizations } from "./organizationApi";
 import {
   type CommentPageApi,
@@ -208,12 +209,19 @@ export function publishDraft(slug: string, postId: string) {
   return publishDraftNow(slug, postId);
 }
 
-// A draft is removed for good. A published post goes to the trash.
+// A draft is removed for good. A published post goes to the trash. A moderator
+// deleting someone else's post sends a reason; open screens of it show it.
 export async function deletePost(
   postId: string,
   next: string,
+  reason?: string,
 ): Promise<ActionResult> {
-  const result = await send(`/posts/${encodeURIComponent(postId)}`, "DELETE");
+  const sent = reasonOrUndefined(reason);
+  const result = await send(
+    `/posts/${encodeURIComponent(postId)}`,
+    "DELETE",
+    sent ? { reason: sent } : undefined,
+  );
   if (!result.ok) return failed(result);
   return changed({ next });
 }
@@ -228,12 +236,18 @@ export async function setPinned(
   return changed({ success: pinned ? "Đã ghim bài." : "Đã bỏ ghim." });
 }
 
+// Hiding needs a reason (open screens of the post show it); bringing it back does not.
 export async function setHidden(
   postId: string,
   hidden: boolean,
+  reason?: string,
 ): Promise<ActionResult> {
   const verb = hidden ? "hide" : "unhide";
-  const result = await send(`/posts/${encodeURIComponent(postId)}/${verb}`);
+  const result = await send(
+    `/posts/${encodeURIComponent(postId)}/${verb}`,
+    "POST",
+    hidden ? { reason: reasonOrUndefined(reason) } : undefined,
+  );
   if (!result.ok) return failed(result);
   return changed({
     success: hidden ? "Đã ẩn bài khỏi bảng tin." : "Đã hiện lại bài.",

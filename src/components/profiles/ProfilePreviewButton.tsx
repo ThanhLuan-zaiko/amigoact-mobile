@@ -8,6 +8,7 @@ import {
   toPublicProfile,
 } from "@/lib/profiles";
 import Button from "../common/Button";
+import DialogCloseButton from "../common/DialogCloseButton";
 import { Loading } from "../common/States";
 import { mutedText, sectionTitle } from "../ui";
 import {
@@ -98,19 +99,13 @@ export default function ProfilePreviewButton({
             className="w-full max-w-md gap-4 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"
           >
             <View className="flex-row items-start justify-between gap-3">
-              <Text accessibilityRole="header" className={sectionTitle}>
+              <Text
+                accessibilityRole="header"
+                className={`${sectionTitle} flex-1`}
+              >
                 Hồ sơ tình nguyện viên
               </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Đóng"
-                hitSlop={10}
-                onPress={() => setOpen(false)}
-              >
-                <Text className="font-body-semibold text-base text-slate-500 dark:text-slate-400">
-                  ✕
-                </Text>
-              </Pressable>
+              <DialogCloseButton onPress={() => setOpen(false)} />
             </View>
             {!state || state.phase === "loading" ? (
               <Loading />

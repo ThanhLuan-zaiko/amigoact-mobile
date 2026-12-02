@@ -155,4 +155,25 @@ describe("RealtimeClient", () => {
     expect(FakeSocket.last).toBeNull();
     client.stop();
   });
+
+  test("end drops the frames that follow and a new viewer opens it again", async () => {
+    const client = new RealtimeClient(ticket);
+    const kinds: string[] = [];
+    client.listen("me", (message) => {
+      kinds.push(message.kind);
+      if (message.data.type === "account.suspended") client.end();
+    });
+    const socket = await connected();
+
+    socket.serverSends({ type: "account.suspended", topic: "user:9" });
+    socket.serverSends({ op: "revoked", topic: "user:9" });
+    expect(kinds).toEqual(["event"]);
+    expect(client.getStatus()).toBe("idle");
+
+    FakeSocket.last = null;
+    client.restart();
+    const next = await connected();
+    expect(next).not.toBe(socket);
+    client.stop();
+  });
 });

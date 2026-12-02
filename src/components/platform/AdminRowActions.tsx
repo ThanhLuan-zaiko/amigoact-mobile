@@ -1,13 +1,16 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import Button from "@/components/common/Button";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
 import { type ActionResult, firstError } from "@/lib/actionResult";
+import { PLATFORM_REVOKE_REASONS, reasonReady } from "@/lib/moderationReasons";
 import {
   changePlatformRole,
   revokePlatformAdmin,
 } from "@/lib/platformAdminApi";
 import { PLATFORM_ROLE_LABELS } from "@/lib/platformView";
+import ReasonPicker from "../common/ReasonPicker";
+import { mutedText } from "../ui";
 
 type Dialog = "role" | "revoke" | null;
 
@@ -24,6 +27,7 @@ export default function AdminRowActions({
   const other =
     role === "platform_admin" ? "platform_moderator" : "platform_admin";
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState(false);
 
@@ -81,11 +85,21 @@ export default function AdminRowActions({
         confirmLabel="Thu hồi"
         confirmIcon="x"
         pending={pending}
+        confirmDisabled={!reasonReady(reason)}
         error={error}
-        onConfirm={() => run(() => revokePlatformAdmin(userId))}
+        onConfirm={() => run(() => revokePlatformAdmin(userId, reason))}
         onClose={close}
       >
-        {`${name} sẽ mất mọi quyền nền tảng ngay lập tức.`}
+        <Text className={mutedText}>
+          {`${name} sẽ mất mọi quyền nền tảng ngay lập tức.`}
+        </Text>
+        <ReasonPicker
+          value={reason}
+          onChange={setReason}
+          presets={PLATFORM_REVOKE_REASONS}
+          readerHint="Người bị thu hồi sẽ thấy lý do này, nhật ký cũng lưu lại."
+          tone="violet"
+        />
       </ConfirmDialog>
     </View>
   );

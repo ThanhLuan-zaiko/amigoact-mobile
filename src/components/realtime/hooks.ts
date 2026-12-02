@@ -57,6 +57,12 @@ export function useRealtimeTyping(): (topic: string) => void {
   return (topic) => client?.typing(topic);
 }
 
+// Closes the socket when the viewer's session has ended (a locked account).
+export function useRealtimeEnd(): () => void {
+  const client = useContext(RealtimeContext);
+  return () => client?.end();
+}
+
 // Called after every (re)connect, with first true for the first one.
 export function useRealtimeOpen(handler: (first: boolean) => void): void {
   const client = useContext(RealtimeContext);

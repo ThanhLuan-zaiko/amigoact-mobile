@@ -2,6 +2,7 @@ import { type ActionResult, changed } from "./actionResult";
 import type { ApiResult } from "./api";
 import { failureState } from "./forms";
 import { orgPath, send } from "./http";
+import { reasonOrUndefined } from "./moderationReasons";
 
 // Ported from amigoact-fe src/app/_actions/roles.ts.
 
@@ -66,16 +67,19 @@ export async function reorderRoles(slug: string, roleIds: string[]) {
   );
 }
 
+// The reason is needed when the member loses every permission; they read it at once.
 export async function setMemberRoles(
   slug: string,
   userId: string,
   roleIds: string[],
+  reason?: string,
 ) {
+  const sent = reasonOrUndefined(reason);
   return finish(
     await send(
       `${orgPath(slug)}/members/${encodeURIComponent(userId)}/roles`,
       "PUT",
-      { role_ids: roleIds },
+      { role_ids: roleIds, ...(sent ? { reason: sent } : {}) },
     ),
   );
 }

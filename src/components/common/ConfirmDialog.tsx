@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import { errorText, mutedText, sectionTitle } from "../ui";
 import Button from "./Button";
+import DialogCloseButton from "./DialogCloseButton";
 import type { IconName } from "./Icon";
 
 // The native counterpart of the web ConfirmDialog. The confirm button is red,
@@ -51,9 +52,15 @@ export default function ConfirmDialog({
           accessibilityViewIsModal
           className="w-full max-w-md gap-4 rounded-lg border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950"
         >
-          <Text accessibilityRole="header" className={sectionTitle}>
-            {title}
-          </Text>
+          <View className="flex-row items-start gap-3">
+            <Text
+              accessibilityRole="header"
+              className={`${sectionTitle} flex-1`}
+            >
+              {title}
+            </Text>
+            <DialogCloseButton onPress={onClose} />
+          </View>
           {typeof children === "string" ? (
             <Text className={mutedText}>{children}</Text>
           ) : (

@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { withUniwind } from "uniwind";
 import { sectionTitle } from "../ui";
-import { IconButton } from "./Button";
+import DialogCloseButton from "./DialogCloseButton";
 
 const Safe = withUniwind(SafeAreaView);
 
@@ -63,12 +63,7 @@ export default function Sheet({
               >
                 {title}
               </Text>
-              <IconButton
-                icon="x"
-                label="Đóng"
-                onPress={onClose}
-                className="border-transparent"
-              />
+              <DialogCloseButton onPress={onClose} />
             </View>
           ) : null}
           {scroll ? (

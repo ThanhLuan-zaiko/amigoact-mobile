@@ -5,6 +5,7 @@ import EmptyState, { LoadError, Loading } from "@/components/common/States";
 import OrgScreen from "@/components/organizations/OrgScreen";
 import PostActions from "@/components/posts/PostActions";
 import PostCard from "@/components/posts/PostCard";
+import PostGoneNotice from "@/components/posts/PostGoneNotice";
 import PostSidePanel from "@/components/posts/PostSidePanel";
 import ReportButton from "@/components/ReportButton";
 import { mutedText } from "@/components/ui";
@@ -41,6 +42,13 @@ function PostContent({ slug }: { slug: string }) {
   const draft = found.status === "draft";
   return (
     <>
+      {/* Signed-in readers hear when a moderator hides or deletes the post. */}
+      {user && !draft ? (
+        <PostGoneNotice
+          postId={found.id}
+          seesHidden={Boolean(found.viewer.can_hide)}
+        />
+      ) : null}
       <PostCard
         post={found}
         linked={false}

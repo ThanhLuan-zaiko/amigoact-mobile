@@ -1,9 +1,14 @@
 import { router } from "expo-router";
 import { Text, View } from "react-native";
+import {
+  POST_DELETE_REASONS,
+  POST_HIDE_REASONS,
+} from "@/lib/moderationReasons";
 import { deletePost, setHidden, setPinned } from "@/lib/postApi";
 import { postPath } from "@/lib/posts";
 import ActionButton, { ConfirmAction } from "../common/ActionButton";
 import { IconButton } from "../common/Button";
+import ReasonAction from "../common/ReasonAction";
 import type { Post } from "../types";
 import { mutedText } from "../ui";
 
@@ -53,14 +58,45 @@ export default function PostActions({
           extra={post.pinned ? "pin-off" : "pin"}
         />
       ) : null}
-      {viewer.can_hide ? (
+      {viewer.can_hide && post.hidden ? (
         <ActionButton
-          action={() => setHidden(post.id, !post.hidden)}
-          icon={post.hidden ? "eye" : "eye-off"}
-          label={post.hidden ? "Hiện lại bài" : "Ẩn khỏi bảng tin"}
+          action={() => setHidden(post.id, false)}
+          icon="eye"
+          label="Hiện lại bài"
         />
       ) : null}
-      {viewer.can_delete ? (
+      {viewer.can_hide && !post.hidden ? (
+        <ReasonAction
+          action={(reason) => setHidden(post.id, true, reason)}
+          icon="eye-off"
+          label="Ẩn khỏi bảng tin"
+          title="Ẩn bài khỏi bảng tin?"
+          confirmLabel="Ẩn bài"
+          presets={POST_HIDE_REASONS}
+          readerHint="Ai đang đọc bài sẽ thấy lý do này."
+        >
+          <Text className={mutedText}>
+            Chỉ ban quản trị còn thấy bài. Bạn có thể hiện lại bất cứ lúc nào.
+          </Text>
+        </ReasonAction>
+      ) : null}
+      {viewer.can_delete && !isDraft && !viewer.can_edit ? (
+        <ReasonAction
+          action={(reason) => deletePost(post.id, back, reason)}
+          icon="trash-2"
+          label="Xóa bài"
+          title="Chuyển bài của thành viên vào thùng rác?"
+          confirmLabel="Chuyển vào thùng rác"
+          presets={POST_DELETE_REASONS}
+          readerHint="Ai đang đọc bài sẽ thấy lý do này."
+        >
+          <Text className={mutedText}>
+            Bài sẽ ẩn khỏi bảng tin. Ban quản trị có thể khôi phục trong 30
+            ngày, sau đó bài bị xóa vĩnh viễn.
+          </Text>
+        </ReasonAction>
+      ) : null}
+      {viewer.can_delete && (isDraft || viewer.can_edit) ? (
         <ConfirmAction
           action={() => deletePost(post.id, back)}
           label="Xóa bài"
