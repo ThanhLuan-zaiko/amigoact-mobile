@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { Text, View } from "react-native";
+import { useState } from "react";
+import { Share, Text, View } from "react-native";
 import { AreaLineChart } from "@/components/charts/AreaLineChart";
 import { BarListChart } from "@/components/charts/BarCharts";
 import PageLinks from "@/components/common/PageLinks";
@@ -23,6 +24,7 @@ import {
   getPlatformOrganization,
   listAuditLogs,
 } from "@/lib/platformAdminApi";
+import { exportCsv } from "@/lib/platformExtraApi";
 import { isDateOnly, nextDay } from "@/lib/platformView";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -35,6 +37,10 @@ function readParams(raw: AuditParams): AuditParams {
     value && isDateOnly(value) ? value : undefined;
   return {
     action: raw.action || undefined,
+    result:
+      raw.result === "allowed" || raw.result === "denied"
+        ? raw.result
+        : undefined,
     org_id: uuid(raw.org_id),
     actor_id: uuid(raw.actor_id),
     from: day(raw.from),
@@ -45,6 +51,7 @@ function readParams(raw: AuditParams): AuditParams {
 function listQuery(params: AuditParams, offset: number): string {
   const query = new URLSearchParams();
   if (params.action) query.set("action", params.action);
+  if (params.result) query.set("result", params.result);
   if (params.org_id) query.set("org_id", params.org_id);
   if (params.actor_id) query.set("actor_id", params.actor_id);
   // Days are picked on the device clock; "to" includes its whole day.
@@ -66,6 +73,20 @@ function Content({ permissions }: { permissions: string[] }) {
   const offset = (page - 1) * PAGE_SIZE;
   const query = listQuery(params, offset);
   const logs = useLoad(() => listAuditLogs(query), [query]);
+  const [exportError, setExportError] = useState<string>();
+
+  async function shareCsv() {
+    setExportError(undefined);
+    const exportQuery = new URLSearchParams(query);
+    exportQuery.delete("limit");
+    exportQuery.delete("offset");
+    const csv = await exportCsv("/platform/audit-logs/export", exportQuery);
+    if (csv === null) {
+      setExportError("Không xuất được dữ liệu. Hãy thử lại.");
+      return;
+    }
+    await Share.share({ title: "Nhật ký kiểm soát", message: csv });
+  }
   const summary = useLoad(
     () =>
       getAuditLogSummary(30, {
@@ -150,7 +171,13 @@ function Content({ permissions }: { permissions: string[] }) {
         params={params}
         orgName={org.data?.name ?? null}
         actorName={actor ? actor.actor_name || actor.actor_email : null}
+        onExport={shareCsv}
       />
+      {exportError ? (
+        <Text className="font-body-semibold text-sm text-red-700 dark:text-red-400">
+          {exportError}
+        </Text>
+      ) : null}
       {logs.loading ? (
         <Loading />
       ) : !logs.data ? (

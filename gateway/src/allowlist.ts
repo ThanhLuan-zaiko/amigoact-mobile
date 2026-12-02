@@ -24,6 +24,7 @@ const FAMILIES = new Set([
   "posts",
   "realtime",
   "registrations",
+  "reports",
   "rooms",
   "users",
 ]);

@@ -10,6 +10,11 @@ import {
   unsuspendOrganization,
   verifyOrganization,
 } from "@/lib/platformAdminApi";
+import {
+  HIDE_REASONS,
+  REJECT_REASONS,
+  SUSPEND_REASONS,
+} from "@/lib/platformInsights";
 import { moderationOptions } from "@/lib/platformView";
 import ModerationAction from "./ModerationAction";
 
@@ -64,6 +69,7 @@ export default function ModerationPanel({
           description="Chủ sở hữu nhận thông báo kèm lý do và có thể gửi lại sau khi sửa hồ sơ."
           confirmLabel="Từ chối"
           textLabel="Lý do"
+          presets={REJECT_REASONS}
           action={(note) => verifyOrganization(org.id, "none", note)}
         />
       ) : null}
@@ -75,6 +81,8 @@ export default function ModerationPanel({
           description="Dấu xác minh công khai sẽ bị gỡ và chủ sở hữu nhận thông báo."
           confirmLabel="Gỡ xác minh"
           textLabel="Lý do"
+          danger
+          presets={REJECT_REASONS}
           action={(note) => verifyOrganization(org.id, "none", note)}
         />
       ) : null}
@@ -98,6 +106,9 @@ export default function ModerationPanel({
           confirmLabel="Đình chỉ"
           textLabel="Lý do"
           requireText
+          danger
+          typeToConfirm={org.slug}
+          presets={SUSPEND_REASONS}
           action={(reason) => suspendOrganization(org.id, reason)}
         />
       ) : null}
@@ -125,6 +136,7 @@ export default function ModerationPanel({
           confirmLabel="Ẩn"
           textLabel="Lý do"
           requireText
+          presets={HIDE_REASONS}
           action={(reason) => hideOrganization(org.id, reason)}
         />
       ) : null}

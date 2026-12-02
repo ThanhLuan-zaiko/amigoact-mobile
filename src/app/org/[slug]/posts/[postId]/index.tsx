@@ -6,6 +6,7 @@ import OrgScreen from "@/components/organizations/OrgScreen";
 import PostActions from "@/components/posts/PostActions";
 import PostCard from "@/components/posts/PostCard";
 import PostSidePanel from "@/components/posts/PostSidePanel";
+import ReportButton from "@/components/ReportButton";
 import { mutedText } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { param } from "@/lib/appPath";
@@ -44,7 +45,15 @@ function PostContent({ slug }: { slug: string }) {
         post={found}
         linked={false}
         showActivity={draft}
-        actions={<PostActions post={found} />}
+        actions={
+          <>
+            <PostActions post={found} />
+            {/* Readers who cannot edit the post may report it. */}
+            {user && !draft && !found.viewer.can_edit ? (
+              <ReportButton targetType="post" targetId={found.id} />
+            ) : null}
+          </>
+        }
       />
       {draft ? (
         <Text className={mutedText}>

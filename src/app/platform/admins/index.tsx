@@ -4,6 +4,7 @@ import EmptyState, { Loading } from "@/components/common/States";
 import AdminRowActions from "@/components/platform/AdminRowActions";
 import Chip from "@/components/platform/Chip";
 import GrantAdminForm from "@/components/platform/GrantAdminForm";
+import RoleMatrix from "@/components/platform/RoleMatrix";
 import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
@@ -13,6 +14,7 @@ import { mutedText, panel } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDate } from "@/lib/organizations";
 import { listPlatformAdmins, type PlatformAdmin } from "@/lib/platformAdminApi";
+import { daysUntil, expiresSoon } from "@/lib/platformInsights";
 import { PLATFORM_ROLE_LABELS, PLATFORM_ROLE_TONES } from "@/lib/platformView";
 
 function AdminRow({
@@ -44,7 +46,22 @@ function AdminRow({
       <Text className={mutedText}>
         {admin.email}
         {admin.granted_at ? ` · cấp ngày ${formatDate(admin.granted_at)}` : ""}
+        {admin.last_login_at
+          ? ` · đăng nhập ${formatDate(admin.last_login_at)}`
+          : " · chưa đăng nhập"}
       </Text>
+      {admin.expires_at ? (
+        <Text
+          className={
+            expiresSoon(admin.expires_at, new Date())
+              ? "font-body-semibold text-sm text-amber-700 dark:text-amber-400"
+              : mutedText
+          }
+        >
+          Hết hạn {formatDate(admin.expires_at)} (còn{" "}
+          {Math.max(0, daysUntil(admin.expires_at, new Date()))} ngày)
+        </Text>
+      ) : null}
       {actionable ? (
         <AdminRowActions
           userId={admin.user_id}
@@ -114,6 +131,7 @@ function AdminContent({ permissions }: { permissions: string[] }) {
             </View>
           )}
           {canManage ? <GrantAdminForm /> : null}
+          <RoleMatrix />
         </>
       )}
     </Page>

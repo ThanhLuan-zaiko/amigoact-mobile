@@ -45,6 +45,18 @@ const ERROR_MESSAGES: Record<string, string> = {
     "Yêu cầu xác minh đã được gửi và đang chờ duyệt.",
   verification_not_requested: "Tổ chức không có yêu cầu xác minh nào đang chờ.",
   user_not_found: "Không tìm thấy tài khoản này.",
+  user_deleted: "Tài khoản này đã bị xóa.",
+  user_already_suspended: "Tài khoản này đã bị khóa.",
+  user_not_suspended: "Tài khoản này không bị khóa.",
+  platform_cannot_suspend_self: "Bạn không thể tự khóa tài khoản của mình.",
+  platform_user_protected:
+    "Người này đang có quyền quản trị nền tảng. Hãy thu hồi quyền trước khi khóa.",
+  report_target_not_found: "Nội dung này không còn hoặc bạn không xem được.",
+  report_own_content: "Bạn không thể báo cáo nội dung của chính mình.",
+  report_already_open:
+    "Bạn đã báo cáo nội dung này. Đội vận hành đang xem xét.",
+  report_not_found: "Không tìm thấy báo cáo này.",
+  report_already_handled: "Báo cáo này đã được xử lý.",
   organization_deleted: "Tổ chức đã bị xóa nên không thể kiểm duyệt.",
   verification_state_unchanged: "Tổ chức đã ở trạng thái xác minh này.",
   legal_details_incomplete:
@@ -174,6 +186,9 @@ const ISSUE_MESSAGES: Record<string, string> = {
   date_invalid: "Ngày không hợp lệ. Hãy nhập theo dạng năm-tháng-ngày.",
   range_invalid: "Ngày bắt đầu không được sau ngày kết thúc.",
   range_too_long: "Khoảng thời gian quá dài. Hãy chọn tối đa 3 năm.",
+  expires_at_past: "Ngày hết hạn phải ở tương lai.",
+  expires_at_too_far: "Quyền có hạn tối đa một năm.",
+  date_range_invalid: "Ngày bắt đầu không được sau ngày kết thúc.",
 };
 
 // A number of the wrong shape. The field message says the range, so it wins when present.

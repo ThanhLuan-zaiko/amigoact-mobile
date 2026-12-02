@@ -13,6 +13,8 @@ export type RequestOptions = {
   token?: string;
   // Uploads of large videos need longer than the default.
   timeoutMs?: number;
+  // Return the body as text instead of parsing JSON, for file exports.
+  raw?: boolean;
 };
 
 type ValidationItem = { loc?: unknown[]; type?: unknown };
@@ -56,6 +58,7 @@ export function createApi(
       form,
       token,
       timeoutMs = TIMEOUT_MS,
+      raw = false,
     }: RequestOptions = {},
   ): Promise<ApiResult<T>> {
     const headers: Record<string, string> = { accept: "application/json" };
@@ -73,6 +76,7 @@ export function createApi(
         signal: controller.signal,
       });
       const text = await response.text();
+      if (raw && response.ok) return { ok: true, data: text as T };
       let payload: unknown = null;
       try {
         payload = text ? JSON.parse(text) : null;

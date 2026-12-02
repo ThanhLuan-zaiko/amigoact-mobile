@@ -1,6 +1,8 @@
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { Linking, Pressable, Text, View } from "react-native";
+import { useAuth } from "@/components/AuthProvider";
+import ReportButton from "@/components/ReportButton";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDateTime } from "@/lib/activities";
 import { listOrganizationActivities } from "@/lib/activityApi";
@@ -81,6 +83,7 @@ export function OrganizationAbout({
 }: {
   organization: OrganizationDetail;
 }) {
+  const { user } = useAuth();
   const location = [organization.address, organization.city]
     .filter(Boolean)
     .join(", ");
@@ -140,6 +143,12 @@ export function OrganizationAbout({
           </IconStat>
         ) : null}
       </View>
+      {/* Signed-in people who do not own it may report the organization. */}
+      {user && organization.viewer.role !== "owner" ? (
+        <View className="border-t border-slate-200 pt-2 dark:border-slate-800">
+          <ReportButton targetType="organization" targetId={organization.id} />
+        </View>
+      ) : null}
     </View>
   );
 }

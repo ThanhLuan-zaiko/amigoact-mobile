@@ -3,7 +3,9 @@ import { Text, View } from "react-native";
 import Button from "@/components/common/Button";
 import EmptyState, { Loading } from "@/components/common/States";
 import Chip from "@/components/platform/Chip";
+import LegalChecklistCard from "@/components/platform/LegalChecklistCard";
 import ModerationPanel from "@/components/platform/ModerationPanel";
+import RecentActivity from "@/components/platform/RecentActivity";
 import RequirePlatformAdmin from "@/components/RequirePlatformAdmin";
 import RequireUser from "@/components/RequireUser";
 import Page, { PageTitle } from "@/components/shell/Page";
@@ -18,6 +20,7 @@ import {
   type OrgType,
 } from "@/lib/organizations";
 import { getPlatformOrganization } from "@/lib/platformAdminApi";
+import { recentAuditLogs } from "@/lib/platformExtraApi";
 import {
   formatHours,
   LEGAL_LABELS,
@@ -63,6 +66,11 @@ const when = (value: string | null | undefined) =>
 
 function Content({ id, permissions }: { id: string; permissions: string[] }) {
   const organization = useLoad(() => getPlatformOrganization(id), [id]);
+  const canAudit = permissions.includes("platform.audit.read");
+  const history = useLoad(
+    () => (canAudit ? recentAuditLogs(8, id) : Promise.resolve(null)),
+    [id, canAudit],
+  );
   const org = organization.data;
   if (organization.loading)
     return (
@@ -116,6 +124,12 @@ function Content({ id, permissions }: { id: string; permissions: string[] }) {
         </Button>
       ) : null}
       <ModerationPanel org={org} permissions={permissions} />
+      <LegalChecklistCard
+        checklist={org.deleted_at ? null : org.legal_checklist}
+        openReports={org.open_reports ?? 0}
+        orgId={org.id}
+        canReadReports={permissions.includes("platform.reports.read")}
+      />
       <View className={`${panel} p-4`}>
         <Section title="Pháp lý" />
         <Row label="Tên pháp lý" value={org.legal_name} />
@@ -163,6 +177,13 @@ function Content({ id, permissions }: { id: string; permissions: string[] }) {
           </Text>
         ) : null}
       </View>
+      {history.data ? (
+        <RecentActivity
+          title="Lịch sử kiểm duyệt"
+          logs={history.data.items}
+          moreParams={{ org_id: org.id }}
+        />
+      ) : null}
     </Page>
   );
 }

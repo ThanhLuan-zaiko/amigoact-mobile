@@ -1,6 +1,7 @@
 import type { ActionResult } from "./actionResult";
 import { changed, failed } from "./actionResult";
 import { pathPart, read, send } from "./http";
+import { expiryFromChoice } from "./platformInsights";
 import { invalidate } from "./refreshBus";
 
 export type PlatformAccess = {
@@ -21,6 +22,16 @@ export type PlatformStats = {
   users_total: number;
   activities_total: number;
   posts_total: number;
+  users_suspended: number;
+  reports_open: number;
+};
+
+export type LegalChecklist = {
+  legal_name: boolean;
+  identifier: boolean;
+  representative: boolean;
+  tax_code_free: boolean;
+  ready: boolean;
 };
 
 export type PlatformOrganization = {
@@ -47,6 +58,8 @@ export type PlatformOrganization = {
   address?: string | null;
   city?: string | null;
   verified_by_name?: string | null;
+  legal_checklist?: LegalChecklist | null;
+  open_reports?: number;
   legal_name?: string | null;
   tax_code?: string | null;
   license_number?: string | null;
@@ -63,6 +76,8 @@ export type PlatformAdmin = {
   roles: string[];
   bootstrap: boolean;
   granted_at: string | null;
+  expires_at?: string | null;
+  last_login_at?: string | null;
 };
 
 export type AuditLog = {
@@ -76,6 +91,8 @@ export type AuditLog = {
   action: string;
   target_name: string | null;
   target_email: string | null;
+  resource_id?: string | null;
+  result?: string;
   ip: string | null;
   metadata: Record<string, unknown> | null;
 };
@@ -171,8 +188,14 @@ const ROLE_NAMES: Record<string, string> = {
 export async function grantPlatformAdmin(
   email: string,
   role: string,
+  expiry = "never",
 ): Promise<ActionResult> {
-  const result = await send("/platform/admins", "POST", { email, role });
+  const expiresAt = expiryFromChoice(expiry, new Date());
+  const result = await send("/platform/admins", "POST", {
+    email,
+    role,
+    ...(expiresAt ? { expires_at: expiresAt } : {}),
+  });
   if (!result.ok) return failed(result);
   return changed({
     success: `Đã cấp vai trò ${ROLE_NAMES[role] ?? role} cho ${email}.`,

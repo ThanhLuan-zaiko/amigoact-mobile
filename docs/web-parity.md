@@ -19,7 +19,10 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | Gọi backend | Server Action trên máy chủ Next.js | qua cổng chuyển tiếp mỏng (`gateway/`), xem `docs/architecture.md` |
 | Địa chỉ tổ chức | chủ sở hữu xem `/organizations/<slug>`, người khác `/org/<slug>` | một địa chỉ `/org/<slug>` cho mọi người; liên kết `/organizations/<slug>/...` được chuyển hướng. Điện thoại không có thanh địa chỉ nên không cần hai dạng |
 | Thanh bên (SideNav) | cột trái từ `md`; dưới `md` thanh dưới chỉ có 4 tab + nút QR nên ba mục còn lại (Giờ, Chứng nhận, Tổ chức của tôi) nằm trong menu avatar trên header | app đưa toàn bộ SideNav vào menu tài khoản (nút hình người trên header), kể cả các mục đã có ở thanh dưới. Danh sách tổ chức đã tham gia không nằm trong thanh bên/menu nữa mà có trang riêng `/organizations/joined` trên cả hai nền tảng |
-| Điều hướng quản trị nền tảng | rail riêng trong cột trái từ `md`; thanh phân đoạn dưới tiêu đề ở chiều rộng điện thoại | `PlatformTabs` ở đầu mỗi màn hình `/platform`, vì app không có cột trái; các mục lọc theo quyền từ `/platform/access` như web |
+| Điều hướng quản trị nền tảng | rail riêng trong cột trái từ `md` (vai trò của người xem, số việc chờ cạnh "Tổ chức" và "Báo cáo vi phạm"); thanh phân đoạn dưới tiêu đề ở chiều rộng điện thoại | `PlatformTabs` ở đầu mỗi màn hình `/platform`, vì app không có cột trái; các mục lọc theo quyền từ `/platform/access` như web, số việc chờ nằm trong ngoặc sau tên mục. `PlatformTabs` cũng nghe topic `platform:` và gọi `invalidate()`, thay cho `LiveRefresh` trong layout web |
+| Tìm nhanh quản trị | nút "Tìm nhanh" ở đầu trang và phím Ctrl K mở hộp thoại | ô `QuickSearch` trên màn hình tổng quan, vì điện thoại không có phím tắt; cùng API `/platform/search`, kết quả hiện từ ký tự đầu tiên |
+| Xuất CSV | Route Handler trả file tải về | `exportCsv` lấy CSV qua gateway, đổi tiêu đề cột bằng `translateCsvHeader` rồi mở share sheet của hệ điều hành (`Share.share`), vì app không có thư mục tải về như trình duyệt |
+| Sắp xếp danh sách quản trị | bấm tiêu đề cột của bảng | menu "Sắp xếp" với các lựa chọn cột và chiều, vì điện thoại hiện danh sách dạng thẻ chứ không phải bảng; danh sách tổ chức trên điện thoại không có chọn số dòng mỗi trang (web 20/50/100) |
 | Màu theo miền chức năng | teal cho trang chủ/hoạt động, indigo cho tổ chức, green cho giờ, amber cho chứng nhận, sky cho tin nhắn, violet cho quản trị, rose cho tương tác ấm; avatar chữ cái màu pastel theo tên (`avatarToneFor`); nền trang slate-50, thẻ trắng | cùng một hệ màu (`src/lib/domainPalette.ts` giống web), màu icon đọc từ `src/lib/theme.ts` vì React Native không dùng class cho thuộc tính màu của icon |
 | Cột phải trang chủ (RightRail) | hiện từ `lg` | hiện khi màn hình rộng từ 1024 điểm (máy tính bảng ngang), giống web; điện thoại không hiện |
 | Bố cục nhiều cột từ `xl` | hai, ba cột | một cột theo thứ tự của web trên điện thoại; `md:` chỉ căn giữa nội dung |
@@ -129,12 +132,17 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 
 | Web | Di động | Trạng thái |
 | ---- | ---- | ---- |
-| `/platform` | `src/app/platform/index.tsx` | xong: ô "Cần xử lý" mở danh sách tổ chức đã lọc qua route params, như web dùng link có query |
-| `/platform/organizations` | `src/app/platform/organizations/index.tsx` | xong: bộ lọc nhanh có số đếm, tìm kiếm và ba bộ lọc chi tiết giữ trong route params; nút quay lại của hệ điều hành thay cho link "Danh sách tổ chức" giữ bộ lọc |
-| `/platform/organizations/[id]` | `src/app/platform/organizations/[id]/index.tsx` | xong: mỗi hành động mở hộp thoại riêng với lý do hoặc ghi chú, nút hiện theo trạng thái và quyền (`moderationOptions`); panel kiểm duyệt đứng trên hồ sơ vì điện thoại chỉ có một cột |
-| `/platform/admins` | `src/app/platform/admins/index.tsx` | xong: cấp cả hai vai trò, đổi vai trò và thu hồi có hộp thoại xác nhận như web |
-| `/platform/audit-logs` | `src/app/platform/audit-logs/index.tsx` | xong: lọc theo loại, ngày (`DateField`), tổ chức và người thực hiện trong route params; chạm tên người thực hiện để lọc theo người đó |
+| `/platform` | `src/app/platform/index.tsx` | xong: tìm nhanh, ô "Cần xử lý" (kể cả báo cáo đang mở, tài khoản bị khóa) mở danh sách đã lọc qua route params, ô xu hướng 7/30/90 ngày, hai biểu đồ theo ngày, dải quy mô và hoạt động gần đây xếp dưới cùng vì điện thoại chỉ có một cột |
+| `/platform/organizations` | `src/app/platform/organizations/index.tsx` | xong: bộ lọc nhanh có số đếm, tìm kiếm khi gõ (`useLiveQuery`, như `LiveSearchInput` của web), sắp xếp, bộ lọc chi tiết (trạng thái, pháp lý, hiển thị, loại, ngày tạo) giữ trong route params, xuất CSV; nút quay lại của hệ điều hành thay cho link "Danh sách tổ chức" giữ bộ lọc |
+| `/platform/organizations/[id]` | `src/app/platform/organizations/[id]/index.tsx` | xong: mỗi hành động mở hộp thoại riêng với lý do hoặc ghi chú, nút hiện theo trạng thái và quyền (`moderationOptions`); panel kiểm duyệt đứng trên hồ sơ vì điện thoại chỉ có một cột. Lý do mẫu, đếm ký tự, nút đỏ cho đình chỉ và gỡ xác minh, đình chỉ phải gõ lại đường dẫn; thẻ kiểm tra pháp lý, cảnh báo báo cáo đang mở và lịch sử kiểm duyệt như web |
+| `/platform/admins` | `src/app/platform/admins/index.tsx` | xong: cấp cả hai vai trò có chọn thời hạn, đổi vai trò và thu hồi có hộp thoại xác nhận như web; hiện lần đăng nhập cuối, ngày hết hạn (amber khi còn dưới 7 ngày) và bảng quyền theo vai trò |
+| `/platform/audit-logs` | `src/app/platform/audit-logs/index.tsx` | xong: lọc theo loại, ngày (`DateField`), tổ chức và người thực hiện trong route params; chạm tên người thực hiện để lọc theo người đó; lọc theo kết quả (thành công, bị từ chối quyền) và xuất CSV |
+| `/platform/reports` | `src/app/platform/reports/index.tsx` | xong: tab trạng thái, lọc theo tổ chức qua route params, "Đã xử lý" và "Bỏ qua" đóng mọi báo cáo cùng nội dung |
+| `/platform/users` | `src/app/platform/users/index.tsx` | xong: tìm khi gõ, lọc trạng thái, menu sắp xếp thay cho tiêu đề cột của bảng web |
+| `/platform/users/[id]` | `src/app/platform/users/[id]/index.tsx` | xong: hồ sơ, tổ chức tham gia, khóa (lý do mẫu, gõ lại email) và mở khóa như web |
+| `/platform/system` | `src/app/platform/system/index.tsx` | xong: database, realtime, SMTP, ứng dụng, xếp một cột |
+| Nút "Báo cáo vi phạm" (trang tổ chức, bài viết) | `src/components/ReportButton.tsx` | xong: cùng điều kiện hiện nút và cùng lý do với web; hộp thoại là `ConfirmDialog` màu chính |
 
-`src/lib/platformView.ts` được port từ web cùng test; chỉ khác phần lớp màu chip, vì React Native tách khung (`CHIP_BOX`) và chữ (`CHIP_TEXT`).
+`src/lib/platformView.ts` được port từ web cùng test; chỉ khác phần lớp màu chip, vì React Native tách khung (`CHIP_BOX`) và chữ (`CHIP_TEXT`). `src/lib/platformInsights.ts` (xu hướng, nhãn tài khoản và báo cáo, CSV, thời hạn quyền, sắp xếp, lý do mẫu, bảng quyền) được chép nguyên từ web cùng test.
 
 Trang lỗi của web (`not-found.tsx`) có bản `src/app/+not-found.tsx`; trang không tìm thấy tổ chức và hoạt động nằm trong `OrgScreen` và `ActivityScreen`.

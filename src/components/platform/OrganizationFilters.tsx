@@ -4,7 +4,10 @@ import { TextInput, View } from "react-native";
 import Button from "@/components/common/Button";
 import Segments from "@/components/common/Segments";
 import SelectMenu from "@/components/common/SelectMenu";
+import DateField from "@/components/forms/DateField";
 import { inputField } from "@/components/ui";
+import { useLiveQuery } from "@/hooks/useLiveQuery";
+import { ORG_TYPE_LABELS } from "@/lib/organizations";
 import type { PlatformStats } from "@/lib/platformAdminApi";
 import {
   LEGAL_LABELS,
@@ -17,6 +20,11 @@ export type OrgFilters = {
   state?: string;
   legal_status?: string;
   visibility?: string;
+  org_type?: string;
+  created_from?: string;
+  created_to?: string;
+  sort?: string;
+  dir?: string;
 };
 
 const QUICK = {
@@ -29,10 +37,19 @@ const QUICK = {
 
 type Quick = keyof typeof QUICK;
 
+// Sorting and its direction do not narrow the list, so they do not count here.
+const NARROWING: (keyof OrgFilters)[] = [
+  "q",
+  "state",
+  "legal_status",
+  "visibility",
+  "org_type",
+  "created_from",
+  "created_to",
+];
+
 function quickOf(filters: OrgFilters): Quick | "custom" {
-  const keys = (Object.keys(filters) as (keyof OrgFilters)[]).filter(
-    (key) => filters[key],
-  );
+  const keys = NARROWING.filter((key) => filters[key]);
   if (keys.length === 0) return "all";
   if (keys.length > 1) return "custom";
   const match = (Object.keys(QUICK) as Quick[]).find((name) => {
@@ -42,6 +59,15 @@ function quickOf(filters: OrgFilters): Quick | "custom" {
   return match ?? "custom";
 }
 
+// The web column headers, as one menu: each choice is a column and a direction.
+const SORTS: { value: string; label: string }[] = [
+  { value: "created_at:desc", label: "Mới tạo nhất" },
+  { value: "created_at:asc", label: "Tạo lâu nhất" },
+  { value: "name:asc", label: "Tên A–Z" },
+  { value: "member_count:desc", label: "Nhiều thành viên nhất" },
+  { value: "activity_count:desc", label: "Nhiều hoạt động nhất" },
+];
+
 // Every filter lives in the route params, so the dashboard tiles can open a queue.
 function apply(filters: OrgFilters) {
   router.setParams({
@@ -49,6 +75,11 @@ function apply(filters: OrgFilters) {
     state: filters.state || undefined,
     legal_status: filters.legal_status || undefined,
     visibility: filters.visibility || undefined,
+    org_type: filters.org_type || undefined,
+    created_from: filters.created_from || undefined,
+    created_to: filters.created_to || undefined,
+    sort: filters.sort || undefined,
+    dir: filters.dir || undefined,
     page: undefined,
   });
 }
@@ -56,15 +87,23 @@ function apply(filters: OrgFilters) {
 const count = (label: string, value?: number) =>
   value === undefined ? label : `${label} (${value.toLocaleString("vi-VN")})`;
 
-// Quick queues with counts, a search, and the three detailed filters of the web.
+// Quick queues with counts, a search that runs as you type, and the detailed
+// filters and sorting of the web list.
 export default function OrganizationFilters({
   filters,
   stats,
+  onExport,
 }: {
   filters: OrgFilters;
   stats: PlatformStats | null;
+  onExport: () => void;
 }) {
-  const [search, setSearch] = useState(filters.q ?? "");
+  const [search, setSearch] = useLiveQuery(filters.q ?? "", (q) =>
+    apply({ ...filters, q }),
+  );
+  const [more, setMore] = useState(
+    NARROWING.slice(1).some((key) => filters[key]),
+  );
   const pick = (key: keyof OrgFilters) => (value: string) =>
     apply({ ...filters, [key]: value === "all" ? undefined : value });
   return (
@@ -73,7 +112,10 @@ export default function OrganizationFilters({
         label="Lọc nhanh tổ chức"
         tone="violet"
         current={quickOf(filters) as Quick}
-        onChange={(value: Quick) => apply({ ...QUICK[value] })}
+        onChange={(value: Quick) => {
+          setSearch("");
+          apply({ ...QUICK[value], sort: filters.sort, dir: filters.dir });
+        }}
         items={[
           { value: "all", label: "Tất cả" },
           {
@@ -101,49 +143,97 @@ export default function OrganizationFilters({
           placeholder="Tên, đường dẫn hoặc chủ sở hữu"
           accessibilityLabel="Tìm tổ chức"
           returnKeyType="search"
+          autoCorrect={false}
           className={`${inputField} flex-1`}
-          onSubmitEditing={() => apply({ ...filters, q: search.trim() })}
         />
-        <Button
-          icon="search"
-          onPress={() => apply({ ...filters, q: search.trim() })}
-        >
-          Lọc
+        <Button variant="neutral" icon="download" onPress={onExport}>
+          CSV
         </Button>
       </View>
       <SelectMenu
-        label="Trạng thái"
-        value={filters.state ?? "all"}
-        onChange={pick("state")}
-        options={[
-          { value: "all", label: "Mọi trạng thái" },
-          { value: "active", label: ORG_STATE_LABELS.active },
-          { value: "suspended", label: ORG_STATE_LABELS.suspended },
-          { value: "deleted", label: ORG_STATE_LABELS.deleted },
-        ]}
+        label="Sắp xếp"
+        value={`${filters.sort ?? "created_at"}:${filters.dir ?? "desc"}`}
+        onChange={(value) => {
+          const [sort, dir] = value.split(":");
+          apply({ ...filters, sort, dir });
+        }}
+        options={SORTS}
       />
-      <SelectMenu
-        label="Pháp lý"
-        value={filters.legal_status ?? "all"}
-        onChange={pick("legal_status")}
-        options={[
-          { value: "all", label: "Mọi pháp lý" },
-          { value: "none", label: LEGAL_LABELS.none },
-          { value: "pending", label: LEGAL_LABELS.pending },
-          { value: "verified", label: LEGAL_LABELS.verified },
-        ]}
-      />
-      <SelectMenu
-        label="Hiển thị"
-        value={filters.visibility ?? "all"}
-        onChange={pick("visibility")}
-        options={[
-          { value: "all", label: "Mọi hiển thị" },
-          { value: "public", label: VISIBILITY_LABELS.public },
-          { value: "hidden", label: VISIBILITY_LABELS.hidden },
-          { value: "unlisted", label: VISIBILITY_LABELS.unlisted },
-        ]}
-      />
+      <Button
+        variant="secondary"
+        icon={more ? "chevron-up" : "filter"}
+        onPress={() => setMore(!more)}
+      >
+        {more ? "Ẩn bộ lọc chi tiết" : "Bộ lọc chi tiết"}
+      </Button>
+      {more ? (
+        <>
+          <SelectMenu
+            label="Trạng thái"
+            value={filters.state ?? "all"}
+            onChange={pick("state")}
+            options={[
+              { value: "all", label: "Mọi trạng thái" },
+              ...Object.entries(ORG_STATE_LABELS).map(([value, label]) => ({
+                value,
+                label,
+              })),
+            ]}
+          />
+          <SelectMenu
+            label="Pháp lý"
+            value={filters.legal_status ?? "all"}
+            onChange={pick("legal_status")}
+            options={[
+              { value: "all", label: "Mọi pháp lý" },
+              ...Object.entries(LEGAL_LABELS).map(([value, label]) => ({
+                value,
+                label,
+              })),
+            ]}
+          />
+          <SelectMenu
+            label="Hiển thị"
+            value={filters.visibility ?? "all"}
+            onChange={pick("visibility")}
+            options={[
+              { value: "all", label: "Mọi hiển thị" },
+              ...Object.entries(VISIBILITY_LABELS).map(([value, label]) => ({
+                value,
+                label,
+              })),
+            ]}
+          />
+          <SelectMenu
+            label="Loại tổ chức"
+            value={filters.org_type ?? "all"}
+            onChange={pick("org_type")}
+            options={[
+              { value: "all", label: "Mọi loại" },
+              ...Object.entries(ORG_TYPE_LABELS).map(([value, label]) => ({
+                value,
+                label,
+              })),
+            ]}
+          />
+          <DateField
+            label="Tạo từ ngày"
+            mode="date"
+            value={filters.created_from ?? ""}
+            onChange={(value) =>
+              apply({ ...filters, created_from: value || undefined })
+            }
+          />
+          <DateField
+            label="Đến ngày"
+            mode="date"
+            value={filters.created_to ?? ""}
+            onChange={(value) =>
+              apply({ ...filters, created_to: value || undefined })
+            }
+          />
+        </>
+      ) : null}
     </View>
   );
 }

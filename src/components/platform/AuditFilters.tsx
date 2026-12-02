@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
+import Button from "@/components/common/Button";
 import Icon from "@/components/common/Icon";
 import SelectMenu from "@/components/common/SelectMenu";
 import DateField from "@/components/forms/DateField";
@@ -9,6 +10,7 @@ import { AUDIT_ACTIONS, CHIP_BOX, CHIP_TEXT } from "@/lib/platformView";
 
 export type AuditParams = {
   action?: string;
+  result?: string;
   org_id?: string;
   actor_id?: string;
   from?: string;
@@ -25,10 +27,12 @@ export default function AuditFilters({
   params,
   orgName,
   actorName,
+  onExport,
 }: {
   params: AuditParams;
   orgName: string | null;
   actorName: string | null;
+  onExport: () => void;
 }) {
   const chips = [
     params.org_id
@@ -44,6 +48,19 @@ export default function AuditFilters({
   const any = Object.values(params).some(Boolean);
   return (
     <View className="gap-3">
+      <SelectMenu
+        label="Kết quả"
+        value={params.result ?? ""}
+        onChange={(value) => set({ result: value || undefined })}
+        options={[
+          { value: "", label: "Mọi kết quả" },
+          { value: "allowed", label: "Thành công" },
+          { value: "denied", label: "Bị từ chối quyền" },
+        ]}
+      />
+      <Button variant="neutral" icon="download" onPress={onExport}>
+        Xuất CSV
+      </Button>
       <SelectMenu
         label="Loại thao tác"
         value={params.action ?? ""}

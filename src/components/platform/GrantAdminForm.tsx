@@ -13,18 +13,20 @@ import {
 } from "@/components/ui";
 import { firstError } from "@/lib/actionResult";
 import { grantPlatformAdmin } from "@/lib/platformAdminApi";
+import { EXPIRY_CHOICES } from "@/lib/platformInsights";
 
 // The native counterpart of the web GrantAdminForm.
 export default function GrantAdminForm() {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("platform_moderator");
+  const [expiry, setExpiry] = useState("never");
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string }>();
 
   async function submit() {
     setPending(true);
     try {
-      const state = await grantPlatformAdmin(email.trim(), role);
+      const state = await grantPlatformAdmin(email.trim(), role, expiry);
       const failure = firstError(state);
       setMessage(
         failure
@@ -63,6 +65,12 @@ export default function GrantAdminForm() {
           { value: "platform_moderator", label: "Kiểm duyệt viên nền tảng" },
           { value: "platform_admin", label: "Quản trị viên nền tảng" },
         ]}
+      />
+      <SelectMenu
+        label="Thời hạn"
+        value={expiry}
+        onChange={setExpiry}
+        options={EXPIRY_CHOICES.map(([value, label]) => ({ value, label }))}
       />
       {message?.text ? (
         <Text

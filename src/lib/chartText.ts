@@ -62,6 +62,12 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   "organization.verification.request": "Gửi yêu cầu xác minh",
   "organization.verification.withdraw": "Rút yêu cầu xác minh",
   "organization.verification.reset": "Đổi thông tin pháp lý",
+  "platform.user.suspend": "Khóa tài khoản",
+  "platform.user.unsuspend": "Mở khóa tài khoản",
+  "platform.report.resolve": "Xử lý báo cáo",
+  "platform.report.dismiss": "Bỏ qua báo cáo",
+  "platform.export": "Xuất dữ liệu",
+  "platform.access.denied": "Bị từ chối quyền",
 };
 
 // Human-readable Vietnamese label for a platform audit action code.
@@ -81,6 +87,12 @@ const AUDIT_ACTION_TONES: Record<string, ChartTone> = {
   "organization.verification.request": "teal",
   "organization.verification.withdraw": "slate",
   "organization.verification.reset": "amber",
+  "platform.user.suspend": "amber",
+  "platform.user.unsuspend": "teal",
+  "platform.report.resolve": "green",
+  "platform.report.dismiss": "slate",
+  "platform.export": "sky",
+  "platform.access.denied": "rose",
 };
 
 // Semantic color for a platform audit action bar.

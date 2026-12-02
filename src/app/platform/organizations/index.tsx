@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, Share, Text, View } from "react-native";
 import PageLinks from "@/components/common/PageLinks";
 import EmptyState, { Loading } from "@/components/common/States";
 import Chip from "@/components/platform/Chip";
@@ -19,6 +20,7 @@ import {
   listPlatformOrganizations,
   type PlatformOrganization,
 } from "@/lib/platformAdminApi";
+import { exportCsv } from "@/lib/platformExtraApi";
 import {
   LEGAL_LABELS,
   LEGAL_TONES,
@@ -73,6 +75,11 @@ function Content({ permissions }: { permissions: string[] }) {
     state: params.state,
     legal_status: params.legal_status,
     visibility: params.visibility,
+    org_type: params.org_type,
+    created_from: params.created_from,
+    created_to: params.created_to,
+    sort: params.sort,
+    dir: params.dir,
   };
   const page = Math.max(1, Number(params.page) || 1);
   const offset = (page - 1) * PAGE_SIZE;
@@ -89,20 +96,40 @@ function Content({ permissions }: { permissions: string[] }) {
   );
   const stats = useLoad(() => getPlatformStats(), []);
   const data = organizations.data;
+  const [exportError, setExportError] = useState<string>();
+
+  async function shareCsv() {
+    setExportError(undefined);
+    const exportQuery = new URLSearchParams(query);
+    exportQuery.delete("limit");
+    exportQuery.delete("offset");
+    const csv = await exportCsv("/platform/organizations/export", exportQuery);
+    if (csv === null) {
+      setExportError("Không xuất được dữ liệu. Hãy thử lại.");
+      return;
+    }
+    // The share sheet is the phone's way to save or send a file (web: download).
+    await Share.share({ title: "Danh sách tổ chức", message: csv });
+  }
   return (
     <Page
       refreshing={organizations.refreshing}
       onRefresh={() => organizations.reload(true)}
     >
-      <PageTitle icon="users" tileTone="violet">
+      <PageTitle icon="briefcase" tileTone="violet">
         Tổ chức
       </PageTitle>
       <PlatformTabs permissions={permissions} />
       <OrganizationFilters
-        key={params.q ?? ""}
         filters={filters}
         stats={stats.data ?? null}
+        onExport={shareCsv}
       />
+      {exportError ? (
+        <Text className="font-body-semibold text-sm text-red-700 dark:text-red-400">
+          {exportError}
+        </Text>
+      ) : null}
       {organizations.loading ? (
         <Loading />
       ) : !data ? (
