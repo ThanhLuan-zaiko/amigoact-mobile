@@ -64,6 +64,10 @@ function Content({ permissions }: { permissions: string[] }) {
   );
   const stats = useLoad(() => getPlatformStats(), []);
   const data = organizations.data;
+  // Deleted organizations cannot be moderated, so "select the page" skips them.
+  const pickable = (data?.items ?? [])
+    .filter((org) => !org.deleted_at)
+    .map((org) => org.id);
   const [exportError, setExportError] = useState<string>();
 
   async function shareCsv() {
@@ -83,6 +87,24 @@ function Content({ permissions }: { permissions: string[] }) {
     <Page
       refreshing={organizations.refreshing}
       onRefresh={() => organizations.reload(true)}
+      // The web bulk bar is sticky; here it stays above the scrolling list.
+      top={
+        picking && data && data.items.length > 0 ? (
+          <BulkPanel
+            permissions={permissions}
+            selected={picked}
+            allSelected={
+              pickable.length > 0 && pickable.every((id) => picked.includes(id))
+            }
+            onSelectAll={() => setPicked(pickable)}
+            onClear={() => setPicked([])}
+            onExit={() => {
+              setPicking(false);
+              setPicked([]);
+            }}
+          />
+        ) : undefined
+      }
     >
       <PageTitle icon="briefcase" tileTone="violet">
         Tổ chức
@@ -126,20 +148,6 @@ function Content({ permissions }: { permissions: string[] }) {
             >
               {picking ? "Thôi chọn nhiều" : "Chọn nhiều tổ chức"}
             </Button>
-          ) : null}
-          {picking ? (
-            <BulkPanel
-              permissions={permissions}
-              selected={picked}
-              onSelectAll={() =>
-                setPicked(
-                  data.items
-                    .filter((org) => !org.deleted_at)
-                    .map((org) => org.id),
-                )
-              }
-              onClear={() => setPicked([])}
-            />
           ) : null}
           {data.items.map((org) => (
             <OrganizationRow

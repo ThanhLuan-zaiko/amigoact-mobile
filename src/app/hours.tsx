@@ -8,16 +8,21 @@ import {
 } from "@/components/hours/HoursParts";
 import { HoursSummary } from "@/components/hours/HoursSummary";
 import RequireUser from "@/components/RequireUser";
+import { useLiveRefresh } from "@/components/realtime/hooks";
 import Page, { PageTitle } from "@/components/shell/Page";
 import { useLoad } from "@/hooks/useLoad";
 import { param } from "@/lib/appPath";
 import { getMyHourStats, getMyHours } from "@/lib/attendanceApi";
 import { organizationRows, readBucket, readRange } from "@/lib/hoursStats";
+import { MY_HOUR_EVENTS } from "@/lib/liveEvents";
+import { ME } from "@/lib/realtime";
+import { invalidate } from "@/lib/refreshBus";
 
 function HoursContent() {
   const params = useLocalSearchParams<{ range?: string; bucket?: string }>();
   const range = readRange(param(params.range) || undefined);
   const bucket = readBucket(param(params.bucket) || undefined);
+  useLiveRefresh(ME, MY_HOUR_EVENTS, invalidate);
   const data = useLoad(async () => {
     const [stats, hours] = await Promise.all([
       getMyHourStats(range, bucket),

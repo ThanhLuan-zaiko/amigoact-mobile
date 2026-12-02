@@ -9,6 +9,7 @@ import Icon, { ExtraIcon } from "@/components/common/Icon";
 import InlineReasonForm from "@/components/common/InlineForm";
 import EmptyState, { IconStat, Loading } from "@/components/common/States";
 import RequireUser from "@/components/RequireUser";
+import { useLiveRefresh } from "@/components/realtime/hooks";
 import Page, { PageTitle } from "@/components/shell/Page";
 import {
   mutedText,
@@ -24,6 +25,9 @@ import { getMyRegistrations } from "@/lib/activityApi";
 import { activityHref } from "@/lib/activityRoutes";
 import { APPEAL_STATUS_LABELS } from "@/lib/attendance";
 import { createAppeal } from "@/lib/attendanceApi";
+import { MY_REGISTRATION_EVENTS } from "@/lib/liveEvents";
+import { ME } from "@/lib/realtime";
+import { invalidate } from "@/lib/refreshBus";
 import {
   registrationStatusSlices,
   registrationsByOrg,
@@ -127,6 +131,7 @@ function RegistrationRow({
 }
 
 function MyActivities() {
+  useLiveRefresh(ME, MY_REGISTRATION_EVENTS, invalidate);
   const registrations = useLoad(() => getMyRegistrations(), []);
   const list = registrations.data ?? [];
   return (

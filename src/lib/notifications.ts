@@ -92,6 +92,12 @@ export function describeNotification(item: NotificationItem): NotificationView {
         detail: null,
         href: orgPath(data),
       };
+    case "member_joined":
+      return {
+        text: `${field(data, "member_name") || "Một người"} đã tham gia ${org}`,
+        detail: null,
+        href: orgPath(data, "/members"),
+      };
     case "member_left":
       return {
         text: `${field(data, "member_name") || "Một thành viên"} đã rời ${org}`,

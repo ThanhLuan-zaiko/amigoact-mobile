@@ -200,6 +200,26 @@ describe("withdrawn requests", () => {
   });
 });
 
+describe("members joining", () => {
+  test("managers read who joined and open the member list", () => {
+    const view = describeNotification(
+      item({
+        type: "member_joined",
+        data: {
+          organization_slug: "clb-xanh",
+          organization_name: "CLB Xanh",
+          member_name: "Lan",
+        },
+      }),
+    );
+    expect(view).toEqual({
+      text: "Lan đã tham gia CLB Xanh",
+      detail: null,
+      href: "/org/clb-xanh/members",
+    });
+  });
+});
+
 describe("members leaving", () => {
   test("managers read who left and open the member list", () => {
     const view = describeNotification(

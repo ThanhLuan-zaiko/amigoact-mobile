@@ -8,6 +8,7 @@ import EmptyState, {
   Loading,
 } from "@/components/common/States";
 import RequireUser from "@/components/RequireUser";
+import { useLiveRefresh } from "@/components/realtime/hooks";
 import Page, { PageTitle } from "@/components/shell/Page";
 import {
   mutedText,
@@ -23,9 +24,13 @@ import { getMyCertificates } from "@/lib/certificateApi";
 import { certificateSeries } from "@/lib/certificateSeries";
 import { CERTIFICATE_STATUS_LABELS } from "@/lib/certificates";
 import { periodLabel, periodTitle } from "@/lib/hoursStats";
+import { MY_CERTIFICATE_EVENTS } from "@/lib/liveEvents";
 import { formatDate } from "@/lib/organizations";
+import { ME } from "@/lib/realtime";
+import { invalidate } from "@/lib/refreshBus";
 
 function MyCertificatesContent() {
+  useLiveRefresh(ME, MY_CERTIFICATE_EVENTS, invalidate);
   const certificates = useLoad(() => getMyCertificates(), []);
   const list = certificates.data;
   return (

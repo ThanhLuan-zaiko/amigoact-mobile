@@ -34,7 +34,7 @@ Xây bằng [Expo](https://expo.dev) SDK 58 (React Native 0.88), Expo Router, [U
    bun run start           # quét mã QR bằng Expo Go, hoặc bun run android
    ```
 
-`EXPO_PUBLIC_API_URL`: máy ảo Android dùng `http://10.0.2.2:8200`, điện thoại thật dùng `http://<IP LAN của máy>:8200`. Đây chỉ là địa chỉ, không phải bí mật: mọi giá trị `EXPO_PUBLIC_*` đều đọc được trong app. Không bao giờ đặt `INTERNAL_API_KEY` vào `.env` của app.
+`EXPO_PUBLIC_API_URL`: khi phát triển cứ để trống, app tự dùng địa chỉ máy đang chạy Metro với cổng 8200, nên đổi IP LAN không phải sửa gì. Chỉ điền khi build bản phát hành hoặc khi cổng chạy trên máy khác. Đây chỉ là địa chỉ, không phải bí mật: mọi giá trị `EXPO_PUBLIC_*` đều đọc được trong app. Không bao giờ đặt `INTERNAL_API_KEY` vào `.env` của app.
 
 `EXPO_PUBLIC_APP_URL` (không bắt buộc) là địa chỉ web, để mã QR điểm danh mở được bằng camera thường.
 

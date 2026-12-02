@@ -9,6 +9,7 @@ export const NOTIFICATION_TYPE_LABELS = {
   membership_requested: "Có người xin vào tổ chức của bạn",
   membership_approved: "Yêu cầu vào tổ chức được duyệt",
   membership_rejected: "Yêu cầu vào tổ chức không được duyệt",
+  member_joined: "Thành viên mới vào tổ chức",
   member_left: "Thành viên rời tổ chức",
   membership_removed: "Bị xóa khỏi tổ chức",
   hours_awarded: "Được ghi giờ tình nguyện",

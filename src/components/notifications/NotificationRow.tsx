@@ -7,7 +7,9 @@ import {
 import Icon, { type IconName } from "../common/Icon";
 
 function iconFor(type: string): IconName {
-  if (type === "membership_requested") return "user-plus";
+  if (type === "membership_requested" || type === "member_joined") {
+    return "user-plus";
+  }
   if (type === "member_left") return "user-minus";
   if (type === "membership_removed") return "user-x";
   if (type.startsWith("membership_")) return "users";

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import Button from "@/components/common/Button";
 import ConfirmDialog from "@/components/common/ConfirmDialog";
+import DialogCloseButton from "@/components/common/DialogCloseButton";
 import SelectMenu from "@/components/common/SelectMenu";
 import { fieldLabel, inputField, mutedText, panel } from "@/components/ui";
 import {
@@ -14,17 +15,24 @@ import { type BulkState, bulkModerate } from "@/lib/platformExtraApi";
 
 // The web BulkActions: one moderation action on the organizations picked in
 // the list. Each still gets its own audit row and notice; suspending asks for
-// the count typed.
+// the count typed. The screen hands it to `Page` `top`, so it stays in view while
+// the list scrolls (the web bar is sticky); it is two compact rows for that.
 export default function BulkPanel({
   permissions,
   selected,
+  allSelected,
   onSelectAll,
   onClear,
+  onExit,
 }: {
   permissions: string[];
   selected: string[];
+  // Every row of the page is picked: the page button then lets go of them, as on the web.
+  allSelected: boolean;
   onSelectAll: () => void;
   onClear: () => void;
+  // Leaves the picking mode, so the bar needs no scrolling up to the list header.
+  onExit: () => void;
 }) {
   const actions = BULK_ACTIONS.filter((item) =>
     permissions.includes(item.permission),
@@ -64,38 +72,48 @@ export default function BulkPanel({
   }
 
   return (
-    <View className={`${panel} gap-3 p-3`}>
-      <Text className={mutedText}>
-        Đã chọn {selected.length}
-        {selected.length > MAX_BULK ? ` (tối đa ${MAX_BULK} mỗi lần)` : ""}
-      </Text>
-      <View className="flex-row flex-wrap gap-2">
-        <Button variant="neutral" icon="check-square" onPress={onSelectAll}>
-          Chọn cả trang
+    <View className={`${panel} gap-2 p-3`}>
+      <View className="flex-row flex-wrap items-center gap-2">
+        <Text
+          className={`${mutedText} flex-1`}
+          accessibilityLiveRegion="polite"
+        >
+          Đã chọn {selected.length}
+          {selected.length > MAX_BULK ? ` (tối đa ${MAX_BULK} mỗi lần)` : ""}
+        </Text>
+        <Button
+          variant="neutral"
+          icon="check-square"
+          onPress={allSelected ? onClear : onSelectAll}
+        >
+          {allSelected ? "Bỏ chọn trang này" : "Chọn cả trang"}
         </Button>
-        <Button variant="neutral" icon="x" onPress={onClear}>
-          Bỏ chọn
+        <DialogCloseButton onPress={onExit} label="Thôi chọn nhiều" />
+      </View>
+      <View className="flex-row items-center gap-2">
+        <View className="min-w-0 flex-1">
+          <SelectMenu
+            label="Thao tác hàng loạt"
+            hideLabel
+            value={action}
+            onChange={setAction}
+            options={actions.map((item) => ({
+              value: item.value,
+              label: item.label,
+            }))}
+          />
+        </View>
+        <Button
+          icon="layers"
+          disabled={selected.length === 0 || selected.length > MAX_BULK}
+          onPress={() => {
+            setResult(undefined);
+            setOpen(true);
+          }}
+        >
+          Áp dụng
         </Button>
       </View>
-      <SelectMenu
-        label="Thao tác hàng loạt"
-        value={action}
-        onChange={setAction}
-        options={actions.map((item) => ({
-          value: item.value,
-          label: item.label,
-        }))}
-      />
-      <Button
-        icon="layers"
-        disabled={selected.length === 0 || selected.length > MAX_BULK}
-        onPress={() => {
-          setResult(undefined);
-          setOpen(true);
-        }}
-      >
-        Áp dụng
-      </Button>
       {result?.summary ? (
         <View className="gap-1" accessibilityLiveRegion="polite">
           <Text className="font-body-semibold text-sm text-green-700 dark:text-green-400">

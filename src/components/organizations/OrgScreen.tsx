@@ -9,6 +9,7 @@ import { subPageBackHref } from "@/lib/orgBack";
 import { invalidate } from "@/lib/refreshBus";
 import Button from "../common/Button";
 import EmptyState, { LoadError, Loading } from "../common/States";
+import OrgLive from "../realtime/OrgLive";
 import Page from "../shell/Page";
 import OrgHeader, { ShortOrgHeader } from "./OrgHeader";
 
@@ -64,6 +65,7 @@ export default function OrgScreen({
     const found = org.data.found;
     body = (
       <>
+        <OrgLive organization={found} />
         {short ? null : <OrgHeader organization={found} />}
         {children(found, slug)}
       </>

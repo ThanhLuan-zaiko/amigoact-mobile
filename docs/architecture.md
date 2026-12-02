@@ -40,7 +40,7 @@ Khuyến nghị: **B** để bắt đầu, vì app có thể dùng chính API ba
 - Không ghi nội dung yêu cầu, token hay mật khẩu vào log.
 - Phải dùng HTTPS ở môi trường thật.
 
-Khi viết code gọi API, dùng các hàm trong `src/lib/*Api.ts` và địa chỉ từ `EXPO_PUBLIC_API_URL`. Lỗi do cổng sinh ra (`not_found`, `rate_limited`, `payload_too_large`, `upstream_unavailable`, `upstream_timeout`, `too_many_sockets`, `origin_forbidden`) cũng có dạng `{"detail": "<mã>"}`, nên phải có trong bảng dịch lỗi của app. Cổng mới được kiểm thử với backend giả, chưa thử với backend thật.
+Khi viết code gọi API, dùng các hàm trong `src/lib/*Api.ts` và địa chỉ `API_URL` trong `src/lib/client.ts`. Địa chỉ này lấy từ `EXPO_PUBLIC_API_URL`; nếu biến để trống và đang ở chế độ dev, `gatewayUrl` dùng host mà máy đang kết nối tới Metro (`Constants.expoConfig.hostUri`) với cổng 8200. Lỗi do cổng sinh ra (`not_found`, `rate_limited`, `payload_too_large`, `upstream_unavailable`, `upstream_timeout`, `too_many_sockets`, `origin_forbidden`) cũng có dạng `{"detail": "<mã>"}`, nên phải có trong bảng dịch lỗi của app. Cổng mới được kiểm thử với backend giả, chưa thử với backend thật.
 
 ## Cấu trúc code
 

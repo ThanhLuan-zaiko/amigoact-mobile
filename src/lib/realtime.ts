@@ -7,6 +7,8 @@ export const ME = "me";
 export const orgTopic = (orgId: string) => `org:${orgId}`;
 export const managersTopic = (orgId: string) => `org-managers:${orgId}`;
 export const roomTopic = (roomId: string) => `room:${roomId}`;
+export const postTopic = (postId: string) => `post:${postId}`;
+export const activityTopic = (activityId: string) => `activity:${activityId}`;
 // Everyone with a platform permission. Topics carry an id, so the backend
 // uses the nil UUID for this shared one.
 export const PLATFORM_TOPIC = "platform:00000000-0000-0000-0000-000000000000";

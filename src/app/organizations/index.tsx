@@ -6,16 +6,21 @@ import Button, { IconButton } from "@/components/common/Button";
 import EmptyState, { Loading } from "@/components/common/States";
 import { OwnedOrganizationCard } from "@/components/organizations/OwnedOrganizations";
 import RequireUser from "@/components/RequireUser";
+import { useLiveRefresh } from "@/components/realtime/hooks";
 import Page, { PageTitle } from "@/components/shell/Page";
 import { mutedText, panel } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
+import { MY_ORGANIZATION_EVENTS } from "@/lib/liveEvents";
 import { getMyOrganizations } from "@/lib/organizationApi";
 import { MAX_OWNED_ORGANIZATIONS } from "@/lib/organizations";
+import { ME } from "@/lib/realtime";
+import { invalidate } from "@/lib/refreshBus";
 import { memberBars, ownedOrgGroups } from "@/lib/summaryCharts";
 
 // Only organizations the viewer owns. Finding other organizations is the
 // home screen's job (the "Tổ chức" tab).
 function OrganizationsContent() {
+  useLiveRefresh(ME, MY_ORGANIZATION_EVENTS, invalidate);
   const mine = useLoad(() => getMyOrganizations(), []);
   const owned = (mine.data ?? []).filter(({ role }) => role === "owner");
   return (

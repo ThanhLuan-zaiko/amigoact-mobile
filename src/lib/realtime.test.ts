@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import {
+  activityTopic,
   localTopic,
   ME,
   managersTopic,
   orgTopic,
   parseRealtimeFrame,
+  postTopic,
   realtimeSocketUrl,
   roomTopic,
   TopicCounts,
@@ -16,6 +18,8 @@ describe("topics", () => {
     expect(orgTopic("a")).toBe("org:a");
     expect(managersTopic("a")).toBe("org-managers:a");
     expect(roomTopic("a")).toBe("room:a");
+    expect(postTopic("a")).toBe("post:a");
+    expect(activityTopic("a")).toBe("activity:a");
   });
 
   test("the viewer's own topic is heard as ME", () => {
