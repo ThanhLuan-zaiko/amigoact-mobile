@@ -200,6 +200,18 @@ export function describeNotification(item: NotificationItem): NotificationView {
         detail: note,
         href: orgPath(data),
       };
+    case "platform_role_expiring": {
+      const role =
+        field(data, "role") === "platform_admin"
+          ? "quản trị viên"
+          : "kiểm duyệt viên";
+      const days = typeof data.days === "number" ? data.days : null;
+      return {
+        text: `Vai trò ${role} nền tảng của bạn sắp hết hạn`,
+        detail: `${days ? `Còn ${days} ngày. ` : ""}Liên hệ quản trị viên nền tảng nếu cần gia hạn.`,
+        href: "/platform",
+      };
+    }
     default:
       return { text: "Bạn có thông báo mới", detail: null, href: null };
   }

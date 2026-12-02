@@ -16,8 +16,8 @@ export function pageOffset(value: unknown): number {
   return (parsePage(value) - 1) * PAGE_SIZE;
 }
 
-export function lastPage(total: number): number {
-  return Math.max(1, Math.ceil(total / PAGE_SIZE));
+export function lastPage(total: number, size = PAGE_SIZE): number {
+  return Math.max(1, Math.ceil(total / size));
 }
 
 // The first page has no parameter, so it keeps the plain URL of the list.

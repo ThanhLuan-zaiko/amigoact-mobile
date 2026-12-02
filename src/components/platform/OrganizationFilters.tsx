@@ -9,6 +9,7 @@ import { inputField } from "@/components/ui";
 import { useLiveQuery } from "@/hooks/useLiveQuery";
 import { ORG_TYPE_LABELS } from "@/lib/organizations";
 import type { PlatformStats } from "@/lib/platformAdminApi";
+import { PAGE_SIZES } from "@/lib/platformInsights";
 import {
   LEGAL_LABELS,
   ORG_STATE_LABELS,
@@ -25,6 +26,7 @@ export type OrgFilters = {
   created_to?: string;
   sort?: string;
   dir?: string;
+  size?: string;
 };
 
 const QUICK = {
@@ -80,6 +82,7 @@ function apply(filters: OrgFilters) {
     created_to: filters.created_to || undefined,
     sort: filters.sort || undefined,
     dir: filters.dir || undefined,
+    size: filters.size || undefined,
     page: undefined,
   });
 }
@@ -215,6 +218,17 @@ export default function OrganizationFilters({
                 label,
               })),
             ]}
+          />
+          <SelectMenu
+            label="Số dòng mỗi trang"
+            value={filters.size ?? "20"}
+            onChange={(value) =>
+              apply({ ...filters, size: value === "20" ? undefined : value })
+            }
+            options={PAGE_SIZES.map((value) => ({
+              value: String(value),
+              label: `${value} dòng`,
+            }))}
           />
           <DateField
             label="Tạo từ ngày"

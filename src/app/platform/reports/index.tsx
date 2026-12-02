@@ -13,7 +13,11 @@ import { mutedText } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { PAGE_SIZE } from "@/lib/pagination";
 import { listPlatformReports } from "@/lib/platformExtraApi";
-import { formatCount, REPORT_STATUS_LABELS } from "@/lib/platformInsights";
+import {
+  formatCount,
+  REPORT_STATUS_LABELS,
+  REPORT_TARGET_LABELS,
+} from "@/lib/platformInsights";
 
 const STATES = ["open", "resolved", "dismissed", "all"] as const;
 type State = (typeof STATES)[number];
@@ -23,8 +27,13 @@ function Content({ permissions }: { permissions: string[] }) {
   const params = useLocalSearchParams<{
     state?: string;
     org_id?: string;
+    target_type?: string;
     page?: string;
   }>();
+  const targetType =
+    params.target_type && params.target_type in REPORT_TARGET_LABELS
+      ? params.target_type
+      : "";
   const state: State = (STATES as readonly string[]).includes(
     params.state ?? "",
   )
@@ -36,6 +45,7 @@ function Content({ permissions }: { permissions: string[] }) {
   const offset = (page - 1) * PAGE_SIZE;
   const query = new URLSearchParams({ state });
   if (orgId) query.set("org_id", orgId);
+  if (targetType) query.set("target_type", targetType);
   query.set("limit", String(PAGE_SIZE));
   query.set("offset", String(offset));
   const queryText = query.toString();
@@ -72,6 +82,25 @@ function Content({ permissions }: { permissions: string[] }) {
               value,
               label: value === "all" ? "Tất cả" : REPORT_STATUS_LABELS[value],
             }))}
+          />
+          <Segments
+            label="Loại nội dung bị báo cáo"
+            tone="violet"
+            compact
+            current={targetType}
+            onChange={(value: string) =>
+              router.setParams({
+                target_type: value || undefined,
+                page: undefined,
+              })
+            }
+            items={[
+              { value: "", label: "Mọi loại" },
+              ...Object.entries(REPORT_TARGET_LABELS).map(([value, label]) => ({
+                value,
+                label,
+              })),
+            ]}
           />
           {orgId ? (
             <Pressable

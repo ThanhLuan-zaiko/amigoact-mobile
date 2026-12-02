@@ -2,9 +2,11 @@ import type { ActionResult } from "./actionResult";
 import { changed, failed } from "./actionResult";
 import type { ApiResult } from "./api";
 import { auth } from "./client";
+import { failureState } from "./forms";
 import { pathPart, read, send } from "./http";
+import { type BulkOutcome, bulkSummary, MAX_BULK } from "./platformActions";
 import type { AuditLog } from "./platformAdminApi";
-import { translateCsvHeader } from "./platformInsights";
+import { type ReportTargetType, translateCsvHeader } from "./platformInsights";
 import { invalidate } from "./refreshBus";
 
 // The platform reads and writes beyond organization moderation: trends,
@@ -65,6 +67,7 @@ export type PlatformReport = {
   target_id: string;
   target_label: string | null;
   target_available: boolean;
+  context_id: string | null;
   org_id: string | null;
   organization_name: string | null;
   organization_slug: string | null;
@@ -177,7 +180,7 @@ export function dismissReport(reportId: string, note: string) {
 
 // Anyone signed in may report an organization or a post.
 export function fileReport(
-  targetType: "organization" | "post",
+  targetType: ReportTargetType,
   targetId: string,
   reason: string,
   details: string,
@@ -213,4 +216,46 @@ export async function exportCsv(
     { method: "GET", raw: true },
   );
   return result.ok ? translateCsvHeader(result.data) : null;
+}
+
+export type BulkState = {
+  error?: string;
+  summary?: string;
+  failures?: { message: string; count: number }[];
+};
+
+// The web bulkModerate Server Action: one moderation action on several
+// organizations, with the failures translated.
+export async function bulkModerate(
+  orgIds: string[],
+  action: string,
+  reason: string,
+): Promise<BulkState> {
+  const result = await send<{ results: BulkOutcome[] }>(
+    "/platform/organizations/bulk",
+    "POST",
+    {
+      action,
+      org_ids: orgIds.slice(0, MAX_BULK),
+      reason: reason.trim() || null,
+    },
+  );
+  if (!result.ok) {
+    const state = failureState(result.code, result.issues);
+    return {
+      error:
+        state.error ??
+        Object.values(state.fieldErrors ?? {})[0] ??
+        "Không thực hiện được. Hãy thử lại.",
+    };
+  }
+  invalidate();
+  const summary = bulkSummary(result.data.results);
+  return {
+    summary: summary.text,
+    failures: summary.failures.map(({ code, count }) => ({
+      message: failureState(code, []).error ?? code,
+      count,
+    })),
+  };
 }

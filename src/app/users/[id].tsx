@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { Text, View } from "react-native";
+import { useAuth } from "@/components/AuthProvider";
 import EmptyState, { LoadError, Loading } from "@/components/common/States";
 import {
   HiddenProfileNotice,
@@ -9,6 +10,7 @@ import {
   ProfileOrganizations,
   ProfileStatsRow,
 } from "@/components/profiles/ProfileParts";
+import ReportButton from "@/components/ReportButton";
 import Page from "@/components/shell/Page";
 import { mutedText, panel, sectionTitle } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
@@ -20,6 +22,7 @@ import { toPublicProfile } from "@/lib/profiles";
 // order, since a phone has one column.
 function ProfileContent({ id }: { id: string }) {
   const data = useLoad(() => getPublicProfile(id), [id]);
+  const { user } = useAuth();
 
   if (data.loading) {
     return <Loading />;
@@ -42,6 +45,12 @@ function ProfileContent({ id }: { id: string }) {
         <ProfileIdentity profile={profile} size="lg" />
         {profile.detailsVisible ? <ProfileStatsRow profile={profile} /> : null}
         {profile.detailsVisible ? <ProfileEmail profile={profile} /> : null}
+        {/* Signed-in people may report a public profile that is not their own. */}
+        {user && user.id !== id && profile.detailsVisible ? (
+          <View className="border-t border-slate-200 pt-2 dark:border-slate-800">
+            <ReportButton targetType="user" targetId={id} />
+          </View>
+        ) : null}
       </View>
       {profile.detailsVisible ? (
         <>

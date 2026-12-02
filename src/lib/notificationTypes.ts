@@ -23,6 +23,7 @@ export const NOTIFICATION_TYPE_LABELS = {
   organization_reinstated: "Tổ chức được khôi phục",
   organization_hidden: "Tổ chức bị ẩn",
   organization_unhidden: "Tổ chức được hiện lại",
+  platform_role_expiring: "Vai trò quản trị nền tảng sắp hết hạn",
 } as const;
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPE_LABELS;

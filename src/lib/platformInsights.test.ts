@@ -8,7 +8,7 @@ import {
   formatUptime,
   nextSort,
   pageSize,
-  roleCan,
+  reportTargetHref,
   sortParam,
   translateCsvHeader,
   trendChange,
@@ -114,10 +114,36 @@ describe("sorting and paging", () => {
   });
 });
 
-test("administrators hold every permission, moderators a fixed subset", () => {
-  expect(roleCan("platform_admin", "platform.system.read")).toBe(true);
-  expect(roleCan("platform_moderator", "platform.reports.manage")).toBe(true);
-  expect(roleCan("platform_moderator", "platform.users.suspend")).toBe(false);
-  expect(roleCan("platform_moderator", "platform.admins.manage")).toBe(false);
-  expect(roleCan("someone", "platform.organizations.read")).toBe(false);
+describe("report target links", () => {
+  const base = {
+    target_id: "t",
+    target_available: true,
+    context_id: "p",
+    organization_slug: "clb",
+  };
+
+  test("each kind opens its own page; a comment opens its post", () => {
+    expect(reportTargetHref({ ...base, target_type: "organization" })).toBe(
+      "/platform/organizations/t",
+    );
+    expect(reportTargetHref({ ...base, target_type: "user" })).toBe(
+      "/platform/users/t",
+    );
+    expect(reportTargetHref({ ...base, target_type: "post" })).toBe(
+      "/org/clb/posts/t",
+    );
+    expect(reportTargetHref({ ...base, target_type: "comment" })).toBe(
+      "/org/clb/posts/p",
+    );
+  });
+
+  test("a target that is gone has no link", () => {
+    expect(
+      reportTargetHref({
+        ...base,
+        target_type: "post",
+        target_available: false,
+      }),
+    ).toBeNull();
+  });
 });

@@ -84,7 +84,38 @@ export const REPORT_STATUS_TONES: Record<string, ChipTone> = {
 export const REPORT_TARGET_LABELS: Record<string, string> = {
   organization: "Tổ chức",
   post: "Bài viết",
+  comment: "Bình luận",
+  user: "Hồ sơ người dùng",
 };
+
+export type ReportTargetType = "organization" | "post" | "comment" | "user";
+
+// Where the platform team opens a reported target. A comment opens its post.
+export function reportTargetHref(report: {
+  target_type: string;
+  target_id: string;
+  target_available: boolean;
+  context_id?: string | null;
+  organization_slug: string | null;
+}): string | null {
+  if (!report.target_available) return null;
+  switch (report.target_type) {
+    case "organization":
+      return `/platform/organizations/${report.target_id}`;
+    case "user":
+      return `/platform/users/${report.target_id}`;
+    case "post":
+      return report.organization_slug
+        ? `/org/${report.organization_slug}/posts/${report.target_id}`
+        : null;
+    case "comment":
+      return report.organization_slug && report.context_id
+        ? `/org/${report.organization_slug}/posts/${report.context_id}`
+        : null;
+    default:
+      return null;
+  }
+}
 
 // Column names of the backend CSV exports, in Vietnamese.
 export const EXPORT_HEADER_LABELS: Record<string, string> = {
@@ -210,60 +241,3 @@ export function pageSize(raw: string | undefined): number {
     ? value
     : PAGE_SIZES[0];
 }
-
-// What each platform role may do, as the backend seeds it (schema.sql).
-export const PLATFORM_PERMISSIONS: readonly [string, string][] = [
-  ["platform.organizations.read", "Xem tổ chức và số liệu"],
-  ["platform.organizations.verify", "Xác minh pháp lý"],
-  ["platform.organizations.suspend", "Đình chỉ tổ chức"],
-  ["platform.organizations.hide", "Ẩn khỏi danh mục"],
-  ["platform.reports.read", "Xem báo cáo vi phạm"],
-  ["platform.reports.manage", "Xử lý báo cáo vi phạm"],
-  ["platform.users.read", "Xem tài khoản"],
-  ["platform.users.suspend", "Khóa tài khoản"],
-  ["platform.audit.read", "Xem nhật ký kiểm soát"],
-  ["platform.admins.read", "Xem quản trị viên"],
-  ["platform.admins.manage", "Cấp và thu hồi vai trò"],
-  ["platform.system.read", "Xem tình trạng hệ thống"],
-];
-
-const MODERATOR_CAN = new Set([
-  "platform.organizations.read",
-  "platform.organizations.verify",
-  "platform.organizations.suspend",
-  "platform.organizations.hide",
-  "platform.reports.read",
-  "platform.reports.manage",
-  "platform.users.read",
-  "platform.audit.read",
-]);
-
-export function roleCan(role: string, permission: string): boolean {
-  if (role === "platform_admin") return true;
-  return role === "platform_moderator" && MODERATOR_CAN.has(permission);
-}
-
-// Ready-made reasons for the moderation dialogs, shared by web and mobile.
-export const REJECT_REASONS = [
-  "Tên pháp lý không khớp giấy tờ.",
-  "Mã số thuế hoặc số giấy phép không tra cứu được.",
-  "Thiếu thông tin người đại diện.",
-] as const;
-
-export const SUSPEND_REASONS = [
-  "Vi phạm điều khoản sử dụng nền tảng.",
-  "Có dấu hiệu lừa đảo người tham gia.",
-  "Theo yêu cầu của cơ quan có thẩm quyền.",
-] as const;
-
-export const HIDE_REASONS = [
-  "Hồ sơ công khai chưa đầy đủ.",
-  "Đang xem xét báo cáo vi phạm.",
-  "Nội dung giới thiệu không phù hợp.",
-] as const;
-
-export const LOCK_REASONS = [
-  "Gửi spam hoặc quảng cáo.",
-  "Mạo danh người khác.",
-  "Có hành vi lừa đảo.",
-] as const;

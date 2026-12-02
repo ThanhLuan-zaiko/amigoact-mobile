@@ -5,15 +5,29 @@ import Icon from "@/components/common/Icon";
 import { fieldLabel, inputField, mutedText } from "@/components/ui";
 import { firstError } from "@/lib/actionResult";
 import { fileReport } from "@/lib/platformExtraApi";
-import { REPORT_REASON_LABELS, REPORT_REASONS } from "@/lib/platformInsights";
+import {
+  REPORT_REASON_LABELS,
+  REPORT_REASONS,
+  type ReportTargetType,
+} from "@/lib/platformInsights";
 
 // The web ReportButton: a signed-in person reports an organization or a post.
+const WHAT: Record<ReportTargetType, string> = {
+  organization: "tổ chức này",
+  post: "bài viết này",
+  comment: "bình luận này",
+  user: "hồ sơ này",
+};
+
 export default function ReportButton({
   targetType,
   targetId,
+  meta = false,
 }: {
-  targetType: "organization" | "post";
+  targetType: ReportTargetType;
   targetId: string;
+  // A small text button for a row of comment actions, like the web.
+  meta?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -21,7 +35,7 @@ export default function ReportButton({
   const [error, setError] = useState<string>();
   const [done, setDone] = useState<string>();
   const [pending, setPending] = useState(false);
-  const what = targetType === "organization" ? "tổ chức này" : "bài viết này";
+  const what = WHAT[targetType];
 
   async function submit() {
     if (done) {
@@ -56,9 +70,15 @@ export default function ReportButton({
         }}
         className="min-h-11 flex-row items-center gap-1.5 self-start"
       >
-        <Icon name="flag" size={14} tone="subtle" />
-        <Text className="text-sm text-slate-500 dark:text-slate-400">
-          Báo cáo vi phạm
+        {meta ? null : <Icon name="flag" size={14} tone="subtle" />}
+        <Text
+          className={
+            meta
+              ? "font-body-semibold text-xs text-slate-500 dark:text-slate-400"
+              : "text-sm text-slate-500 dark:text-slate-400"
+          }
+        >
+          {meta ? "Báo cáo" : "Báo cáo vi phạm"}
         </Text>
       </Pressable>
       <ConfirmDialog

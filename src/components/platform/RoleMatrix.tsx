@@ -1,7 +1,7 @@
 import { Text, View } from "react-native";
 import Icon from "@/components/common/Icon";
 import { panel, sectionTitle } from "@/components/ui";
-import { PLATFORM_PERMISSIONS, roleCan } from "@/lib/platformInsights";
+import { PLATFORM_PERMISSIONS, roleCan } from "@/lib/platformActions";
 import { PLATFORM_ROLE_LABELS } from "@/lib/platformView";
 
 const ROLES = ["platform_moderator", "platform_admin"];

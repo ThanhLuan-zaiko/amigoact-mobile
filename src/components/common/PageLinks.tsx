@@ -8,13 +8,16 @@ export default function PageLinks({
   offset,
   total,
   onPage,
+  size = PAGE_SIZE,
 }: {
   offset: number;
   total: number;
   onPage: (page: number) => void;
+  // Rows per page, when the list lets people choose it (the web size param).
+  size?: number;
 }) {
-  const page = Math.floor(offset / PAGE_SIZE) + 1;
-  const last = lastPage(total);
+  const page = Math.floor(offset / size) + 1;
+  const last = lastPage(total, size);
   if (page === 1 && last === 1) return null;
   return (
     <View

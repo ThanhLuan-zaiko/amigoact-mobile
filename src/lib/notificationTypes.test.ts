@@ -30,6 +30,7 @@ const BACKEND_TYPES = [
   "organization_reinstated",
   "organization_hidden",
   "organization_unhidden",
+  "platform_role_expiring",
 ];
 
 const DEFAULT_TEXT = "Bạn có thông báo mới";

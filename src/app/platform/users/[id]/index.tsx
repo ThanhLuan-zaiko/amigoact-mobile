@@ -11,6 +11,7 @@ import PlatformTabs from "@/components/shell/PlatformTabs";
 import { mutedText, panel, sectionTitle } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
 import { formatDateTime } from "@/lib/activities";
+import { LOCK_REASONS } from "@/lib/platformActions";
 import {
   getPlatformUser,
   suspendUser,
@@ -19,7 +20,6 @@ import {
 import {
   ACCOUNT_TYPE_LABELS,
   formatCount,
-  LOCK_REASONS,
   USER_STATUS_LABELS,
   USER_STATUS_TONES,
 } from "@/lib/platformInsights";

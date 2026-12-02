@@ -12,18 +12,10 @@ import {
   REPORT_STATUS_LABELS,
   REPORT_STATUS_TONES,
   REPORT_TARGET_LABELS,
+  reportTargetHref,
 } from "@/lib/platformInsights";
 import Chip from "./Chip";
 import ModerationAction from "./ModerationAction";
-
-function targetHref(report: PlatformReport): string | null {
-  if (!report.target_available) return null;
-  if (report.target_type === "organization")
-    return `/platform/organizations/${report.target_id}`;
-  return report.organization_slug
-    ? `/org/${report.organization_slug}/posts/${report.target_id}`
-    : null;
-}
 
 // The web ReportRow: what was reported, why, by whom, and what to do.
 export default function ReportItem({
@@ -33,7 +25,7 @@ export default function ReportItem({
   report: PlatformReport;
   canManage: boolean;
 }) {
-  const href = targetHref(report);
+  const href = reportTargetHref(report);
   return (
     <View className={`${panel} gap-2 p-4`}>
       <View className="flex-row flex-wrap gap-2">
@@ -66,7 +58,8 @@ export default function ReportItem({
           {report.target_label || "Nội dung không còn"}
         </Text>
       )}
-      {report.target_type === "post" && report.organization_name ? (
+      {(report.target_type === "post" || report.target_type === "comment") &&
+      report.organization_name ? (
         <Text className={mutedText}>Trong {report.organization_name}</Text>
       ) : null}
       {report.details ? (

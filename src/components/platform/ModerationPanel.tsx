@@ -3,6 +3,11 @@ import { Text, View } from "react-native";
 import Button from "@/components/common/Button";
 import { mutedText, panel, sectionTitle } from "@/components/ui";
 import {
+  HIDE_REASONS,
+  REJECT_REASONS,
+  SUSPEND_REASONS,
+} from "@/lib/platformActions";
+import {
   hideOrganization,
   type PlatformOrganization,
   suspendOrganization,
@@ -10,11 +15,6 @@ import {
   unsuspendOrganization,
   verifyOrganization,
 } from "@/lib/platformAdminApi";
-import {
-  HIDE_REASONS,
-  REJECT_REASONS,
-  SUSPEND_REASONS,
-} from "@/lib/platformInsights";
 import { moderationOptions } from "@/lib/platformView";
 import ModerationAction from "./ModerationAction";
 

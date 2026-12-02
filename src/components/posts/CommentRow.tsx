@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import ReportButton from "@/components/ReportButton";
 import { firstError } from "@/lib/actionResult";
 import { deleteComment, editComment, restoreComment } from "@/lib/commentApi";
 import type { CommentApi } from "@/lib/posts";
@@ -116,6 +117,10 @@ export default function CommentRow({
           ) : null}
           {comment.can_delete ? (
             <MetaButton label="Xóa" onPress={() => setConfirming(true)} />
+          ) : null}
+          {/* Signed-in readers report comments they cannot edit, like the web. */}
+          {signedIn && !comment.can_edit && !comment.deleted ? (
+            <ReportButton targetType="comment" targetId={comment.id} meta />
           ) : null}
           {comment.can_restore ? (
             <MetaButton
