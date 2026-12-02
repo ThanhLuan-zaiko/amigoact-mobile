@@ -3,6 +3,7 @@ import { Text, View } from "react-native";
 import { RegistrationBadge } from "@/components/activities/ActivityParts";
 import ActivityScreen from "@/components/activities/ActivityScreen";
 import ActionButton from "@/components/common/ActionButton";
+import CsvShareButton from "@/components/common/CsvShareButton";
 import PageLinks from "@/components/common/PageLinks";
 import Segments from "@/components/common/Segments";
 import EmptyState, { IconStat, Loading } from "@/components/common/States";
@@ -19,6 +20,7 @@ import { approveRegistration, rejectRegistration } from "@/lib/activityActions";
 import { getActivityRegistrations } from "@/lib/activityApi";
 import { param } from "@/lib/appPath";
 import { pageOffset } from "@/lib/organizations";
+import { exportRegistrationsCsv } from "@/lib/orgExportApi";
 
 const FILTERS = Object.keys(REGISTRATION_STATUS_LABELS) as RegistrationStatus[];
 const ACTIVE = ["pending", "approved", "waitlisted"];
@@ -55,6 +57,13 @@ function RegistrationList() {
         }
         label="Lọc theo trạng thái"
       />
+      {page.data ? (
+        <CsvShareButton
+          title="Người đăng ký"
+          label="Tải mọi người đăng ký, điểm danh, giờ và chứng nhận (CSV)"
+          load={() => exportRegistrationsCsv(id)}
+        />
+      ) : null}
       {page.loading ? (
         <Loading />
       ) : !page.data ? (

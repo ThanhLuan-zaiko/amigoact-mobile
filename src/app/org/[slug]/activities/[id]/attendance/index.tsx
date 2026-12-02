@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import ActivityScreen from "@/components/activities/ActivityScreen";
 import QrPresentButton from "@/components/attendance/QrPresentButton";
@@ -14,7 +14,11 @@ import { useLoad } from "@/hooks/useLoad";
 import type { ActionResult } from "@/lib/actionResult";
 import { formatDateTimeZoned, type Shift } from "@/lib/activities";
 import { activityHref } from "@/lib/activityRoutes";
-import { type AttendanceSession, SESSION_MINUTES } from "@/lib/attendance";
+import {
+  type AttendanceSession,
+  qrRefreshDelay,
+  SESSION_MINUTES,
+} from "@/lib/attendance";
 import { closeSession, getSessions, openSession } from "@/lib/attendanceApi";
 import { sessionQrUrl } from "@/lib/checkInLink";
 
@@ -148,6 +152,17 @@ function SessionCard({
 
 function Sessions({ slug, id }: { slug: string; id: string }) {
   const sessions = useLoad(() => getSessions(id), [id]);
+  const { data, reload } = sessions;
+  // QR tokens rotate every 30 seconds: load again when the first one changes,
+  // as the web page refreshes (QrRefresh). The open presentation dialog follows.
+  useEffect(() => {
+    const delay = data ? qrRefreshDelay(data, Date.now()) : null;
+    if (delay === null) return;
+    const timer = setTimeout(() => {
+      reload();
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [data, reload]);
   if (sessions.loading) return <Loading />;
   if (!sessions.data)
     return <Text className={mutedText}>Chỉ ban quản trị mới xem được.</Text>;

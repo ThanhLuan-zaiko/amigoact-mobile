@@ -1,21 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { describeDevice, failureState, safeNextPath } from "./forms";
-
-describe("safeNextPath", () => {
-  test("keeps a same-site path", () => {
-    expect(safeNextPath("/account/security")).toBe("/account/security");
-  });
-
-  test.each([
-    "https://evil.example",
-    "//evil.example",
-    "/\\evil.example",
-    "",
-    null,
-  ])("falls back to the home page for %p", (value) => {
-    expect(safeNextPath(value)).toBe("/");
-  });
-});
+import { describeDevice, failureState } from "./forms";
 
 describe("failureState", () => {
   test("shows a general code above the form", () => {

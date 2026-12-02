@@ -21,7 +21,7 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | Thanh bên (SideNav) | cột trái từ `md`; dưới `md` thanh dưới chỉ có 4 tab + nút QR nên ba mục còn lại (Giờ, Chứng nhận, Tổ chức của tôi) nằm trong menu avatar trên header | app đưa toàn bộ SideNav vào menu tài khoản (nút hình người trên header), kể cả các mục đã có ở thanh dưới. Danh sách tổ chức đã tham gia không nằm trong thanh bên/menu nữa mà có trang riêng `/organizations/joined` trên cả hai nền tảng |
 | Điều hướng quản trị nền tảng | rail riêng trong cột trái từ `md` (vai trò của người xem, số việc chờ cạnh "Tổ chức" và "Báo cáo vi phạm"); thanh phân đoạn dưới tiêu đề ở chiều rộng điện thoại | `PlatformTabs` ở đầu mỗi màn hình `/platform`, vì app không có cột trái; các mục lọc theo quyền từ `/platform/access` như web, số việc chờ nằm trong ngoặc sau tên mục. `PlatformTabs` cũng nghe topic `platform:` và gọi `invalidate()`, thay cho `LiveRefresh` trong layout web |
 | Tìm nhanh quản trị | nút "Tìm nhanh" ở đầu trang và phím Ctrl K mở hộp thoại | ô `QuickSearch` trên màn hình tổng quan, vì điện thoại không có phím tắt; cùng API `/platform/search`, kết quả hiện từ ký tự đầu tiên |
-| Xuất CSV | Route Handler trả file tải về | `exportCsv` lấy CSV qua gateway, đổi tiêu đề cột bằng `translateCsvHeader` rồi mở share sheet của hệ điều hành (`Share.share`), vì app không có thư mục tải về như trình duyệt |
+| Xuất CSV | Route Handler trả file tải về | `exportCsv` (nền tảng) và `exportRegistrationsCsv`, `exportOrgHoursCsv` (`src/lib/orgExportApi.ts`, tổ chức) lấy CSV qua gateway, đổi tiêu đề cột bằng `translateCsvHeader` rồi mở share sheet của hệ điều hành (`Share.share`, nút `CsvShareButton`), vì app không có thư mục tải về như trình duyệt |
 | Sắp xếp danh sách quản trị | bấm tiêu đề cột của bảng | menu "Sắp xếp" với các lựa chọn cột và chiều, vì điện thoại hiện danh sách dạng thẻ chứ không phải bảng; số dòng mỗi trang (20/50/100) chọn trong "Bộ lọc chi tiết" như web |
 | Thao tác hàng loạt trên tổ chức | ô chọn ở mỗi dòng của bảng, thanh thao tác phía trên | nút "Chọn nhiều tổ chức" bật chế độ chọn: chạm một thẻ để chọn thay vì mở nó, `BulkPanel` có cùng thao tác, lý do mẫu và bước gõ lại số tổ chức khi đình chỉ như web, vì thẻ trên điện thoại không có chỗ cho ô chọn riêng |
 | Màu theo miền chức năng | teal cho trang chủ/hoạt động, indigo cho tổ chức, green cho giờ, amber cho chứng nhận, sky cho tin nhắn, violet cho quản trị, rose cho tương tác ấm; avatar chữ cái màu pastel theo tên (`avatarToneFor`); nền trang slate-50, thẻ trắng | cùng một hệ màu (`src/lib/domainPalette.ts` giống web), màu icon đọc từ `src/lib/theme.ts` vì React Native không dùng class cho thuộc tính màu của icon |
@@ -83,8 +83,8 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | `/activities` | `src/app/activities/index.tsx` | xong, tiêu đề "Hoạt động của tôi" như web |
 | `/org/[slug]/activities/[id]` | `src/app/org/[slug]/activities/[id]/index.tsx` | xong, nằm trong `OrgScreen`; hàng tổ chức gọn ở trên như web |
 | `/org/[slug]/activities/[id]/edit` | `src/app/org/[slug]/activities/[id]/edit.tsx` | xong, gồm ca |
-| `/org/[slug]/activities/[id]/registrations` | `src/app/org/[slug]/activities/[id]/registrations.tsx` | xong |
-| `/org/[slug]/activities/[id]/attendance` | `src/app/org/[slug]/activities/[id]/attendance/index.tsx` | xong, chạm vào mã QR để trình chiếu toàn màn hình như web |
+| `/org/[slug]/activities/[id]/registrations` | `src/app/org/[slug]/activities/[id]/registrations.tsx` | xong: kèm nút CSV (mọi đăng ký, điểm danh, giờ, chứng nhận) |
+| `/org/[slug]/activities/[id]/attendance` | `src/app/org/[slug]/activities/[id]/attendance/index.tsx` | xong, chạm vào mã QR để trình chiếu toàn màn hình như web; tải lại phiên khi mã QR xoay vòng (`qrRefreshDelay`, như `QrRefresh` của web) |
 | `/org/[slug]/activities/[id]/attendance/[sessionId]` | `src/app/org/[slug]/activities/[id]/attendance/[sessionId].tsx` | xong |
 | `/org/[slug]/activities/[id]/hours` | `src/app/org/[slug]/activities/[id]/hours.tsx` | xong |
 | `/org/[slug]/activities/[id]/appeals` | `src/app/org/[slug]/activities/[id]/appeals.tsx` | xong |
@@ -116,7 +116,7 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | `/org/[slug]/members` | `src/app/org/[slug]/members.tsx` | xong |
 | `/org/[slug]/roles` | `src/app/org/[slug]/roles.tsx` | xong |
 | `/org/[slug]/settings` | `src/app/org/[slug]/settings.tsx` | xong, gồm bộ sưu tập, quy tắc giờ, thùng rác |
-| `/org/[slug]/hours` | `src/app/org/[slug]/hours.tsx` | xong |
+| `/org/[slug]/hours` | `src/app/org/[slug]/hours.tsx` | xong: kèm nút CSV giờ từng tình nguyện viên, cùng khoảng ngày với biểu đồ |
 | `/org/[slug]/certificates` | `src/app/org/[slug]/certificates/index.tsx` | xong |
 | `/org/[slug]/certificates/new` | `src/app/org/[slug]/certificates/new.tsx` | xong |
 | `/org/[slug]/certificates/[templateId]` | `src/app/org/[slug]/certificates/[templateId].tsx` | xong |
@@ -144,6 +144,6 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | `/platform/system` | `src/app/platform/system/index.tsx` | xong: database, realtime, SMTP, ứng dụng, xếp một cột |
 | Nút "Báo cáo vi phạm" (trang tổ chức, bài viết, bình luận, hồ sơ) | `src/components/ReportButton.tsx` | xong: cùng điều kiện hiện nút và cùng lý do với web; ở bình luận là chữ "Báo cáo" trong hàng nút; hộp thoại là `ConfirmDialog` màu chính |
 
-`src/lib/platformView.ts` được port từ web cùng test; chỉ khác phần lớp màu chip, vì React Native tách khung (`CHIP_BOX`) và chữ (`CHIP_TEXT`). `src/lib/platformInsights.ts` (xu hướng, nhãn tài khoản và báo cáo, link đối tượng bị báo cáo, CSV, thời hạn quyền, sắp xếp, số dòng mỗi trang) và `src/lib/platformActions.ts` (thao tác hàng loạt và tóm tắt kết quả, lý do mẫu, bảng quyền theo vai trò) được chép nguyên từ web cùng test.
+`src/lib/platformView.ts` được port từ web cùng test; chỉ khác phần lớp màu chip, vì React Native tách khung (`CHIP_BOX`) và chữ (`CHIP_TEXT`). `src/lib/platformInsights.ts` (xu hướng, nhãn tài khoản và báo cáo, link đối tượng bị báo cáo, CSV, thời hạn quyền, sắp xếp, số dòng mỗi trang) và `src/lib/platformActions.ts` (thao tác hàng loạt và tóm tắt kết quả, lý do mẫu, bảng quyền theo vai trò) được chép nguyên từ web cùng test. `src/lib/orgExport.ts` (đường dẫn, khoảng ngày và nhãn cột của CSV tổ chức) cũng được chép nguyên từ web cùng test. `src/lib/nextPath.ts` (`safeNextPath`, chặn chuyển hướng ra trang khác sau đăng nhập) và `src/lib/attendance.ts` (kể cả `qrRefreshDelay` cho mã QR xoay vòng) cũng vậy.
 
 Trang lỗi của web (`not-found.tsx`) có bản `src/app/+not-found.tsx`; trang không tìm thấy tổ chức và hoạt động nằm trong `OrgScreen` và `ActivityScreen`.

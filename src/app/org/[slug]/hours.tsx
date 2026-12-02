@@ -1,5 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { Text } from "react-native";
+import CsvShareButton from "@/components/common/CsvShareButton";
 import { LoadError, Loading } from "@/components/common/States";
 import {
   BreakdownSection,
@@ -15,6 +16,7 @@ import { param } from "@/lib/appPath";
 import { getOrgHourStats } from "@/lib/attendanceApi";
 import { activityRows, readBucket, readRange } from "@/lib/hoursStats";
 import type { OrganizationDetail } from "@/lib/organizations";
+import { exportOrgHoursCsv } from "@/lib/orgExportApi";
 import { hasPermission } from "@/lib/roles";
 
 function OrgHoursContent({
@@ -43,6 +45,17 @@ function OrgHoursContent({
   return (
     <>
       <StatsFilters range={range} bucket={bucket} />
+      <CsvShareButton
+        title="Giờ tình nguyện"
+        label="Tải giờ của từng tình nguyện viên (CSV)"
+        load={() =>
+          exportOrgHoursCsv(
+            organization.slug,
+            stats.data?.start,
+            stats.data?.end,
+          )
+        }
+      />
       <OrgHoursSummary stats={stats.data} />
       <TrendSection series={stats.data.series} bucket={stats.data.bucket} />
       <BreakdownSection

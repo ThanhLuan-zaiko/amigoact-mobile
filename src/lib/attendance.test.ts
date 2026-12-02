@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { checkInUrl, hoursText } from "./attendance";
+import { checkInUrl, hoursText, qrRefreshDelay } from "./attendance";
 import { failureState } from "./forms";
 import { FIELD_MESSAGES, validateField } from "./validation";
 
@@ -100,4 +100,42 @@ describe("attendance field checks", () => {
       FIELD_MESSAGES.multiplier,
     );
   });
+});
+
+describe("qrRefreshDelay", () => {
+  const now = Date.parse("2026-12-02T08:00:10Z");
+
+  test("waits until the first open token rotates", () => {
+    expect(
+      qrRefreshDelay(
+        [
+          { is_open: true, qr_rotates_at: "2026-12-02T08:00:30Z" },
+          { is_open: true, qr_rotates_at: "2026-12-02T08:00:20Z" },
+          { is_open: false, qr_rotates_at: "2026-12-02T08:00:12Z" },
+        ],
+        now,
+      ),
+    ).toBe(10_500);
+  });
+
+  test("stays between one second and one minute", () => {
+    const late = [{ is_open: true, qr_rotates_at: "2026-12-02T08:00:00Z" }];
+    const far = [{ is_open: true, qr_rotates_at: "2026-12-02T09:00:00Z" }];
+    expect(qrRefreshDelay(late, now)).toBe(1_000);
+    expect(qrRefreshDelay(far, now)).toBe(60_000);
+  });
+
+  test("is null without an open QR", () => {
+    expect(qrRefreshDelay([], now)).toBeNull();
+    expect(
+      qrRefreshDelay([{ is_open: true, qr_rotates_at: null }], now),
+    ).toBeNull();
+    expect(
+      qrRefreshDelay([{ is_open: true, qr_rotates_at: "soon" }], now),
+    ).toBeNull();
+  });
+});
+
+test("an old QR photo has its own message", () => {
+  expect(failureState("checkin_qr_expired").error).toContain("quét lại");
 });

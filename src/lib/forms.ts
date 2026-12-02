@@ -112,6 +112,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   record_not_found: "Không tìm thấy lượt điểm danh này.",
   checkin_code_invalid: "Mã điểm danh không đúng.",
   checkin_session_closed: "Phiên điểm danh này đã đóng.",
+  checkin_qr_expired:
+    "Mã QR này đã đổi. Hãy quét lại mã đang hiện trên màn hình.",
   not_registered_for_session:
     "Bạn chưa có đăng ký được duyệt cho phiên điểm danh này.",
   already_checked_in: "Đã điểm danh rồi.",
@@ -288,19 +290,6 @@ export function failureState(
     fieldErrors[field] = message;
   }
   return issues.length > 0 ? { fieldErrors } : { error: errorMessage(code) };
-}
-
-// Only same-site paths are accepted, so a crafted link cannot redirect elsewhere after login.
-export function safeNextPath(value: unknown, fallback = "/"): string {
-  if (
-    typeof value !== "string" ||
-    !value.startsWith("/") ||
-    value.startsWith("//") ||
-    value.includes("\\")
-  ) {
-    return fallback;
-  }
-  return value;
 }
 
 export function describeDevice(userAgent: string | null): string {

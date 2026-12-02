@@ -9,7 +9,9 @@ export type AttendanceSession = {
   opens_at: string | null;
   closes_at: string | null;
   manual_code: string | null;
+  // Rotates every 30 seconds; fetch the sessions again at qr_rotates_at.
   qr_token: string | null;
+  qr_rotates_at: string | null;
   checked_in_count: number;
   pending_count: number;
 };
@@ -93,4 +95,26 @@ export function checkInUrl(
 ): string {
   const origin = (configuredOrigin || requestOrigin).replace(/\/+$/, "");
   return `${origin}/checkin?token=${encodeURIComponent(token)}`;
+}
+
+const MIN_QR_REFRESH_MS = 1_000;
+const MAX_QR_REFRESH_MS = 60_000;
+// Fetch a moment after the change, so the server is surely on the new token.
+const QR_REFRESH_LAG_MS = 500;
+
+// How long a screen showing session QRs waits before fetching new tokens: until
+// the first open session's token rotates. Null when no QR is on screen.
+export function qrRefreshDelay(
+  sessions: readonly Pick<AttendanceSession, "is_open" | "qr_rotates_at">[],
+  now: number,
+): number | null {
+  const moments = sessions
+    .filter((session) => session.is_open && session.qr_rotates_at)
+    .map((session) => Date.parse(session.qr_rotates_at ?? ""))
+    .filter((moment) => Number.isFinite(moment));
+  if (moments.length === 0) {
+    return null;
+  }
+  const wait = Math.min(...moments) - now + QR_REFRESH_LAG_MS;
+  return Math.min(Math.max(wait, MIN_QR_REFRESH_MS), MAX_QR_REFRESH_MS);
 }
