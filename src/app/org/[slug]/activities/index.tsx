@@ -61,44 +61,45 @@ function OrganizationActivities({
 
   return (
     <View className="gap-4">
-      <View className="flex-row flex-wrap items-center gap-2">
-        <View className="min-w-0 flex-1">
-          <Segments
-            items={FILTERS}
-            current={filter}
-            label="Lọc hoạt động"
-            compact
-            onChange={(value) =>
-              router.setParams({
-                filter: value === "all" ? undefined : value,
-                page: undefined,
-              })
-            }
-          />
-        </View>
+      <View className="gap-2">
+        <Segments
+          items={FILTERS}
+          current={filter}
+          label="Lọc hoạt động"
+          compact
+          onChange={(value) =>
+            router.setParams({
+              filter: value === "all" ? undefined : value,
+              page: undefined,
+            })
+          }
+        />
         {canManage ? (
-          <>
+          <View className="flex-row items-center gap-2">
             <IconButton
               icon="file-text"
               label="Hoạt động nháp"
+              caption="Nháp"
               onPress={() => router.push(`${base}/drafts` as never)}
             />
             {hasPermission(viewer, "activities.delete") ? (
               <IconButton
                 icon="trash-2"
                 label="Thùng rác hoạt động"
+                caption="Thùng rác"
                 onPress={() => router.push(`${base}/trash` as never)}
               />
             ) : null}
             {hasPermission(viewer, "activities.create") ? (
               <Button
                 icon="plus"
+                className="ml-auto"
                 onPress={() => router.push(`${base}/new` as never)}
               >
                 Tạo hoạt động
               </Button>
             ) : null}
-          </>
+          </View>
         ) : null}
       </View>
       {tag ? (

@@ -1,4 +1,5 @@
 import { router } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
 import { Pressable, Text, View } from "react-native";
 import { RegistrationBadge } from "@/components/activities/ActivityParts";
 import { BarListChart } from "@/components/charts/BarCharts";
@@ -25,7 +26,12 @@ import { getMyRegistrations } from "@/lib/activityApi";
 import { activityHref } from "@/lib/activityRoutes";
 import { APPEAL_STATUS_LABELS } from "@/lib/attendance";
 import { createAppeal } from "@/lib/attendanceApi";
-import { MY_REGISTRATION_EVENTS } from "@/lib/liveEvents";
+import { certificateHref, certificatePdfHref } from "@/lib/certificates";
+import { gatewayUrl } from "@/lib/http";
+import {
+  MY_CERTIFICATE_EVENTS,
+  MY_REGISTRATION_EVENTS,
+} from "@/lib/liveEvents";
 import { ME } from "@/lib/realtime";
 import { invalidate } from "@/lib/refreshBus";
 import {
@@ -49,6 +55,35 @@ function Badge({
       )}
       <Text className={tagChipText}>{children}</Text>
     </View>
+  );
+}
+
+// A registration changed, or a certificate was issued or revoked.
+const MY_ACTIVITY_EVENTS = [
+  ...MY_REGISTRATION_EVENTS,
+  ...MY_CERTIFICATE_EVENTS,
+] as const;
+
+// The certificate of an activity, as on the web: open it, or open its PDF in
+// the phone viewer, which also prints and shares it.
+function CertificateButtons({ serial }: { serial: string }) {
+  return (
+    <>
+      <IconButton
+        icon="award"
+        label="Xem chứng nhận"
+        caption="Chứng nhận"
+        onPress={() => router.push(certificateHref(serial) as never)}
+      />
+      <IconButton
+        icon="download"
+        label="Tải PDF chứng nhận"
+        caption="Tải PDF"
+        onPress={() =>
+          WebBrowser.openBrowserAsync(gatewayUrl(certificatePdfHref(serial)))
+        }
+      />
+    </>
   );
 }
 
@@ -108,10 +143,14 @@ function RegistrationRow({
           {APPEAL_STATUS_LABELS[registration.appeal_status]}
         </Badge>
       ) : null}
+      {registration.certificate_serial ? (
+        <CertificateButtons serial={registration.certificate_serial} />
+      ) : null}
       {registration.can_appeal ? (
         <InlineReasonForm
           openIcon="flag"
           openLabel="Khiếu nại điểm danh"
+          openCaption="Khiếu nại"
           fieldLabel="Lý do khiếu nại"
           submitIcon="send"
           submitLabel="Gửi"
@@ -123,6 +162,7 @@ function RegistrationRow({
           action={() => cancelRegistration(registration.id)}
           icon="x"
           label="Hủy đăng ký"
+          caption="Hủy đăng ký"
           confirmLabel="Hủy đăng ký?"
         />
       ) : null}
@@ -131,7 +171,7 @@ function RegistrationRow({
 }
 
 function MyActivities() {
-  useLiveRefresh(ME, MY_REGISTRATION_EVENTS, invalidate);
+  useLiveRefresh(ME, MY_ACTIVITY_EVENTS, invalidate);
   const registrations = useLoad(() => getMyRegistrations(), []);
   const list = registrations.data ?? [];
   return (
@@ -147,6 +187,7 @@ function MyActivities() {
             <IconButton
               icon="clock"
               label="Giờ tình nguyện"
+              caption="Giờ"
               onPress={() => router.push("/hours")}
             />
             <Button extra="qrcode" onPress={() => router.push("/checkin")}>

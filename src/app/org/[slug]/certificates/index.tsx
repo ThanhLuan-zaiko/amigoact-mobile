@@ -84,6 +84,7 @@ function TemplatesContent({
                 <IconButton
                   icon="edit-2"
                   label="Sửa mẫu"
+                  caption="Sửa"
                   onPress={() => router.push(`${base}/${template.id}` as never)}
                 />
                 <ActionButton
@@ -92,6 +93,7 @@ function TemplatesContent({
                   }
                   icon={template.is_active ? "eye-off" : "eye"}
                   label={template.is_active ? "Tắt mẫu" : "Bật lại mẫu"}
+                  caption={template.is_active ? "Tắt" : "Bật lại"}
                 />
               </View>
             </View>

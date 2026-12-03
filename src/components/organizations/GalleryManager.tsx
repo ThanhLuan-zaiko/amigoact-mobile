@@ -128,6 +128,7 @@ export function GalleryManager({
                     <ActionButton
                       action={() => chooseOrgPictures(slug, { logo: item.id })}
                       icon="award"
+                      caption="Logo"
                       label={
                         logoId === item.id ? "Đang là logo" : "Đặt làm logo"
                       }
@@ -135,6 +136,7 @@ export function GalleryManager({
                     <ActionButton
                       action={() => chooseOrgPictures(slug, { cover: item.id })}
                       icon="image"
+                      caption="Ảnh bìa"
                       label={
                         coverId === item.id
                           ? "Đang là ảnh bìa"
@@ -151,6 +153,7 @@ export function GalleryManager({
                 <IconButton
                   icon="trash-2"
                   label="Xóa khỏi bộ sưu tập"
+                  caption="Xóa"
                   onPress={() => setRemoving(item)}
                 />
               </View>

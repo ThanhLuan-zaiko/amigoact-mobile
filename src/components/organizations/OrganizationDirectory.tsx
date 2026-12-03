@@ -3,24 +3,20 @@ import { useLoad } from "@/hooks/useLoad";
 import { listOtherOrganizations } from "@/lib/organizationApi";
 import { pageOffset } from "@/lib/organizations";
 import PageLinks from "../common/PageLinks";
-import SearchField from "../common/SearchField";
 import { LoadError, Loading } from "../common/States";
 import { mutedText } from "../ui";
 import OrganizationCard from "./OrganizationCard";
 
 // The home screen's "Tổ chức" tab: every organization the viewer does not own.
-// The viewer's own organizations live on /organizations.
+// The viewer's own organizations live on /organizations. The header search
+// finds organizations and leads here with ?q=.
 export default function OrganizationDirectory({
   search,
   page: pageParam,
-  focusSearch,
-  onSearch,
   onPage,
 }: {
   search: string;
   page: string | undefined;
-  focusSearch: boolean;
-  onSearch: (query: string) => void;
   onPage: (page: number) => void;
 }) {
   const offset = pageOffset(pageParam);
@@ -31,12 +27,6 @@ export default function OrganizationDirectory({
   const others = page.data?.items ?? [];
   return (
     <View className="min-w-0 gap-3">
-      <SearchField
-        label="Tìm tổ chức"
-        value={search}
-        onSearch={onSearch}
-        autoFocus={focusSearch}
-      />
       {page.loading ? (
         <Loading />
       ) : page.data === null ? (

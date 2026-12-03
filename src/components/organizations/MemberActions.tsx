@@ -45,6 +45,7 @@ export default function MemberActions({
           action={(reason) => removeMember(slug, member.user_id, reason)}
           icon="user-x"
           label="Xóa khỏi tổ chức"
+          caption="Xóa"
           title={`Xóa ${member.full_name} khỏi tổ chức?`}
           confirmLabel="Xóa khỏi tổ chức"
           presets={MEMBER_REMOVE_REASONS}

@@ -120,6 +120,7 @@ function MyCertificatesContent() {
                 <IconButton
                   icon="external-link"
                   label="Xem và in"
+                  caption="Xem, in"
                   onPress={() =>
                     router.push(
                       `/certificates/verify/${encodeURIComponent(certificate.serial_no)}` as never,

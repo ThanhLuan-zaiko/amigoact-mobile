@@ -12,6 +12,7 @@ import { mutedText, panel, sectionTitle } from "@/components/ui";
 import { useLoad } from "@/hooks/useLoad";
 import type { User } from "@/lib/account";
 import { param } from "@/lib/appPath";
+import { canReadMemberProfiles, memberProfilePath } from "@/lib/memberProfile";
 import { getMembers, getRoles } from "@/lib/organizationApi";
 import {
   formatDate,
@@ -44,6 +45,7 @@ function MemberList({
   useLiveRefresh(orgTopic(organization.id), MEMBER_EVENTS, () => data.reload());
   if (!data.data) return <Loading />;
   const { page, roles } = data.data;
+  const profiles = canReadMemberProfiles(organization.viewer);
   if (!page) {
     return (
       <Text className={mutedText}>
@@ -62,6 +64,17 @@ function MemberList({
             key={member.user_id}
             name={member.full_name}
             first={index === 0}
+            onOpen={
+              profiles
+                ? () =>
+                    router.push(
+                      memberProfilePath(
+                        `/org/${slug}`,
+                        member.user_id,
+                      ) as never,
+                    )
+                : undefined
+            }
             details={
               <>
                 <IconStat icon="calendar" label="Ngày tham gia">

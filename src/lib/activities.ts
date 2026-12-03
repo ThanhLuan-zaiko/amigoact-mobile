@@ -98,6 +98,8 @@ export type MyRegistration = {
   location: string | null;
   organization_name: string;
   organization_slug: string;
+  // The viewer's valid certificate for this activity, or null.
+  certificate_serial: string | null;
 };
 
 export type ActivityRegistration = {

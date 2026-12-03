@@ -117,15 +117,6 @@ export default function HomeScreen() {
           // matches the city too, so that value becomes the search.
           search={(param(params.q) || param(params.city)).trim()}
           page={param(params.page) || undefined}
-          focusSearch={param(params.focus) === "search"}
-          onSearch={(q) =>
-            router.setParams({
-              q: q || undefined,
-              city: undefined,
-              page: undefined,
-              focus: undefined,
-            })
-          }
           onPage={setPage}
           onClose={() => setTab("all")}
         />
@@ -133,14 +124,6 @@ export default function HomeScreen() {
         <OrganizationDirectory
           search={param(params.q)}
           page={param(params.page) || undefined}
-          focusSearch={param(params.focus) === "search"}
-          onSearch={(q) =>
-            router.setParams({
-              q: q || undefined,
-              page: undefined,
-              focus: undefined,
-            })
-          }
           onPage={setPage}
         />
       ) : (

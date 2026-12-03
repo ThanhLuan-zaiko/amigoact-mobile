@@ -170,6 +170,7 @@ export default function CertificatePanel({
             <IconButton
               icon="external-link"
               label="Xem trang xác minh"
+              caption="Xác minh"
               onPress={() =>
                 router.push(
                   `/certificates/verify/${encodeURIComponent(item.serial_no)}` as never,
@@ -180,6 +181,7 @@ export default function CertificatePanel({
               <InlineReasonForm
                 openIcon="slash"
                 openLabel="Thu hồi chứng nhận"
+                openCaption="Thu hồi"
                 fieldLabel="Lý do thu hồi"
                 hint="Từ 5 ký tự. Người nhận không thấy lý do trên trang xác minh."
                 rows={2}
@@ -195,6 +197,7 @@ export default function CertificatePanel({
                 action={() => reinstateCertificate(item.id)}
                 icon="rotate-ccw"
                 label="Hoàn tác thu hồi"
+                caption="Hoàn tác"
                 confirmLabel="Cho chứng nhận có hiệu lực lại?"
               />
             )}

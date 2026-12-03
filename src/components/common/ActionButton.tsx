@@ -24,12 +24,15 @@ export default function ActionButton({
   action,
   icon,
   label,
+  caption,
   confirmLabel,
   extra,
 }: {
   action: () => Promise<ActionResult>;
   icon: IconName;
   label: string;
+  // A short word under the icon (see IconButton).
+  caption?: string;
   confirmLabel?: string;
   // Drawn instead of the Feather icon, such as the pin icons.
   extra?: ExtraIconName;
@@ -78,6 +81,7 @@ export default function ActionButton({
           <IconButton
             icon={icon}
             label={label}
+            caption={caption}
             disabled={pending}
             extra={extra}
             onPress={confirmLabel ? () => setConfirming(true) : run}
@@ -101,6 +105,7 @@ export default function ActionButton({
 export function ConfirmAction({
   action,
   label,
+  caption,
   icon,
   title,
   children,
@@ -110,6 +115,7 @@ export function ConfirmAction({
 }: {
   action: () => Promise<ActionResult>;
   label: string;
+  caption?: string;
   icon: IconName;
   title: string;
   children: ReactNode;
@@ -151,7 +157,12 @@ export function ConfirmAction({
 
   return (
     <>
-      <IconButton icon={icon} label={label} onPress={() => setOpen(true)} />
+      <IconButton
+        icon={icon}
+        label={label}
+        caption={caption}
+        onPress={() => setOpen(true)}
+      />
       <ConfirmDialog
         open={open}
         title={title}

@@ -28,11 +28,13 @@ function JoinedContent() {
         <IconButton
           icon="users"
           label="Tổ chức của tôi"
+          caption="Của tôi"
           onPress={() => router.push("/organizations")}
         />
         <IconButton
           icon="compass"
           label="Khám phá tổ chức"
+          caption="Khám phá"
           onPress={() => router.navigate("/?tab=orgs")}
         />
       </View>

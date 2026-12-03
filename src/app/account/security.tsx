@@ -129,6 +129,7 @@ function SessionList() {
               action={() => revokeSession(session.session_id)}
               icon="x-circle"
               label="Đăng xuất thiết bị này"
+              caption="Đăng xuất"
             />
           )}
         </View>

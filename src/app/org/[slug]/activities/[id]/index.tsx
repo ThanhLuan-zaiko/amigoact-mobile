@@ -19,6 +19,7 @@ import {
 } from "@/lib/activities";
 import { getActivity } from "@/lib/activityApi";
 import { param } from "@/lib/appPath";
+import { canIssueCertificates } from "@/lib/certificates";
 
 function ActivityContent({ activity }: { activity: ActivityDetail }) {
   const place = [activity.location, activity.address, activity.city]
@@ -120,7 +121,7 @@ function ActivityContent({ activity }: { activity: ActivityDetail }) {
       {activity.viewer.can_manage ? (
         <ManageActions activity={activity} />
       ) : null}
-      {activity.viewer.can_manage && activity.status === "completed" ? (
+      {activity.viewer.can_manage && canIssueCertificates(activity.status) ? (
         <CertificatePanel
           activityId={activity.id}
           organizationSlug={activity.organization_slug}

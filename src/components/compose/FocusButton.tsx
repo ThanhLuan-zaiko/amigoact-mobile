@@ -59,7 +59,12 @@ export default function FocusButton({
 
   return (
     <>
-      <IconButton icon="crosshair" label="Chọn điểm lấy nét" onPress={start} />
+      <IconButton
+        icon="crosshair"
+        label="Chọn điểm lấy nét"
+        caption="Lấy nét"
+        onPress={start}
+      />
       <Sheet
         open={open}
         title="Điểm lấy nét"

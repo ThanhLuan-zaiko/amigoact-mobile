@@ -69,6 +69,7 @@ export function MessageTools({
             <IconButton
               icon="corner-up-left"
               label="Trả lời"
+              caption="Trả lời"
               size={16}
               onPress={onReply}
             />
@@ -77,6 +78,7 @@ export function MessageTools({
             <IconButton
               icon="smile"
               label="Chọn cảm xúc"
+              caption="Cảm xúc"
               size={16}
               active={picking}
               onPress={() => setPicking((value) => !value)}
@@ -86,6 +88,7 @@ export function MessageTools({
             <IconButton
               icon="edit-2"
               label="Sửa tin nhắn"
+              caption="Sửa"
               size={16}
               onPress={onEdit}
             />
@@ -94,6 +97,7 @@ export function MessageTools({
             <IconButton
               icon="bookmark"
               label={message.pinned ? "Bỏ ghim" : "Ghim tin nhắn"}
+              caption={message.pinned ? "Bỏ ghim" : "Ghim"}
               size={16}
               active={message.pinned}
               onPress={onPin}
@@ -103,6 +107,7 @@ export function MessageTools({
             <IconButton
               icon="trash-2"
               label="Xóa tin nhắn"
+              caption="Xóa"
               size={16}
               tone="error"
               onPress={onDelete}

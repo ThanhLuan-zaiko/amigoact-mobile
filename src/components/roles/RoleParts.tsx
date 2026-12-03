@@ -56,6 +56,7 @@ export function MemberRolePicker({
       <IconButton
         icon="tag"
         label="Gán vai trò"
+        caption="Vai trò"
         onPress={() => setOpen(true)}
       />
       <Sheet

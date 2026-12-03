@@ -11,6 +11,7 @@ import type { IconName } from "./Icon";
 export default function InlineReasonForm({
   openIcon,
   openLabel,
+  openCaption,
   fieldLabel,
   hint,
   rows = 3,
@@ -23,6 +24,8 @@ export default function InlineReasonForm({
 }: {
   openIcon: IconName;
   openLabel: string;
+  // A short word under the opening icon (see IconButton).
+  openCaption?: string;
   fieldLabel: string;
   hint?: string;
   rows?: number;
@@ -43,6 +46,7 @@ export default function InlineReasonForm({
       <IconButton
         icon={openIcon}
         label={openLabel}
+        caption={openCaption}
         onPress={() => setOpen(true)}
       />
     );

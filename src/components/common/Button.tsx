@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, Text } from "react-native";
 import { useThemeColors } from "@/hooks/useThemeColors";
 import {
+  captionButton,
+  captionButtonActive,
   chipButton,
   chipPressed,
   chipPressedText,
@@ -10,6 +12,8 @@ import {
   dangerButtonText,
   iconButton,
   iconButtonActive,
+  iconCaption,
+  iconCaptionActive,
   neutralButton,
   neutralButtonText,
   primaryButton,
@@ -96,10 +100,12 @@ export default function Button({
   );
 }
 
-// An icon-only button. The label is read by screen readers.
+// An icon button. The label is read by screen readers. With `caption`, a
+// short word shows under the icon, for an icon a phone user may not know.
 export function IconButton({
   icon,
   label,
+  caption,
   onPress,
   active = false,
   disabled = false,
@@ -113,6 +119,8 @@ export function IconButton({
   // One of the three non-Feather icons, drawn instead of `icon`.
   extra?: ExtraIconName;
   label: string;
+  // A word or two shown under the icon; `label` stays the full name.
+  caption?: string;
   onPress: () => void;
   active?: boolean;
   disabled?: boolean;
@@ -122,6 +130,16 @@ export function IconButton({
   // A badge drawn over the button, such as an unread count.
   children?: ReactNode;
 }) {
+  const box = caption
+    ? active
+      ? captionButtonActive
+      : captionButton
+    : active
+      ? iconButtonActive
+      : iconButton;
+  // The icon shrinks a little so the word fits in the same height.
+  const iconSize = caption ? Math.min(size, 16) : size;
+  const iconTone = tone ?? (active ? "accent" : "text");
   return (
     <Pressable
       onPress={onPress}
@@ -130,21 +148,21 @@ export function IconButton({
       accessibilityLabel={label}
       accessibilityState={{ disabled, selected: active }}
       hitSlop={4}
-      className={`${active ? iconButtonActive : iconButton} ${disabled ? "opacity-40" : ""} ${className}`}
+      className={`${box} ${disabled ? "opacity-40" : ""} ${className}`}
     >
       {extra ? (
-        <ExtraIcon
-          name={extra}
-          size={size}
-          tone={tone ?? (active ? "accent" : "text")}
-        />
+        <ExtraIcon name={extra} size={iconSize} tone={iconTone} />
       ) : (
-        <Icon
-          name={icon}
-          size={size}
-          tone={tone ?? (active ? "accent" : "text")}
-        />
+        <Icon name={icon} size={iconSize} tone={iconTone} />
       )}
+      {caption ? (
+        <Text
+          numberOfLines={1}
+          className={active ? iconCaptionActive : iconCaption}
+        >
+          {caption}
+        </Text>
+      ) : null}
       {children}
     </Pressable>
   );

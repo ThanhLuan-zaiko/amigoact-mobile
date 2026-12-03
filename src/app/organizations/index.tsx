@@ -32,21 +32,25 @@ function OrganizationsContent() {
         <IconButton
           icon="file-text"
           label="Bản nháp"
+          caption="Nháp"
           onPress={() => router.push("/drafts")}
         />
         <IconButton
           icon="user-check"
           label="Tổ chức đã tham gia"
+          caption="Đã tham gia"
           onPress={() => router.push("/organizations/joined")}
         />
         <IconButton
           icon="compass"
           label="Khám phá tổ chức"
+          caption="Khám phá"
           onPress={() => router.navigate("/?tab=orgs")}
         />
         <IconButton
           icon="trash-2"
           label="Tổ chức đã xóa"
+          caption="Đã xóa"
           onPress={() => router.push("/trash")}
         />
         <Button icon="plus" onPress={() => router.push("/organizations/new")}>

@@ -12,6 +12,7 @@ import ReasonPicker from "./ReasonPicker";
 // reason (5 characters at least) before the action runs.
 export default function ReasonAction({
   label,
+  caption,
   icon,
   title,
   children,
@@ -21,6 +22,8 @@ export default function ReasonAction({
   action,
 }: {
   label: string;
+  // A short word under the icon (see IconButton).
+  caption?: string;
   icon: IconName;
   title: string;
   children: ReactNode;
@@ -60,7 +63,12 @@ export default function ReasonAction({
 
   return (
     <>
-      <IconButton icon={icon} label={label} onPress={() => setOpen(true)} />
+      <IconButton
+        icon={icon}
+        label={label}
+        caption={caption}
+        onPress={() => setOpen(true)}
+      />
       <ConfirmDialog
         open={open}
         title={title}

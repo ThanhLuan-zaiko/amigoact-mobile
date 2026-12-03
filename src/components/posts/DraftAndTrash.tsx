@@ -102,11 +102,13 @@ export function TrashList({ items }: { items: TrashPostApi[] }) {
               action={() => restorePost(item.id)}
               icon="rotate-ccw"
               label="Khôi phục"
+              caption="Khôi phục"
             />
             {item.can_purge ? (
               <ConfirmAction
                 action={() => purgePost(item.id)}
                 label="Xóa vĩnh viễn"
+                caption="Xóa hẳn"
                 icon="trash-2"
                 title="Xóa vĩnh viễn bài viết?"
                 confirmLabel="Xóa vĩnh viễn"

@@ -70,6 +70,7 @@ export default function MediaField({
                 <IconButton
                   icon="corner-down-left"
                   label="Chèn vào vị trí con trỏ"
+                  caption="Chèn"
                   onPress={() => onInsert(item)}
                 />
                 {isVideo(item.mime) ? null : (
@@ -83,6 +84,7 @@ export default function MediaField({
                 <IconButton
                   icon="trash-2"
                   label="Gỡ tệp"
+                  caption="Gỡ"
                   onPress={() => onRemove(item)}
                 />
               </View>

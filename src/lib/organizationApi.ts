@@ -1,5 +1,6 @@
 import { auth } from "./client";
 import { orgPath, read, readResult } from "./http";
+import type { MemberProfile } from "./memberProfile";
 import type {
   ApplicationPage,
   DeletedOrganization,
@@ -76,6 +77,16 @@ export function getMembers(
   offset: number,
 ): Promise<MemberPage | null> {
   return read(`${orgPath(slug)}/members?limit=${PAGE_SIZE}&offset=${offset}`);
+}
+
+// The web getMember: contact details and work in the organization, for those
+// who manage members. Null when the viewer may not read it or the person is
+// not a member.
+export function getMember(
+  slug: string,
+  userId: string,
+): Promise<MemberProfile | null> {
+  return read(`${orgPath(slug)}/members/${encodeURIComponent(userId)}`);
 }
 
 export function getApplications(

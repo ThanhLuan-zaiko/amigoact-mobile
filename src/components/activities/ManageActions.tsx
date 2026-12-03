@@ -34,12 +34,18 @@ export default function ManageActions({
         </ActionTextButton>
       ) : null}
       {editable ? (
-        <IconButton icon="edit-2" label="Sửa" onPress={go("/edit")} />
+        <IconButton
+          icon="edit-2"
+          label="Sửa"
+          caption="Sửa"
+          onPress={go("/edit")}
+        />
       ) : null}
       {status !== "draft" ? (
         <IconButton
           icon="users"
           label="Người đăng ký"
+          caption="Đăng ký"
           onPress={go("/registrations")}
         />
       ) : null}
@@ -49,15 +55,22 @@ export default function ManageActions({
             icon="grid"
             extra="qrcode"
             label="Điểm danh"
+            caption="Điểm danh"
             onPress={go("/attendance")}
           />
-          <IconButton icon="flag" label="Khiếu nại" onPress={go("/appeals")} />
+          <IconButton
+            icon="flag"
+            label="Khiếu nại"
+            caption="Khiếu nại"
+            onPress={go("/appeals")}
+          />
         </>
       ) : null}
       {status === "completed" ? (
         <IconButton
           icon="clock"
           label="Giờ tình nguyện"
+          caption="Giờ"
           onPress={go("/hours")}
         />
       ) : null}
@@ -67,12 +80,14 @@ export default function ManageActions({
             action={() => completeActivity(id)}
             icon="check-square"
             label="Kết thúc hoạt động"
+            caption="Kết thúc"
             confirmLabel="Kết thúc và ghi giờ?"
           />
           <ActionButton
             action={() => cancelActivity(id)}
             icon="slash"
             label="Hủy hoạt động"
+            caption="Hủy"
             confirmLabel="Hủy hoạt động và mọi đăng ký?"
           />
         </>
@@ -82,6 +97,7 @@ export default function ManageActions({
           action={() => deleteActivity(id, activity.organization_slug)}
           icon="trash-2"
           label="Xóa bản nháp"
+          caption="Xóa"
           confirmLabel="Xóa bản nháp?"
         />
       ) : null}

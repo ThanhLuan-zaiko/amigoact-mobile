@@ -27,6 +27,7 @@ export function AdjustHours({
       <IconButton
         icon="edit-2"
         label="Điều chỉnh giờ"
+        caption="Điều chỉnh"
         onPress={() => setOpen(true)}
       />
     );

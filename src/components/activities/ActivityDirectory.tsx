@@ -4,28 +4,22 @@ import { listPublicActivities } from "@/lib/activityApi";
 import { pageOffset } from "@/lib/organizations";
 import { IconButton } from "../common/Button";
 import PageLinks from "../common/PageLinks";
-import SearchField from "../common/SearchField";
 import EmptyState, { LoadError, Loading } from "../common/States";
 import { sectionTitle } from "../ui";
 import { ActivityCard } from "./ActivityParts";
 
 // Every published activity, shown in place of the posts under the home
 // screen's "Tất cả" tab (?tab=activities), as on the web. The cross goes back
-// to the feed. The web keeps one search box in its header, and a phone shows
-// it here; the words match the title or the city. It replaced the former
-// /explore screen.
+// to the feed. The header search is the one search box (SearchScreen); its
+// words match the title or the city. It replaced the former /explore screen.
 export default function ActivityDirectory({
   search,
   page: pageParam,
-  focusSearch,
-  onSearch,
   onPage,
   onClose,
 }: {
   search: string;
   page: string | undefined;
-  focusSearch: boolean;
-  onSearch: (query: string) => void;
   onPage: (page: number) => void;
   onClose: () => void;
 }) {
@@ -43,12 +37,6 @@ export default function ActivityDirectory({
         </Text>
         <IconButton icon="x" label="Quay lại bảng tin" onPress={onClose} />
       </View>
-      <SearchField
-        label="Tìm hoạt động, thành phố"
-        value={search}
-        onSearch={onSearch}
-        autoFocus={focusSearch}
-      />
       {page.loading ? (
         <Loading />
       ) : page.data === null ? (

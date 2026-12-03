@@ -33,6 +33,8 @@ export default function PostActions({
   }
   const back = isDraft ? `${postPath(post.slug)}/drafts` : postPath(post.slug);
 
+  // Words under the icons on the post screen; a feed card keeps bare icons.
+  const caption = (word: string) => (inline ? undefined : word);
   return (
     <View
       className={
@@ -45,6 +47,7 @@ export default function PostActions({
         <IconButton
           icon="edit-2"
           label="Sửa bài"
+          caption={caption("Sửa")}
           onPress={() =>
             router.push(`${postPath(post.slug, post.id)}/edit` as never)
           }
@@ -55,6 +58,7 @@ export default function PostActions({
           action={() => setPinned(post.id, !post.pinned)}
           icon="bookmark"
           label={post.pinned ? "Bỏ ghim" : "Ghim bài"}
+          caption={caption(post.pinned ? "Bỏ ghim" : "Ghim")}
           extra={post.pinned ? "pin-off" : "pin"}
         />
       ) : null}
@@ -63,6 +67,7 @@ export default function PostActions({
           action={() => setHidden(post.id, false)}
           icon="eye"
           label="Hiện lại bài"
+          caption={caption("Hiện lại")}
         />
       ) : null}
       {viewer.can_hide && !post.hidden ? (
@@ -70,6 +75,7 @@ export default function PostActions({
           action={(reason) => setHidden(post.id, true, reason)}
           icon="eye-off"
           label="Ẩn khỏi bảng tin"
+          caption={caption("Ẩn")}
           title="Ẩn bài khỏi bảng tin?"
           confirmLabel="Ẩn bài"
           presets={POST_HIDE_REASONS}
@@ -85,6 +91,7 @@ export default function PostActions({
           action={(reason) => deletePost(post.id, back, reason)}
           icon="trash-2"
           label="Xóa bài"
+          caption={caption("Xóa")}
           title="Chuyển bài của thành viên vào thùng rác?"
           confirmLabel="Chuyển vào thùng rác"
           presets={POST_DELETE_REASONS}
@@ -100,6 +107,7 @@ export default function PostActions({
         <ConfirmAction
           action={() => deletePost(post.id, back)}
           label="Xóa bài"
+          caption={caption("Xóa")}
           icon="trash-2"
           title={isDraft ? "Xóa bản nháp?" : "Chuyển bài vào thùng rác?"}
           confirmLabel={isDraft ? "Xóa vĩnh viễn" : "Chuyển vào thùng rác"}

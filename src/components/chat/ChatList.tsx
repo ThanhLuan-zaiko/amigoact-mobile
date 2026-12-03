@@ -73,19 +73,14 @@ export default function ChatList({
             <IconButton
               icon="hash"
               label="Tạo kênh"
-              onPress={() => setCreating(true)}
-            />
-          ) : null}
-          {canCreate ? (
-            <IconButton
-              icon="hash"
-              label="Tạo kênh"
+              caption="Tạo kênh"
               onPress={() => setCreating(true)}
             />
           ) : null}
           <IconButton
             icon="edit"
             label="Tin nhắn mới"
+            caption="Tin mới"
             onPress={() => setComposing(true)}
           />
         </View>

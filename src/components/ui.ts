@@ -83,6 +83,22 @@ export const iconButton =
 export const iconButtonActive =
   "h-11 w-11 items-center justify-center rounded-md border border-teal-700 dark:border-teal-400";
 
+// An icon button with a short word under the icon. A phone has no hover
+// tooltip, so a word names what a less familiar icon does (see
+// docs/web-parity.md). It keeps the 44-point height of the other buttons.
+const captionBox =
+  "h-11 min-w-11 items-center justify-center gap-0.5 rounded-md border px-2";
+
+export const captionButton = `${captionBox} border-slate-200 active:border-teal-700 dark:border-slate-800 dark:active:border-teal-400`;
+
+export const captionButtonActive = `${captionBox} border-teal-700 dark:border-teal-400`;
+
+export const iconCaption =
+  "font-body-medium text-[11px] leading-[13px] text-slate-600 dark:text-slate-400";
+
+export const iconCaptionActive =
+  "font-body-semibold text-[11px] leading-[13px] text-teal-700 dark:text-teal-400";
+
 export const chipButton =
   "min-h-9 flex-row items-center gap-2 rounded-md border border-slate-200 px-3 py-1.5 active:border-teal-700 dark:border-slate-800 dark:active:border-teal-400";
 
@@ -112,6 +128,10 @@ export const segmentActive =
   "border-teal-700 bg-teal-50 dark:border-teal-400 dark:bg-teal-950/40";
 
 export const segmentIdle = "border-transparent";
+
+// A compact segment on a phone: the icon over a short word, every item.
+export const segmentStacked =
+  "min-h-11 min-w-14 items-center justify-center gap-0.5 rounded-md border px-2 py-1";
 
 export const segmentActiveText =
   "font-body-semibold text-sm text-teal-700 dark:text-teal-400";

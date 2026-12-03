@@ -85,6 +85,7 @@ export default function MembershipAction({
         action={() => leaveOrganization(slug)}
         icon="log-out"
         label="Rời tổ chức"
+        caption="Rời"
         confirmLabel="Rời tổ chức?"
       />
     );
@@ -100,6 +101,7 @@ export default function MembershipAction({
           action={() => leaveOrganization(slug)}
           icon="x"
           label="Rút yêu cầu"
+          caption="Rút yêu cầu"
         />
       </View>
     );

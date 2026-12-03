@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import {
+  canIssueCertificates,
   certificateFailure,
+  certificateHref,
+  certificatePdfHref,
   certificateTexts,
   DEFAULT_LAYOUT,
   isSerialShape,
@@ -241,6 +244,24 @@ describe("certificateTexts", () => {
   });
 });
 
+describe("certificate links and issuing", () => {
+  test("finished and cancelled activities can issue", () => {
+    expect(canIssueCertificates("completed")).toBe(true);
+    expect(canIssueCertificates("cancelled")).toBe(true);
+    expect(canIssueCertificates("published")).toBe(false);
+    expect(canIssueCertificates("draft")).toBe(false);
+  });
+
+  test("links lead to the verify page and its PDF", () => {
+    expect(certificateHref("AMG-AAAA-BBBB-CCCC")).toBe(
+      "/certificates/verify/AMG-AAAA-BBBB-CCCC",
+    );
+    expect(certificatePdfHref("AMG-AAAA-BBBB-CCCC")).toBe(
+      "/certificates/verify/AMG-AAAA-BBBB-CCCC/pdf",
+    );
+  });
+});
+
 describe("printableDesign", () => {
   test("a valid certificate is drawn with its template", () => {
     expect(printableDesign(verified())?.background_url).toBe("/media/x/file");
@@ -250,7 +271,13 @@ describe("printableDesign", () => {
     expect(printableDesign(verified({ status: "revoked" }))).toBeNull();
   });
 
-  test("a certificate without a template has nothing to draw", () => {
-    expect(printableDesign(verified({ design: null }))).toBeNull();
+  test("a certificate without a template is drawn like its PDF", () => {
+    expect(printableDesign(verified({ design: null }))).toEqual({
+      background_url: null,
+      layout: DEFAULT_LAYOUT,
+    });
+    expect(
+      printableDesign(verified({ design: null, status: "revoked" })),
+    ).toBeNull();
   });
 });

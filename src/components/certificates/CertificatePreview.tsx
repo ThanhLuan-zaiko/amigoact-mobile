@@ -4,6 +4,7 @@ import Svg, {
   Image as SvgImage,
   Text as SvgText,
 } from "react-native-svg";
+import { SAMPLE_ISSUER, SAMPLE_VERIFY_URL } from "@/lib/certificateFrame";
 import {
   type Layout,
   PAGE_HEIGHT,
@@ -13,6 +14,8 @@ import {
   pagePoint,
 } from "@/lib/certificates";
 import { mediaSource } from "@/lib/http";
+import { paper } from "@/lib/theme";
+import CertificateFrame from "./CertificateFrame";
 
 const SAMPLE_TEXT: Record<PlacementKey, string> = {
   name: "Nguyễn Văn A",
@@ -24,17 +27,22 @@ const SAMPLE_TEXT: Record<PlacementKey, string> = {
 
 // The certificate page drawn as SVG, the same drawing as the web preview: A4
 // landscape in points, each text at its x/y percentage. The paper stays white
-// in dark mode, because it shows what gets printed.
+// in dark mode, because it shows what gets printed. Without a background
+// picture the page gets the built-in frame, as in the PDF.
 export default function CertificatePreview({
   layout,
   backgroundUrl,
   label,
   texts = SAMPLE_TEXT,
+  issuer = SAMPLE_ISSUER,
+  verifyUrl = SAMPLE_VERIFY_URL,
 }: {
   layout: Layout;
   backgroundUrl: string | null;
   label: string;
   texts?: Record<PlacementKey, string>;
+  issuer?: string;
+  verifyUrl?: string;
 }) {
   return (
     <View
@@ -48,7 +56,7 @@ export default function CertificatePreview({
         height="100%"
         viewBox={`0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}`}
       >
-        <Rect width={PAGE_WIDTH} height={PAGE_HEIGHT} fill="#ffffff" />
+        <Rect width={PAGE_WIDTH} height={PAGE_HEIGHT} fill={paper.white} />
         {backgroundUrl ? (
           <SvgImage
             href={mediaSource(backgroundUrl, 1600).uri}
@@ -56,7 +64,13 @@ export default function CertificatePreview({
             height={PAGE_HEIGHT}
             preserveAspectRatio="xMidYMid slice"
           />
-        ) : null}
+        ) : (
+          <CertificateFrame
+            layout={layout}
+            issuer={issuer}
+            verifyUrl={verifyUrl}
+          />
+        )}
         {PLACEMENT_KEYS.map((key) => {
           const placement = layout[key];
           const point = pagePoint(placement);
@@ -73,7 +87,7 @@ export default function CertificatePreview({
                   ? "BeVietnamPro_600SemiBold"
                   : "BeVietnamPro_500Medium"
               }
-              fill={key === "name" ? "#0f172a" : "#334155"}
+              fill={key === "name" ? paper.name : paper.text}
             >
               {texts[key]}
             </SvgText>

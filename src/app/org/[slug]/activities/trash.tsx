@@ -44,11 +44,13 @@ function ActivityTrashList({ items }: { items: ActivityTrashItem[] }) {
               action={() => restoreActivity(item.id)}
               icon="rotate-ccw"
               label="Khôi phục"
+              caption="Khôi phục"
             />
             {item.can_purge ? (
               <ConfirmAction
                 action={() => purgeActivity(item.id)}
                 label="Xóa vĩnh viễn"
+                caption="Xóa hẳn"
                 icon="trash-2"
                 title="Xóa vĩnh viễn hoạt động?"
                 confirmLabel="Xóa vĩnh viễn"

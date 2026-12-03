@@ -39,6 +39,7 @@ function RosterActions({
         action={() => markAttended(sessionId, entry.registration_id)}
         icon="user-check"
         label="Điểm danh hộ"
+        caption="Điểm danh"
       />
     );
   }
@@ -58,6 +59,7 @@ function RosterActions({
         action={() => deleteRecord(recordId)}
         icon="x"
         label={entry.verified ? "Bỏ điểm danh" : "Từ chối mã"}
+        caption={entry.verified ? "Bỏ" : "Từ chối"}
         confirmLabel={entry.verified ? "Bỏ điểm danh?" : "Từ chối mã?"}
       />
     </View>

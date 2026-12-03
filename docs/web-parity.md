@@ -37,6 +37,7 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | Biểu đồ giờ | canvas, nhãn trục đo chính xác bằng `measureText` (`fitText`) | `react-native-svg`, cùng hình học `chartGeometry.ts`; chạm vào cột để xem số. Native không đo được chữ nên nhãn trục cắt bằng ước lượng `fitLabel` (~0,6em mỗi ký tự, hơi rộng để nhãn không bao giờ chồng nhau) |
 | Mã QR điểm danh | máy chủ vẽ SVG | app vẽ bằng `qrcode` và `react-native-svg`, cùng địa chỉ `/checkin?token=` (`EXPO_PUBLIC_APP_URL`). Màn trình chiếu mã (chạm vào mã trên thẻ phiên, như web) thêm hai việc chỉ điện thoại làm được: giữ màn hình không khóa (`expo-keep-awake`) và tăng độ sáng tối đa rồi trả lại như cũ khi đóng (`expo-brightness`) |
 | Điểm danh | camera điện thoại mở trang web | thêm máy quét QR trong app (`expo-camera`), vẫn cần một lần bấm "Điểm danh" như web; nhập mã tay giữ nguyên. Cả hai đều có nút mã QR nổi ở chính giữa thanh điều hướng dưới: web dẫn tới trang `/checkin` nhập mã, app mở màn `/checkin` có sẵn máy quét |
+| Khung chứng nhận | `CertificateFrame` vẽ khung có sẵn khi mẫu không có ảnh nền, mã QR theo `APP_URL` | cùng khung từ `src/lib/certificateFrame.ts` (chép nguyên), vẽ bằng `react-native-svg`; mã QR theo `EXPO_PUBLIC_APP_URL`, không có thì dùng `amigoact://certificates/verify/<serial>` (`certificateLink.ts`); tiêu đề dùng Be Vietnam Pro SemiBold vì app chỉ nạp tới 600 |
 | In chứng nhận | `window.print()` và tải PDF | mở PDF trong trình xem của máy (in, chia sẻ từ đó); không có nút In riêng |
 | Tải tệp chat | thẻ `a download` | mở tệp trong trình duyệt của máy |
 | Bộ chọn tổ chức và hộp thoại chat (tạo kênh, cài đặt kênh) | `<select>` và `<dialog>` | `SelectMenu` và `Sheet` trượt từ đáy màn hình |
@@ -54,6 +55,8 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | Toast thông báo mới | có: `NotificationToast` giữa đáy màn hình 5 giây, nằm trên thanh điều hướng điện thoại, bấm mở đích của thông báo, có nút X | có: cùng thẻ như web (nền thẻ, ô icon teal, chi tiết, nút X), 5 giây, chạm vào mở đích của thông báo. Khác web do nền tảng: thêm **âm báo mặc định của điện thoại** (`systemChime.ts`, qua `expo-notifications`: iOS chỉ trình bày âm thanh, Android phát `DEFAULT_NOTIFICATION_URI` mà không đẩy lên khay; nhiều thông báo dồn trong 2 giây chỉ kêu một lần, `src/lib/notificationSound.ts`). Chế độ im lặng và tập trung của máy quyết định có nghe hay không. iOS xin quyền thông báo một lần khi đã đăng nhập; Android không cần quyền. App không có badge tab trình duyệt nên cần tín hiệu riêng. Không hiệu ứng mờ dần vì CI cấm `style=` prop |
 | Badge "Tin nhắn" | số chưa đọc trên mục SideNav và tab MobileNav, nuôi bởi `ChatBadgeSource` trong layout `(app)` | cùng kho `src/lib/chatBadge.ts` và `ChatBadgeSource` trong `_layout.tsx`; badge nằm trên tab "Tin nhắn" của thanh dưới và dòng "Tin nhắn" của menu tài khoản (điện thoại không có cột trái). Stack giữ màn `/messages` sống khi bị màn khác che: màn hình vẫn lái badge (socket và nhịp tải lại vẫn chạy) nhưng phòng "đang mở" không còn được coi là đang đọc, nên tin tới đó tính chưa đọc lại (`useFocusEffect` đặt `chatBadge.setAwake`) |
 | Icon | `react-icons` (`fi`, cộng `BsQrCode`, `TbPin`, `TbPinnedOff`) | `Feather` của `@expo/vector-icons`; riêng QR và ghim dùng `MaterialCommunityIcons` (`qrcode`, `pin`, `pin-off`) |
+| Chữ dưới icon | dưới `sm` (khổ điện thoại): nút icon có chữ ngắn dưới icon (`captionButton` + `Caption`), thanh phân đoạn thu gọn có chữ nhỏ dưới icon cho mọi mục, `MobileNav` có chữ dưới mỗi tab. Từ `sm` trở lên chữ ẩn, tên hiện khi rê chuột (`title`) | cùng quy tắc và cùng chữ (`caption` của `IconButton`, `ActionButton`, `ConfirmAction`, `ReasonAction`, `openCaption` của `InlineReasonForm`; `Segments` có `compact`; thanh dưới), nhưng hiện ở **mọi** chiều rộng vì app không có chuột cả trên máy tính bảng. `label` giữ tên đầy đủ cho trình đọc màn hình. Icon ai cũng hiểu (đóng, quay lại, tìm, trang trước/sau, gửi, sáng/tối, chuông) và nút trong thẻ bảng tin giữ nguyên chỉ icon trên cả hai nền tảng |
+| Tìm kiếm trên header | ô trên header từ `md`, danh sách thả xuống; dưới `md` nút kính lúp mở màn hình tìm riêng (`docs/search.md` của web) | luôn là nút kính lúp mở `SearchScreen` (một `Modal` toàn màn hình), cùng logic `quickSearch.ts`/`pageSearch.ts` và cùng thứ tự nhóm; `quickSearch` trong `src/lib/searchApi.ts` thay Server Action. Phím tìm của bàn phím thay cho Enter; điện thoại không có phím mũi tên nên không có dòng được chọn. Trang chủ không còn ô tìm riêng như web |
 | Hình dạng ảnh theo kích thước gốc | `width`/`height` của `img` | lớp `aspect-[...]` gần nhất trong `src/lib/aspectClasses.ts`, vì không được dùng `style` |
 
 ## Màn hình
@@ -87,7 +90,7 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 
 | Web | Di động | Trạng thái |
 | ---- | ---- | ---- |
-| `/activities` | `src/app/activities/index.tsx` | xong, tiêu đề "Hoạt động của tôi" như web |
+| `/activities` | `src/app/activities/index.tsx` | xong, tiêu đề "Hoạt động của tôi" như web; nút "Chứng nhận" và "Tải PDF" khi đã được cấp (PDF mở trong trình xem của máy) |
 | `/org/[slug]/activities/[id]` | `src/app/org/[slug]/activities/[id]/index.tsx` | xong, nằm trong `OrgScreen`; hàng tổ chức gọn ở trên như web |
 | `/org/[slug]/activities/[id]/edit` | `src/app/org/[slug]/activities/[id]/edit.tsx` | xong, gồm ca |
 | `/org/[slug]/activities/[id]/registrations` | `src/app/org/[slug]/activities/[id]/registrations.tsx` | xong: kèm nút CSV (mọi đăng ký, điểm danh, giờ, chứng nhận) |
@@ -120,7 +123,8 @@ Trạng thái: `xong` là đã chuyển đủ luồng, trường, kiểm tra, tr
 | `/org/[slug]/activities/drafts` | `src/app/org/[slug]/activities/drafts.tsx` | xong |
 | `/org/[slug]/activities/trash` | `src/app/org/[slug]/activities/trash.tsx` | xong |
 | `/org/[slug]/applications` | `src/app/org/[slug]/applications.tsx` | xong |
-| `/org/[slug]/members` | `src/app/org/[slug]/members.tsx` | xong |
+| `/org/[slug]/members` | `src/app/org/[slug]/members/index.tsx` | xong; với người quản lý thành viên, tên mở hồ sơ (`PersonRow` `onOpen`) |
+| `/org/[slug]/members/[userId]` | `src/app/org/[slug]/members/[userId].tsx` | xong: hồ sơ, liên hệ (email, điện thoại mở bằng `Linking`), số liệu, lịch sử tham gia; PDF chứng nhận mở trong trình xem của máy như trang xác minh |
 | `/org/[slug]/roles` | `src/app/org/[slug]/roles.tsx` | xong |
 | `/org/[slug]/settings` | `src/app/org/[slug]/settings.tsx` | xong, gồm bộ sưu tập, quy tắc giờ, thùng rác |
 | `/org/[slug]/hours` | `src/app/org/[slug]/hours.tsx` | xong: kèm nút CSV giờ từng tình nguyện viên, cùng khoảng ngày với biểu đồ |

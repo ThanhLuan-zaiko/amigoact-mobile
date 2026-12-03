@@ -160,6 +160,7 @@ export default function NotificationBell() {
             <IconButton
               icon="check-circle"
               label="Đánh dấu tất cả đã đọc"
+              caption="Đọc hết"
               onPress={readAll}
               disabled={state.unread === 0}
             />

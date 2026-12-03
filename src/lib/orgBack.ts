@@ -15,6 +15,14 @@ export function subPageBackHref(pathname: string, slug: string): string | null {
     return second === "edit" ? `${postFeed}/${first}` : postFeed;
   }
 
+  // A member's profile goes back to the member list.
+  const members = `/org/${slug}/members`;
+  if (pathname.startsWith(`${members}/`)) {
+    return pathname.slice(members.length + 1).replace(/\/+$/, "") === ""
+      ? null
+      : members;
+  }
+
   const activityFeed = `/org/${slug}/activities`;
   if (!pathname.startsWith(`${activityFeed}/`)) {
     return null;

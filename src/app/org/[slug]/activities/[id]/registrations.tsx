@@ -100,6 +100,7 @@ function RegistrationList() {
                       action={() => approveRegistration(registration.id)}
                       icon="check"
                       label="Duyệt"
+                      caption="Duyệt"
                     />
                   ) : null}
                   {ACTIVE.includes(registration.status) ? (
@@ -107,6 +108,7 @@ function RegistrationList() {
                       action={() => rejectRegistration(registration.id)}
                       icon="x"
                       label="Từ chối"
+                      caption="Từ chối"
                       confirmLabel="Từ chối?"
                     />
                   ) : null}

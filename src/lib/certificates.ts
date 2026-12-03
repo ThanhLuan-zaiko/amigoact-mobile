@@ -204,7 +204,8 @@ export function readBackground(formData: FormData): string | null | undefined {
 }
 
 const CERTIFICATE_ERRORS: Record<string, string> = {
-  activity_not_completed: "Chỉ cấp được chứng nhận khi hoạt động đã kết thúc.",
+  activity_not_completed:
+    "Chỉ cấp được chứng nhận khi hoạt động đã kết thúc hoặc đã bị hủy.",
   certificate_not_found: "Không tìm thấy chứng nhận này.",
   certificate_template_not_found: "Không tìm thấy mẫu chứng nhận này.",
   certificate_template_inactive:
@@ -311,10 +312,26 @@ export function certificateTexts(
   };
 }
 
+// Certificates go to attendees of a finished activity, and of a cancelled one
+// for those who came before it was cancelled.
+export function canIssueCertificates(status: string): boolean {
+  return status === "completed" || status === "cancelled";
+}
+
+export function certificateHref(serial: string): string {
+  return `/certificates/verify/${encodeURIComponent(serial)}`;
+}
+
+export function certificatePdfHref(serial: string): string {
+  return `${certificateHref(serial)}/pdf`;
+}
+
 // Only a valid certificate is drawn for printing. A revoked one shows its status only,
-// so a printout cannot look valid.
+// so a printout cannot look valid. One issued without a template is drawn like
+// its PDF: the default layout in the built-in frame.
 export function printableDesign(
   certificate: VerifiedCertificate,
 ): CertificateDesign | null {
-  return certificate.status === "issued" ? certificate.design : null;
+  if (certificate.status !== "issued") return null;
+  return certificate.design ?? { background_url: null, layout: DEFAULT_LAYOUT };
 }

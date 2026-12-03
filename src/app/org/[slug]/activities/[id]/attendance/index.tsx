@@ -126,6 +126,7 @@ function SessionCard({
           <IconButton
             icon="list"
             label="Danh sách điểm danh"
+            caption="Danh sách"
             onPress={() =>
               router.push(
                 activityHref(
@@ -141,6 +142,7 @@ function SessionCard({
               action={() => closeSession(session.id)}
               icon="lock"
               label="Đóng phiên"
+              caption="Đóng phiên"
               confirmLabel="Đóng phiên này?"
             />
           ) : null}

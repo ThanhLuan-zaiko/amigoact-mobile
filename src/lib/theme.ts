@@ -39,4 +39,16 @@ export const colors = {
   },
 } as const;
 
+// The printed certificate is white paper in both themes, so its colors never
+// change with the theme (the web uses the same shades as classes).
+export const paper = {
+  name: "#0f172a", // slate-900
+  text: "#334155", // slate-700
+  muted: "#64748b", // slate-500
+  rule: "#cbd5e1", // slate-300
+  frame: "#0f766e", // teal-700
+  title: "#115e59", // teal-800
+  white: "#ffffff",
+} as const;
+
 export type ThemeColors = (typeof colors)["light"] | (typeof colors)["dark"];

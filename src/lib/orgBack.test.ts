@@ -58,3 +58,16 @@ describe("subPageBackHref activities", () => {
     ).toBe(`${activities}/abc/attendance`);
   });
 });
+
+describe("subPageBackHref members", () => {
+  test("the member list keeps the full header", () => {
+    expect(subPageBackHref("/org/club/members", "club")).toBeNull();
+    expect(subPageBackHref("/org/club/members/", "club")).toBeNull();
+  });
+
+  test("a member's profile goes back to the member list", () => {
+    expect(subPageBackHref("/org/club/members/u1", "club")).toBe(
+      "/org/club/members",
+    );
+  });
+});

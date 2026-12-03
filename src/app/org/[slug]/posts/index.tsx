@@ -32,39 +32,45 @@ function OrganizationFeed({
   );
   const base = postPath(slug);
   const isMember = organization.viewer.status === "active";
+  const canModerate = hasPermission(organization.viewer, "posts.moderate");
 
   return (
     <View className="gap-4">
-      <View className="flex-row flex-wrap items-center gap-2">
-        <View className="min-w-0 flex-1">
-          <FeedFilters
-            current={filter}
-            onChange={(value) =>
-              router.setParams({ filter: value === "all" ? undefined : value })
-            }
-          />
-        </View>
-        {isMember ? (
-          <IconButton
-            icon="file-text"
-            label="Bản nháp của tôi"
-            onPress={() => router.push(`${base}/drafts` as never)}
-          />
-        ) : null}
-        {hasPermission(organization.viewer, "posts.moderate") ? (
-          <IconButton
-            icon="trash-2"
-            label="Thùng rác bài viết"
-            onPress={() => router.push(`${base}/trash` as never)}
-          />
-        ) : null}
-        {isMember ? (
-          <Button
-            icon="edit-3"
-            onPress={() => router.push(`${base}/new` as never)}
-          >
-            Viết bài
-          </Button>
+      <View className="gap-2">
+        <FeedFilters
+          current={filter}
+          onChange={(value) =>
+            router.setParams({ filter: value === "all" ? undefined : value })
+          }
+        />
+        {isMember || canModerate ? (
+          <View className="flex-row items-center gap-2">
+            {isMember ? (
+              <IconButton
+                icon="file-text"
+                label="Bản nháp của tôi"
+                caption="Nháp"
+                onPress={() => router.push(`${base}/drafts` as never)}
+              />
+            ) : null}
+            {canModerate ? (
+              <IconButton
+                icon="trash-2"
+                label="Thùng rác bài viết"
+                caption="Thùng rác"
+                onPress={() => router.push(`${base}/trash` as never)}
+              />
+            ) : null}
+            {isMember ? (
+              <Button
+                icon="edit-3"
+                className="ml-auto"
+                onPress={() => router.push(`${base}/new` as never)}
+              >
+                Viết bài
+              </Button>
+            ) : null}
+          </View>
         ) : null}
       </View>
       {tag ? (

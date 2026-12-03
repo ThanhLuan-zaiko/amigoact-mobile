@@ -127,6 +127,7 @@ export default function RoleDetail({
               action={() => reorderRoles(slug, up)}
               icon="arrow-up"
               label="Đưa lên"
+              caption="Lên"
             />
           ) : null}
           {down ? (
@@ -134,6 +135,7 @@ export default function RoleDetail({
               action={() => reorderRoles(slug, down)}
               icon="arrow-down"
               label="Đưa xuống"
+              caption="Xuống"
             />
           ) : null}
           {canDelete ? (
@@ -141,6 +143,7 @@ export default function RoleDetail({
               action={() => deleteRole(slug, role.id)}
               icon="trash-2"
               label="Xóa vai trò"
+              caption="Xóa"
               confirmLabel="Xóa vai trò?"
             />
           ) : null}

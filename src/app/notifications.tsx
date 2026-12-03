@@ -65,6 +65,7 @@ function NotificationsContent() {
           <IconButton
             icon="settings"
             label="Cài đặt thông báo"
+            caption="Cài đặt"
             onPress={() => router.push("/account/notifications")}
           />
         }

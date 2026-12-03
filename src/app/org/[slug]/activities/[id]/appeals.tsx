@@ -85,6 +85,7 @@ function Appeals({ id }: { id: string }) {
                     action={() => rejectAppeal(appeal.id)}
                     icon="x"
                     label="Từ chối"
+                    caption="Từ chối"
                     confirmLabel="Từ chối khiếu nại?"
                   />
                 </View>

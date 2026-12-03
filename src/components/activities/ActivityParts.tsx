@@ -181,6 +181,7 @@ function SeatControl({
           action={() => cancelRegistration(registration.id)}
           icon="x"
           label="Hủy đăng ký"
+          caption="Hủy đăng ký"
           confirmLabel="Hủy đăng ký?"
         />
       ) : null}

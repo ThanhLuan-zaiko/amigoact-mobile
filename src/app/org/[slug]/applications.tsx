@@ -83,11 +83,13 @@ function ApplicationList({
                   action={() => approveApplication(slug, application.user_id)}
                   icon="check"
                   label="Duyệt"
+                  caption="Duyệt"
                 />
                 <ActionButton
                   action={() => rejectApplication(slug, application.user_id)}
                   icon="x"
                   label="Từ chối"
+                  caption="Từ chối"
                   confirmLabel="Từ chối?"
                 />
               </View>

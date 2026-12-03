@@ -13,6 +13,7 @@ import { formatDateTime } from "@/lib/activities";
 import { param } from "@/lib/appPath";
 import { hoursText } from "@/lib/attendance";
 import { verifyCertificate } from "@/lib/certificateApi";
+import { certificateQrUrl } from "@/lib/certificateLink";
 import {
   CERTIFICATE_STATUS_LABELS,
   certificateTexts,
@@ -55,6 +56,7 @@ function Found({ certificate }: { certificate: VerifiedCertificate }) {
             <IconButton
               icon="download"
               label="Tải PDF"
+              caption="Tải PDF"
               className="ml-auto"
               onPress={() =>
                 WebBrowser.openBrowserAsync(
@@ -108,6 +110,11 @@ function Found({ certificate }: { certificate: VerifiedCertificate }) {
             backgroundUrl={design.background_url}
             label={`Chứng nhận của ${certificate.full_name}`}
             texts={certificateTexts(certificate)}
+            issuer={certificate.organization_name}
+            verifyUrl={certificateQrUrl(
+              process.env.EXPO_PUBLIC_APP_URL,
+              certificate.serial_no,
+            )}
           />
         </View>
       ) : null}
