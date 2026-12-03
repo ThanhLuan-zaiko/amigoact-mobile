@@ -1,11 +1,12 @@
 // Pure helpers for the messenger page: the inbox list, its previews and the media album.
 // No server or browser APIs, so bun tests cover them.
-import type {
-  ChatAttachment,
-  ChatMessage,
-  ChatOrgAccess,
-  ChatRoom,
-  LastMessage,
+import {
+  CHAT_MESSAGES,
+  type ChatAttachment,
+  type ChatMessage,
+  type ChatOrgAccess,
+  type ChatRoom,
+  type LastMessage,
 } from "./chat";
 import type { ChatFrame } from "./chatEvents";
 import { dateFormat } from "./timeZone";
@@ -85,6 +86,7 @@ export function lastMessageOf(message: ChatMessage): LastMessage {
     author_id: message.author_id,
     author_name: message.author_name,
     preview: message.body.split(/\s+/).join(" ").trim().slice(0, PREVIEW_MAX),
+    unreadable: message.unreadable,
     attachment_kind: attachmentKind(message.attachments),
     attachment_count: message.attachments.length,
     created_at: message.created_at,
@@ -106,7 +108,7 @@ export function previewLine(room: ChatRoom, viewerId: string): string {
   if (!last) {
     return room.kind === "dm" ? "Bắt đầu trò chuyện" : "Chưa có tin nhắn";
   }
-  let text = last.preview;
+  let text = last.unreadable ? CHAT_MESSAGES.unreadable : last.preview;
   if (!text && last.attachment_kind) {
     const word = FILE_WORDS[last.attachment_kind];
     text =

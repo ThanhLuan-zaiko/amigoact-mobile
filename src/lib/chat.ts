@@ -12,7 +12,13 @@ export const QUICK_EMOJI = ["👍", "❤️", "😂", "🎉", "😮", "🙏"];
 
 export type ReactionCount = { emoji: string; count: number; mine: boolean };
 
-export type ReplyPreview = { id: string; author_name: string; body: string };
+// unreadable: the server holds no key that opens the quoted text, so body is empty.
+export type ReplyPreview = {
+  id: string;
+  author_name: string;
+  body: string;
+  unreadable: boolean;
+};
 
 // A picture or video sent with a message. The url is served by the media route.
 export type ChatAttachment = {
@@ -34,6 +40,9 @@ export type ChatMessage = {
   author_is_owner: boolean;
   author_role: RoleBadge | null;
   body: string;
+  // The server holds no key that opens the stored text, so body is empty. The message is
+  // kept and reads again once its key is configured; it cannot be edited or quoted.
+  unreadable: boolean;
   attachments: ChatAttachment[];
   reply_to: ReplyPreview | null;
   reactions: ReactionCount[];
@@ -58,6 +67,7 @@ export type LastMessage = {
   author_id: string;
   author_name: string;
   preview: string;
+  unreadable: boolean;
   attachment_kind: "image" | "video" | "mixed" | null;
   attachment_count: number;
   created_at: string;
@@ -134,12 +144,20 @@ export function messageRights(
   const mine = message.author_id === viewerId;
   const moderator = room.kind === "dm" ? false : room.can_manage;
   return {
-    reply: true,
+    reply: !message.unreadable,
     react: true,
-    edit: mine,
+    edit: mine && !message.unreadable,
     delete: mine || moderator,
     pin: room.kind === "dm" ? true : room.can_manage,
   };
+}
+
+// One line that stands for a message in a quote or the pinned list.
+export function quoteText(item: { body: string; unreadable: boolean }): string {
+  if (item.unreadable) {
+    return CHAT_MESSAGES.unreadable;
+  }
+  return item.body || "Ảnh hoặc video";
 }
 
 export const ATTACHMENT_MAX = 10;
@@ -149,6 +167,7 @@ export const CHAT_MESSAGES = {
   tooLong: `Tin nhắn tối đa ${MESSAGE_MAX} ký tự.`,
   invalid: "Tin nhắn có ký tự không hợp lệ.",
   archived: "Kênh đã lưu trữ, chỉ đọc được.",
+  unreadable: "Không đọc được tin nhắn này.",
   loadFailed: "Không tải được tin nhắn. Vui lòng thử lại.",
 };
 
@@ -180,6 +199,8 @@ const ERROR_TEXT: Record<string, string> = {
   message_not_found: "Tin nhắn này không còn nữa.",
   message_forbidden: "Bạn không có quyền làm việc này với tin nhắn.",
   not_in_room: "Tin được trả lời không còn trong phòng này.",
+  message_unreadable:
+    "Không đọc được tin nhắn này nên không sửa hay trả lời được.",
   not_a_member: "Người này không còn là thành viên của tổ chức.",
   self_dm: "Bạn không thể nhắn tin cho chính mình.",
   organization_forbidden: "Chỉ thành viên mới dùng được chat.",

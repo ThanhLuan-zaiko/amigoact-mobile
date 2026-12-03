@@ -13,6 +13,7 @@ import {
   messageRights,
   messageTime,
   messengerPath,
+  quoteText,
   reconnectDelay,
   textLength,
   validateMessage,
@@ -31,6 +32,7 @@ function message(overrides: Partial<ChatMessage> = {}): ChatMessage {
     author_is_owner: false,
     author_role: null,
     body: "Xin chào",
+    unreadable: false,
     attachments: [],
     reply_to: null,
     reactions: [],
@@ -58,7 +60,29 @@ function room(overrides: Partial<ChatRoom> = {}): ChatRoom {
   };
 }
 
+describe("quoteText", () => {
+  test("shows the text, a word for files, or that it cannot be read", () => {
+    expect(quoteText({ body: "Xin chào", unreadable: false })).toBe("Xin chào");
+    expect(quoteText({ body: "", unreadable: false })).toBe("Ảnh hoặc video");
+    expect(quoteText({ body: "", unreadable: true })).toBe(
+      "Không đọc được tin nhắn này.",
+    );
+  });
+});
+
 describe("messageRights", () => {
+  test("an unreadable message can be reacted to and deleted, never edited or quoted", () => {
+    const rights = messageRights(
+      message({ unreadable: true, body: "" }),
+      room(),
+      ME,
+    );
+    expect(rights.reply).toBe(false);
+    expect(rights.edit).toBe(false);
+    expect(rights.react).toBe(true);
+    expect(rights.delete).toBe(true);
+  });
+
   const managed = room({ can_manage: true });
 
   test("the author edits and deletes their own message", () => {
@@ -148,7 +172,12 @@ describe("small helpers", () => {
     expect(
       continuesGroup(first, {
         ...soon,
-        reply_to: { id: first.id, author_name: "Lan", body: "Xin chào" },
+        reply_to: {
+          id: first.id,
+          author_name: "Lan",
+          body: "Xin chào",
+          unreadable: false,
+        },
       }),
     ).toBe(false);
     expect(continuesGroup(undefined, first)).toBe(false);

@@ -12,6 +12,7 @@ import {
   type ChatMessage,
   type ChatResult,
   MESSAGE_MAX,
+  quoteText,
   textLength,
   validateMessage,
 } from "@/lib/chat";
@@ -137,7 +138,7 @@ export default function ChatComposer({
             <Text className="font-body-semibold text-slate-900 dark:text-slate-100">
               {replyTo.author_name}
             </Text>
-            : {replyTo.body || "Ảnh hoặc video"}
+            : {quoteText(replyTo)}
           </Text>
           <IconButton
             icon="x"

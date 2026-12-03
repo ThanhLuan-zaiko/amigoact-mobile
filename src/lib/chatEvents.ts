@@ -27,14 +27,18 @@ function isMessage(value: unknown): value is ChatMessage {
   );
 }
 
-// Frames from an older backend lack the author badge fields; they default to
-// no owner and no role, so the message simply shows no badge.
+// Frames from an older backend lack the author badge and unreadable fields; they default to
+// no owner, no role and readable text, so the message simply shows as before.
 export function normalizeMessage(message: ChatMessage): ChatMessage {
   const raw = message as Partial<ChatMessage>;
   return {
     ...message,
     author_is_owner: raw.author_is_owner ?? false,
     author_role: raw.author_role ?? null,
+    unreadable: raw.unreadable ?? false,
+    reply_to: raw.reply_to
+      ? { ...raw.reply_to, unreadable: raw.reply_to.unreadable ?? false }
+      : null,
   };
 }
 

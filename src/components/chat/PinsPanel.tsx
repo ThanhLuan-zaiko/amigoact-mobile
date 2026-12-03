@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { attempt, type ChatMessage, messageDay, messageTime } from "@/lib/chat";
+import {
+  attempt,
+  type ChatMessage,
+  messageDay,
+  messageTime,
+  quoteText,
+} from "@/lib/chat";
 import { loadPins } from "@/lib/chatApi";
 import Icon from "../common/Icon";
 import { errorText, mutedText, smallMuted } from "../ui";
@@ -61,7 +67,7 @@ export default function PinsPanel({ roomId }: { roomId: string }) {
               numberOfLines={3}
               className="font-body text-sm text-slate-800 dark:text-slate-200"
             >
-              {message.body || "Ảnh hoặc video"}
+              {quoteText(message)}
             </Text>
           </View>
         ))

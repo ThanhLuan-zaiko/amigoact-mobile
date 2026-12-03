@@ -63,6 +63,7 @@ function message(n: number, overrides: Partial<ChatMessage> = {}): ChatMessage {
     author_is_owner: false,
     author_role: null,
     body: `tin ${n}`,
+    unreadable: false,
     attachments: [],
     reply_to: null,
     reactions: [],
@@ -118,6 +119,14 @@ describe("previews", () => {
       "tin 6",
     );
     expect(previewLine(room(3), ME)).toBe("Chưa có tin nhắn");
+  });
+
+  test("an unreadable last message says so instead of an empty preview", () => {
+    const last = lastMessageOf(message(7, { body: "", unreadable: true }));
+    expect(last.unreadable).toBe(true);
+    expect(previewLine(room(1, { last_message: last }), ME)).toBe(
+      "Bình: Không đọc được tin nhắn này.",
+    );
   });
 
   test("attachmentKind names one kind or mixed", () => {

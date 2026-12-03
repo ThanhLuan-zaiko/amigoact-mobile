@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import {
+  CHAT_MESSAGES,
   type ChatAttachment,
   type ChatMessage,
   type ChatResult,
   type MessageRights,
   messageTime,
+  quoteText,
 } from "@/lib/chat";
 import { ROLE_LABELS } from "@/lib/organizations";
 import { IconButton } from "../common/Button";
@@ -140,7 +142,7 @@ export default function MessageBubble({
                   numberOfLines={2}
                   className="font-body text-xs text-slate-600 dark:text-slate-400"
                 >
-                  {message.reply_to.body || "Ảnh hoặc video"}
+                  {quoteText(message.reply_to)}
                 </Text>
               </View>
             </View>
@@ -164,7 +166,14 @@ export default function MessageBubble({
             </View>
           ) : (
             <View className={withFiles ? "px-2 pb-1" : ""}>
-              {message.body ? (
+              {message.unreadable ? (
+                <View className="flex-row items-center gap-1.5">
+                  <Icon name="lock" size={13} tone="subtle" />
+                  <Text className="font-body text-[15px] text-slate-500 italic dark:text-slate-400">
+                    {CHAT_MESSAGES.unreadable}
+                  </Text>
+                </View>
+              ) : message.body ? (
                 <Text
                   selectable
                   className="font-body text-[15px] leading-relaxed text-slate-900 dark:text-slate-100"

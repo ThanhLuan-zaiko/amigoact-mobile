@@ -31,6 +31,7 @@ function message(n: number, overrides: Partial<ChatMessage> = {}): ChatMessage {
     author_is_owner: false,
     author_role: null,
     body: `tin ${n}`,
+    unreadable: false,
     attachments: [],
     reply_to: null,
     reactions: [],
@@ -78,6 +79,25 @@ describe("parseFrame", () => {
     if (frame?.kind === "created") {
       expect(frame.message.author_is_owner).toBe(false);
       expect(frame.message.author_role).toBeNull();
+    }
+  });
+
+  test("frames without the unreadable flags read as readable text", () => {
+    const legacy = message(2, {
+      reply_to: { id: id(1), author_name: "Lan", body: "Gốc" },
+    } as Partial<ChatMessage>) as Partial<ChatMessage>;
+    delete legacy.unreadable;
+    const frame = parseFrame(
+      JSON.stringify({
+        type: "message.created",
+        room_id: ROOM,
+        message: legacy,
+      }),
+    );
+    expect(frame?.kind).toBe("created");
+    if (frame?.kind === "created") {
+      expect(frame.message.unreadable).toBe(false);
+      expect(frame.message.reply_to?.unreadable).toBe(false);
     }
   });
 
