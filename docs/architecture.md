@@ -50,10 +50,11 @@ Khi viết code gọi API, dùng các hàm trong `src/lib/*Api.ts` và địa ch
 | `src/components/shell/` | `Page` (header, nội dung, thanh điều hướng dưới; `top` giữ hàng cố định, `autoHideTop` ẩn khi cuộn xuống và hiện khi cuộn lên), `AppHeader`, `BottomNav`, `AccountMenu`, `BackLink` | layout `(app)`, `AppHeader`, `MobileNav`, `SideNav` |
 | `src/components/common/` | Nút, icon, ảnh, `Sheet`, `ConfirmDialog`, `SelectMenu`, phân trang, trạng thái rỗng và lỗi | các thành phần dùng chung trong `_components/` |
 | `src/components/<chủ đề>/` | Thành phần của từng phần: `posts`, `organizations`, `activities`, `attendance`, `hours`, `certificates`, `chat`, `roles`, `account`, `notifications` | `_components/<chủ đề>/` |
-| `src/lib/http.ts` | `read` (gửi token nếu có), `send` (cần token), `uploadMedia`, `mediaSource` (ảnh qua cổng kèm token) | `backendFetch`, `authedFetch`, route `/media` |
+| `src/lib/http.ts` | `read` (gửi token nếu có, trả lời đi qua bộ nhớ đệm `src/lib/reads.ts`), `send` (cần token), `uploadMedia`, `mediaSource` (ảnh qua cổng kèm token) | `backendFetch`, `authedFetch`, route `/media` |
 | `src/lib/*Api.ts`, `src/lib/*Actions.ts` | Đọc và ghi theo từng chủ đề, cùng tên hàm và cùng kiểm tra với web | `src/lib/*Api.ts`, `src/app/_actions/*.ts` |
-| `src/lib/refreshBus.ts` | `invalidate()` sau mỗi thay đổi, mọi màn hình đang mở (`useLoad`) tải lại | `revalidatePath` |
-| `src/hooks/useLoad.ts`, `useCursorList.ts` | Tải dữ liệu cho màn hình, tải lại khi quay lại màn hình, khi kéo xuống và khi có `invalidate()` | server component sau `Suspense` |
+| `src/lib/readCache.ts`, `reads.ts` | Bộ nhớ đệm câu trả lời GET (stale-while-revalidate): trả lời còn mới (dưới 10 giây) dùng luôn, cũ hơn thì hiện ngay rồi tải lại ngầm; các lần đọc trùng nhau đang chạy dùng chung một request; không giữ lỗi; xóa sạch khi đổi người dùng (đăng nhập, đăng xuất, hết phiên) | cache của Next.js |
+| `src/lib/refreshBus.ts` | `invalidate()` sau mỗi thay đổi: đánh dấu bộ nhớ đệm đã cũ, màn hình đang hiển thị tải lại; màn hình bị che tải lại khi hiện lại | `revalidatePath` |
+| `src/hooks/useLoad.ts`, `useCursorList.ts` | Tải dữ liệu cho màn hình. Mở lại hoặc quay lại màn hình thì hiện ngay dữ liệu trong bộ nhớ đệm rồi cập nhật ngầm. Sau `invalidate()`, `reload()` hoặc kéo xuống thì giữ dữ liệu đang hiện (kể cả cập nhật lạc quan) cho tới khi có câu trả lời mới từ máy chủ | server component sau `Suspense` |
 | `src/components/realtime/` | Một socket cho cả app (vé dùng một lần, đóng khi app vào nền) | `_components/realtime/` |
 
 Quy tắc khi thêm màn hình:

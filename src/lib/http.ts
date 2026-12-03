@@ -2,6 +2,7 @@ import type { ApiResult, RequestOptions } from "./api";
 import { API_URL, api, auth } from "./client";
 import { asFocus, type Focus } from "./focus";
 import { sizedSrc } from "./pictureSizes";
+import { reads } from "./reads";
 
 // The mobile counterpart of the web backendFetch and authedFetch. Every call
 // goes to the gateway (EXPO_PUBLIC_API_URL), never to the backend itself.
@@ -15,11 +16,17 @@ export async function read<T>(path: string): Promise<T | null> {
   return result.ok ? result.data : null;
 }
 
-export async function readResult<T>(path: string): Promise<ApiResult<T>> {
+// Answers come from the read cache (src/lib/reads.ts): a screen opened again
+// shows its last answer at once while a fresh one loads in the background.
+export function readResult<T>(path: string): Promise<ApiResult<T>> {
   if (auth.accessToken()) {
-    return auth.authed<T>(path, { method: "GET" });
+    return reads.get(`member ${path}`, () =>
+      auth.authed<T>(path, { method: "GET" }),
+    );
   }
-  return api.request<T>(path, { method: "GET" });
+  return reads.get(`visitor ${path}`, () =>
+    api.request<T>(path, { method: "GET" }),
+  );
 }
 
 // A write with the stored token. The backend checks every call again.

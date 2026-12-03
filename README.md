@@ -38,6 +38,41 @@ Xây bằng [Expo](https://expo.dev) SDK 58 (React Native 0.88), Expo Router, [U
 
 `EXPO_PUBLIC_APP_URL` (không bắt buộc) là địa chỉ web, để mã QR điểm danh mở được bằng camera thường.
 
+## Chạy ở chế độ production
+
+Chế độ dev (`bun run start`) chậm hơn nhiều: JS không được tối ưu, React chạy thêm kiểm tra, và bundle tải qua mạng từ Metro. Muốn đo tốc độ thật thì dùng các lệnh dưới đây.
+
+Khi không ở chế độ dev, app không tự đoán địa chỉ cổng nữa. Phải điền `EXPO_PUBLIC_API_URL` trong `.env` trước:
+
+```bash
+EXPO_PUBLIC_API_URL=http://<IP LAN của máy chạy cổng>:8200
+```
+
+1. Backend không có `--reload` (xem README của `amigoact-be`).
+
+2. Cổng không theo dõi file:
+
+   ```bash
+   cd gateway
+   bun run start
+   ```
+
+3. App, chạy bằng Expo Go nhưng giống bản phát hành:
+
+   ```bash
+   bunx expo start --no-dev --minify --clear   # --clear để Metro đọc lại .env
+   ```
+
+4. Bản phát hành thật (cần Android SDK):
+
+   ```bash
+   bunx expo run:android --variant release
+   ```
+
+   Bản phát hành Android chặn `http://` theo mặc định, nên cổng cần chạy sau `https://`. Bước 3 không bị chặn này, vì Expo Go cho phép `http://`.
+
+Khi chạy bằng Expo Go ở chế độ dev, đừng dùng `--tunnel` nếu điện thoại và máy tính cùng mạng LAN: tunnel đưa mọi request đi vòng qua Internet.
+
 ## Lệnh thường dùng
 
 ```bash

@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { User } from "@/lib/account";
 import { auth } from "@/lib/client";
+import { reads } from "@/lib/reads";
 
 type Status = "loading" | "signedOut" | "signedIn";
 
@@ -41,6 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     // A refused refresh anywhere in the app ends the session here too.
     const stop = auth.onSessionEnded(() => {
+      reads.clear();
       setUser(null);
       setStatus("signedOut");
     });
@@ -50,7 +52,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // Cached answers belong to the viewer who read them, so a change of viewer
+  // forgets them all.
   const signIn = useCallback((signedIn: User) => {
+    reads.clear();
     setUser(signedIn);
     setStatus("signedIn");
   }, []);
@@ -62,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await auth.logout();
+    reads.clear();
     setUser(null);
     setStatus("signedOut");
   }, []);
@@ -69,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOutEverywhere = useCallback(async () => {
     await auth.authed("/auth/logout-all", { method: "POST" });
     await auth.logout();
+    reads.clear();
     setUser(null);
     setStatus("signedOut");
   }, []);

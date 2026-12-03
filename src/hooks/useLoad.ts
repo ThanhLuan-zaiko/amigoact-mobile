@@ -1,5 +1,6 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { reads } from "@/lib/reads";
 import { onInvalidate } from "@/lib/refreshBus";
 
 export type Loaded<T> = {
@@ -8,16 +9,24 @@ export type Loaded<T> = {
   loading: boolean;
   // True while a pull-to-refresh is running.
   refreshing: boolean;
-  // Loads again in the background. Pull-to-refresh passes true.
+  // Loads again from the server, keeping the current data until the answer
+  // comes. Pull-to-refresh passes true to show the spinner.
   reload: (pull?: boolean) => Promise<void>;
   // Replaces the data at once, for optimistic updates.
   setData: (data: T) => void;
 };
 
 // Loads data for a screen, the native counterpart of a server component that
-// reads behind a Suspense boundary. It loads again when the screen comes back
-// into view, so a list shows changes made on the screen opened from it, the
-// same as a web page that is rendered again after a Server Action.
+// reads behind a Suspense boundary. Reads go through the read cache
+// (src/lib/reads.ts), so a screen opened again shows its last data at once and
+// refreshes in the background.
+//
+// - Coming back into view, it reads again (from the cache when fresh).
+// - After invalidate() (a change) or a reload() call, the screen in view waits for fresh data and
+//   keeps showing what it has, including optimistic updates, until then.
+//   Screens out of view wait until they come back into view.
+// - When a background refresh brings different data, the screen in view reads
+//   again.
 export function useLoad<T>(
   load: () => Promise<T>,
   deps: readonly unknown[],
@@ -29,12 +38,20 @@ export function useLoad<T>(
   loadRef.current = load;
   // Only the newest request may write, so a slow old answer never wins.
   const ticket = useRef(0);
+  const focused = useRef(true);
 
-  const reload = useCallback(async (pull = false) => {
+  const run = useCallback(async (fresh: boolean, pull: boolean) => {
     const mine = ++ticket.current;
     if (pull) setRefreshing(true);
+    if (fresh) reads.markStale();
     try {
-      const value = await loadRef.current();
+      let value = await loadRef.current();
+      if (fresh && mine === ticket.current) {
+        // The first read sent the background requests; wait for them and read
+        // again, so stale cached answers never replace newer data on screen.
+        await reads.settled();
+        if (mine === ticket.current) value = await loadRef.current();
+      }
       if (mine === ticket.current) setData(value);
     } finally {
       if (mine === ticket.current) {
@@ -44,6 +61,8 @@ export function useLoad<T>(
     }
   }, []);
 
+  const reload = useCallback((pull = false) => run(true, pull), [run]);
+
   // The caller's inputs are plain values (ids, filters, page numbers), so their
   // JSON text says when they changed.
   const depsKey = JSON.stringify(deps);
@@ -51,27 +70,35 @@ export function useLoad<T>(
   useEffect(() => {
     setLoading(true);
     setData(undefined);
-    reload();
-  }, [depsKey, reload]);
+    run(false, false);
+  }, [depsKey, run]);
 
-  // A change anywhere in the app reloads every mounted screen in the background.
-  useEffect(
-    () =>
-      onInvalidate(() => {
-        reload();
-      }),
-    [reload],
-  );
+  useEffect(() => {
+    const stopInvalidate = onInvalidate(() => {
+      if (focused.current) run(true, false);
+    });
+    const stopUpdate = reads.onUpdate(() => {
+      if (focused.current) run(false, false);
+    });
+    return () => {
+      stopInvalidate();
+      stopUpdate();
+    };
+  }, [run]);
 
   const first = useRef(true);
   useFocusEffect(
     useCallback(() => {
+      focused.current = true;
       if (first.current) {
         first.current = false;
-        return;
+      } else {
+        run(false, false);
       }
-      reload();
-    }, [reload]),
+      return () => {
+        focused.current = false;
+      };
+    }, [run]),
   );
 
   return { data, loading, refreshing, reload, setData };
