@@ -1,12 +1,9 @@
 import { router } from "expo-router";
 import { Pressable, Text, View } from "react-native";
+import Icon from "@/components/common/Icon";
 import { linkText, mutedText, panel, smallMuted } from "@/components/ui";
 import { formatDateTime } from "@/lib/activities";
-import {
-  dismissReport,
-  type PlatformReport,
-  resolveReport,
-} from "@/lib/platformExtraApi";
+import type { PlatformReport } from "@/lib/platformExtraApi";
 import {
   REPORT_REASON_LABELS,
   REPORT_STATUS_LABELS,
@@ -14,17 +11,20 @@ import {
   REPORT_TARGET_LABELS,
   reportTargetHref,
 } from "@/lib/platformInsights";
+import { REPORT_ACTION_DONE, violationsText } from "@/lib/reportActions";
 import Chip from "./Chip";
-import ModerationAction from "./ModerationAction";
+import ReportDecisions from "./ReportDecisions";
 
 // The web ReportRow: what was reported, why, by whom, and what to do.
 export default function ReportItem({
   report,
-  canManage,
+  permissions,
 }: {
   report: PlatformReport;
-  canManage: boolean;
+  permissions: readonly string[];
 }) {
+  const canManage = permissions.includes("platform.reports.manage");
+  const ownerId = report.target_owner_id;
   const href = reportTargetHref(report);
   return (
     <View className={`${panel} gap-2 p-4`}>
@@ -39,6 +39,9 @@ export default function ReportItem({
           <Chip tone={REPORT_STATUS_TONES[report.status] ?? "slate"}>
             {REPORT_STATUS_LABELS[report.status] ?? report.status}
           </Chip>
+        ) : null}
+        {report.action && REPORT_ACTION_DONE[report.action] ? (
+          <Chip tone="amber">{REPORT_ACTION_DONE[report.action]}</Chip>
         ) : null}
         {report.status === "open" && report.open_on_target > 1 ? (
           <Chip tone="amber">{`${report.open_on_target} báo cáo cùng nội dung`}</Chip>
@@ -62,6 +65,25 @@ export default function ReportItem({
       report.organization_name ? (
         <Text className={mutedText}>Trong {report.organization_name}</Text>
       ) : null}
+      {ownerId ? (
+        <View className="flex-row flex-wrap items-center gap-2">
+          {report.target_type !== "user" ? (
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => router.push(`/platform/users/${ownerId}` as never)}
+              className="min-h-11 flex-row items-center gap-1.5"
+            >
+              <Icon name="user" size={14} tone="muted" />
+              <Text className={mutedText}>
+                {report.target_owner_name ?? "Tài khoản đã xóa"}
+              </Text>
+            </Pressable>
+          ) : null}
+          <Chip tone={report.owner_violations > 0 ? "amber" : "slate"}>
+            {violationsText(report.owner_violations)}
+          </Chip>
+        </View>
+      ) : null}
       {report.details ? (
         <Text className="rounded-md border border-slate-200 bg-slate-50 p-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
           {report.details}
@@ -78,26 +100,7 @@ export default function ReportItem({
         <Text className={mutedText}>Ghi chú: {report.resolution_note}</Text>
       ) : null}
       {canManage && report.status === "open" ? (
-        <View className="gap-2">
-          <ModerationAction
-            label="Đã xử lý"
-            icon="check"
-            title="Đánh dấu đã xử lý"
-            description="Dùng khi đã ẩn, đình chỉ hoặc liên hệ chủ tổ chức. Mọi báo cáo đang mở về cùng nội dung sẽ đóng theo."
-            confirmLabel="Xác nhận"
-            textLabel="Ghi chú"
-            action={(note) => resolveReport(report.id, note)}
-          />
-          <ModerationAction
-            label="Bỏ qua"
-            icon="x"
-            title="Bỏ qua báo cáo"
-            description="Dùng khi nội dung không vi phạm. Mọi báo cáo đang mở về cùng nội dung sẽ đóng theo."
-            confirmLabel="Bỏ qua"
-            textLabel="Ghi chú"
-            action={(note) => dismissReport(report.id, note)}
-          />
-        </View>
+        <ReportDecisions report={report} permissions={permissions} />
       ) : null}
     </View>
   );

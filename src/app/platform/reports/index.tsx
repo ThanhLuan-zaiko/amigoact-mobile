@@ -143,7 +143,7 @@ function Content({ permissions }: { permissions: string[] }) {
                 <ReportItem
                   key={report.id}
                   report={report}
-                  canManage={permissions.includes("platform.reports.manage")}
+                  permissions={permissions}
                 />
               ))}
               <PageLinks

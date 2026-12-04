@@ -57,6 +57,8 @@ const ERROR_MESSAGES: Record<string, string> = {
     "Bạn đã báo cáo nội dung này. Đội vận hành đang xem xét.",
   report_not_found: "Không tìm thấy báo cáo này.",
   report_already_handled: "Báo cáo này đã được xử lý.",
+  report_target_gone:
+    "Nội dung bị báo cáo không còn. Hãy đóng báo cáo mà không kèm biện pháp.",
   organization_deleted: "Tổ chức đã bị xóa nên không thể kiểm duyệt.",
   verification_state_unchanged: "Tổ chức đã ở trạng thái xác minh này.",
   legal_details_incomplete:
@@ -191,6 +193,8 @@ const ISSUE_MESSAGES: Record<string, string> = {
   expires_at_past: "Ngày hết hạn phải ở tương lai.",
   expires_at_too_far: "Quyền có hạn tối đa một năm.",
   date_range_invalid: "Ngày bắt đầu không được sau ngày kết thúc.",
+  report_action_invalid:
+    "Biện pháp này không dùng được cho loại nội dung bị báo cáo.",
 };
 
 // A number of the wrong shape. The field message says the range, so it wins when present.
@@ -230,6 +234,7 @@ const FIELD_FALLBACKS: Record<string, string> = {
   hours_awarded: FIELD_MESSAGES.hours,
   code: FIELD_MESSAGES.checkInCode,
   reason: "Lý do cần từ 5 đến 1000 ký tự.",
+  note: "Lý do cần từ 5 đến 1000 ký tự.",
   delta_hours: FIELD_MESSAGES.deltaHours,
   multiplier: FIELD_MESSAGES.multiplier,
   cap_hours: FIELD_MESSAGES.capHours,

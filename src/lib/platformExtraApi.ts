@@ -8,6 +8,7 @@ import { type BulkOutcome, bulkSummary, MAX_BULK } from "./platformActions";
 import type { AuditLog } from "./platformAdminApi";
 import { type ReportTargetType, translateCsvHeader } from "./platformInsights";
 import { invalidate } from "./refreshBus";
+import type { ReportAction } from "./reportActions";
 
 // The platform reads and writes beyond organization moderation: trends,
 // accounts, reports, system health, quick search, and exports. One function
@@ -79,7 +80,13 @@ export type PlatformReport = {
   handled_by_name: string | null;
   handled_at: string | null;
   resolution_note: string | null;
+  // What the platform did to the content when it resolved the report.
+  action: string | null;
   open_on_target: number;
+  // Whose content it is, and how many of their contents were found in breach.
+  target_owner_id: string | null;
+  target_owner_name: string | null;
+  owner_violations: number;
 };
 
 export type SystemHealth = {
@@ -166,9 +173,16 @@ export function unsuspendUser(userId: string, note: string) {
   });
 }
 
-export function resolveReport(reportId: string, note: string) {
+// Closes the report, and with an action also hides, suspends, or deletes the
+// reported content in the same step. An action needs a reason the owner reads.
+export function resolveReport(
+  reportId: string,
+  action: ReportAction | "none",
+  note: string,
+) {
   return moderate(`/platform/reports/${pathPart(reportId)}/resolve`, {
     note: note || null,
+    action,
   });
 }
 

@@ -2,6 +2,13 @@
 // state they change. Pure, so bun tests cover them. See docs/notifications.md.
 
 import { activityLink } from "./activityRoutes";
+import {
+  field,
+  type NotificationView,
+  orgPath,
+  type Raw,
+} from "./notificationFields";
+import { describePlatformNotice } from "./platformNotices";
 import { dateFormat } from "./timeZone";
 
 export type NotificationItem = {
@@ -31,28 +38,11 @@ export type BellState = {
   unread: number;
 };
 
-export type NotificationView = {
-  text: string;
-  // The reason someone gave, shown under the text.
-  detail: string | null;
-  href: string | null;
-};
-
-type Raw = Record<string, unknown>;
-
-function field(data: Raw, key: string): string {
-  const value = data[key];
-  return typeof value === "string" && value.trim() ? value : "";
-}
+export type { NotificationView };
 
 function quoted(data: Raw): string {
   const title = field(data, "activity_title");
   return title ? `"${title}"` : "một hoạt động";
-}
-
-function orgPath(data: Raw, rest = ""): string | null {
-  const slug = field(data, "organization_slug");
-  return slug ? `/org/${encodeURIComponent(slug)}${rest}` : null;
 }
 
 function activityPath(data: Raw): string | null {
@@ -164,62 +154,14 @@ export function describeNotification(item: NotificationItem): NotificationView {
         detail: field(data, "reason") || null,
         href: "/certificates",
       };
-    case "organization_verified":
-      return {
-        text: `${org} đã được xác minh pháp lý`,
-        detail: note,
-        href: orgPath(data),
-      };
-    case "organization_verification_rejected":
-      return {
-        text: `Xác minh pháp lý của ${org} bị từ chối`,
-        detail: note,
-        href: orgPath(data),
-      };
-    case "organization_verification_revoked":
-      return {
-        text: `Xác minh pháp lý của ${org} đã bị thu hồi`,
-        detail: note,
-        href: orgPath(data),
-      };
-    case "organization_suspended":
-      return {
-        text: `${org} đã bị đình chỉ hoạt động`,
-        detail: field(data, "reason") || null,
-        href: orgPath(data),
-      };
-    case "organization_reinstated":
-      return {
-        text: `${org} đã được khôi phục hoạt động`,
-        detail: note,
-        href: orgPath(data),
-      };
-    case "organization_hidden":
-      return {
-        text: `${org} đã bị ẩn khỏi danh mục công khai`,
-        detail: field(data, "reason") || null,
-        href: orgPath(data),
-      };
-    case "organization_unhidden":
-      return {
-        text: `${org} đã được hiện lại trong danh mục`,
-        detail: note,
-        href: orgPath(data),
-      };
-    case "platform_role_expiring": {
-      const role =
-        field(data, "role") === "platform_admin"
-          ? "quản trị viên"
-          : "kiểm duyệt viên";
-      const days = typeof data.days === "number" ? data.days : null;
-      return {
-        text: `Vai trò ${role} nền tảng của bạn sắp hết hạn`,
-        detail: `${days ? `Còn ${days} ngày. ` : ""}Liên hệ quản trị viên nền tảng nếu cần gia hạn.`,
-        href: "/platform",
-      };
-    }
     default:
-      return { text: "Bạn có thông báo mới", detail: null, href: null };
+      return (
+        describePlatformNotice(item.type, data) ?? {
+          text: "Bạn có thông báo mới",
+          detail: null,
+          href: null,
+        }
+      );
   }
 }
 

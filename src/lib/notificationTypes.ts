@@ -25,6 +25,7 @@ export const NOTIFICATION_TYPE_LABELS = {
   organization_hidden: "Tổ chức bị ẩn",
   organization_unhidden: "Tổ chức được hiện lại",
   platform_role_expiring: "Vai trò quản trị nền tảng sắp hết hạn",
+  report_handled: "Kết quả báo cáo vi phạm bạn đã gửi",
 } as const;
 
 export type NotificationType = keyof typeof NOTIFICATION_TYPE_LABELS;
